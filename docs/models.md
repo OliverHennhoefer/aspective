@@ -17,8 +17,8 @@ and the committed benchmark results; do not edit by hand.
 |---|---|
 | [In aspective](#included) | 29 |
 | [Removed by the benchmark gate](#removed) | 14 |
-| [Dropped before benchmarking](#dropped) | 3 |
-| [Shortlisted, not built yet](#not-built) | 6 |
+| [Dropped before benchmarking](#dropped) | 4 |
+| [Shortlisted, not built yet](#not-built) | 5 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
 ## In aspective {#included}
@@ -79,6 +79,7 @@ and the committed benchmark results; do not edit by hand.
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
 | `KDEOS` | anomaly detection | Schubert, Zimek & Kriegel, SDM 2014 | LOF | The exact definition could not be checked against the paper, and the version built from secondary descriptions lost to LOF on a planted-outlier sanity check. |
+| `HiCS` | anomaly detection | Keller, Müller & Böhm, ICDE 2012 | LOF, feature bagging | Its subspace search starts from every pair of features, with 50 statistical tests each: 1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate that needs every dataset of the suite. |
 | `MM robust regression` | regression | Yohai, Annals of Statistics 1987 | Least squares | Dropped at the design stage of the second wave, before any code or benchmark. |
 | `Non-negative garrote` | regression | Breiman, Technometrics 1995 | Lasso | Dropped at the design stage of the second wave, before any code or benchmark. |
 
@@ -91,7 +92,6 @@ and the committed benchmark results; do not edit by hand.
 | `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS). |
 | `Twin SVM` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Not reached yet. |
 | `Relevance vector machine classification` | classification | Tipping, JMLR 2001 | SVM | The regression RVM is in aspective. Classification needs a Laplace approximation inside every update of the fast algorithm; not reached yet. |
-| `HiCS` | anomaly detection | Keller, Müller & Böhm, ICDE 2012 | LOF, feature bagging | Not reached yet. |
 
 ## Left out: a maintained home exists, or out of scope {#left-out}
 

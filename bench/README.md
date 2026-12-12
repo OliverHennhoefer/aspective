@@ -218,6 +218,20 @@ again. `DARTClassifier` and `RandomRotationClassifier` are now inferior;
 and `LoOPDetector` stay inconclusive. The six that were clearly inferior
 were not re-tested.
 
+### Fourth wave
+
+The fourth wave built the shortlisted models not reached before.
+`RelevanceVectorRegressor` passes. This one failed at the settings its paper
+recommends and was removed after one retry fixed before it ran:
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `PIDForestDetector` | Gopalan, Sharan & Wieder, NeurIPS 2019 | inferior to Isolation Forest (median ROC AUC −0.022, worse on 29 of 46); the retry scored held-out points outside the training range by widening their edge leaf instead of clipping them, and changed nothing (code at `bace773`) |
+
+HiCS (Keller, Müller & Böhm, ICDE 2012) was dropped before benchmarking: its
+subspace search starts from every pair of features, 1.2 million on
+InternetAds, with 50 statistical tests each in every split.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

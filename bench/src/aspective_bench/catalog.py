@@ -119,6 +119,10 @@ ENTRIES = [
     Entry("KDEOS", AD, "Schubert, Zimek & Kriegel, SDM 2014", "LOF", "dropped",
           note="The exact definition could not be checked against the paper, and the version built from "
                "secondary descriptions lost to LOF on a planted-outlier sanity check."),
+    Entry("HiCS", AD, "Keller, Müller & Böhm, ICDE 2012", "LOF, feature bagging", "dropped",
+          note="Its subspace search starts from every pair of features, with 50 statistical tests each: "
+               "1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate "
+               "that needs every dataset of the suite."),
     Entry("MM robust regression", REG, "Yohai, Annals of Statistics 1987", "Least squares", "dropped",
           note="Dropped at the design stage of the second wave, before any code or benchmark."),
     Entry("Non-negative garrote", REG, "Breiman, Technometrics 1995", "Lasso", "dropped",
@@ -140,8 +144,6 @@ ENTRIES = [
     Entry("Relevance vector machine classification", CLF, "Tipping, JMLR 2001", "SVM", "not built",
           note="The regression RVM is in aspective. Classification needs a Laplace approximation inside "
                "every update of the fast algorithm; not reached yet."),
-    Entry("HiCS", AD, "Keller, Müller & Böhm, ICDE 2012", "LOF, feature bagging", "not built",
-          note="Not reached yet."),
 
     # Left out.
     Entry("NGBoost", f"{CLF}, {REG}", "Duan et al., ICML 2020", "Gradient boosting", "left out",
