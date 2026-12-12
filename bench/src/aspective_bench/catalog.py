@@ -68,6 +68,8 @@ ENTRIES = [
     Entry("MARSRegressor", REG, "Friedman, Annals of Statistics 1991", "Linear regression, CART", "included", "mars"),
     Entry("PSplineGAMRegressor", REG, "Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, "
           "Statistical Science 1996", "Linear regression", "included", "pspline-gam"),
+    Entry("RelevanceVectorRegressor", REG, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVR",
+          "included", "rvm-regression"),
     Entry("RSHashDetector", AD, "Sathe & Aggarwal, ICDM 2016", "Isolation Forest", "included", "rshash"),
     Entry("LeSiNNDetector", AD, "Pang, Ting & Albrecht, ICDM Workshops 2015", "Isolation Forest", "included",
           "lesinn"),
@@ -135,8 +137,9 @@ ENTRIES = [
           note="Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS)."),
     Entry("Twin SVM", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "not built",
           note="Not reached yet."),
-    Entry("Relevance vector machine", f"{CLF}, {REG}", "Tipping, JMLR 2001", "SVM, SVR", "not built",
-          note="Not reached yet."),
+    Entry("Relevance vector machine classification", CLF, "Tipping, JMLR 2001", "SVM", "not built",
+          note="The regression RVM is in aspective. Classification needs a Laplace approximation inside "
+               "every update of the fast algorithm; not reached yet."),
     Entry("HiCS", AD, "Keller, Müller & Böhm, ICDE 2012", "LOF, feature bagging", "not built",
           note="Not reached yet."),
 

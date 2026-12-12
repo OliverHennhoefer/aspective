@@ -11,6 +11,7 @@ PyOD).
 | [`aspective.neighbors`](neighbors.md) | Adaptive-metric k-NN (DANN) and LOESS |
 | [`aspective.ensemble`](ensemble.md) | Rotation Forest, LogitBoost, MultiBoost, local linear forests |
 | [`aspective.tree`](tree.md) | M5 model trees |
+| [`aspective.svm`](svm.md) | Relevance vector machine regression |
 | [`aspective.linear_model`](linear_model.md) | Firth and Cauchy-prior logistic regression, relaxed, adaptive and nonconvex lasso, Bolasso, L2Boost, MARS, P-spline GAMs |
 | [`aspective.anomaly`](anomaly.md) | RS-Hash, LeSiNN, Extended Isolation Forest |
 

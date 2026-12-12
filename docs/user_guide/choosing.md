@@ -37,6 +37,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | CART | [`M5ModelTreeRegressor`][aspective.tree.M5ModelTreeRegressor] | Piecewise-linear trends that a constant-leaf tree approximates by a staircase | superior |
 | k-NN regression | [`LoessRegressor`][aspective.neighbors.LoessRegressor] | Smooth signals, especially near the edges of the data where neighbour averages are biased | superior |
 | Random forest | [`LocalLinearForestRegressor`][aspective.ensemble.LocalLinearForestRegressor] | Smooth signals and extrapolation toward the edges of the data, where averaging forests are biased | non-inferior |
+| Support vector regression | [`RelevanceVectorRegressor`][aspective.svm.RelevanceVectorRegressor] | A sparse kernel model with no `C` or `epsilon` to tune, and a predictive standard deviation for every prediction | non-inferior |
 
 ## Anomaly detection
 

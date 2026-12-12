@@ -45,6 +45,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import M5ModelTreeRegressor
 
 # --- RDA ---------------------------------------------------------------------
@@ -731,3 +732,52 @@ def test_rotation_forest_handles_many_rows_cheaply():
     y = (X[:, 0] > 0).astype(int)
     model = RotationForestClassifier(n_estimators=1, random_state=0).fit(X, y)
     assert model.score(X, y) > 0.99
+
+
+# --- Relevance vector machine --------------------------------------------------
+
+
+def _sinc(n, seed, noise=0.1):
+    # Tipping's (2001) running example: sinc(x) on [-10, 10] with Gaussian noise.
+    rng = np.random.RandomState(seed)
+    X = rng.uniform(-10, 10, size=(n, 1))
+    return X, np.sinc(X[:, 0] / np.pi) + noise * rng.randn(n)
+
+
+def test_rvm_is_sparse_and_accurate_on_sinc():
+    X, y = _sinc(200, 0)
+    model = RelevanceVectorRegressor(gamma=0.1).fit(X, y)
+    assert len(model.relevance_) <= 15  # Tipping reports 6 to 9 of 100 for this problem
+    grid = np.linspace(-10, 10, 400)[:, None]
+    rmse = np.sqrt(np.mean((model.predict(grid) - np.sinc(grid[:, 0] / np.pi)) ** 2))
+    assert rmse < 0.05
+    assert 0.07 < model.noise_std_ < 0.13
+
+
+def test_rvm_predictive_std_is_calibrated():
+    X, y = _sinc(300, 0)
+    X_test, y_test = _sinc(2000, 1)
+    mean, std = RelevanceVectorRegressor(gamma=0.1).fit(X, y).predict(X_test, return_std=True)
+    inside = np.mean(np.abs(y_test - mean) < 1.96 * std)
+    assert 0.9 < inside < 0.99
+
+
+def test_rvm_linear_kernel_selects_the_relevant_features():
+    rng = np.random.RandomState(0)
+    X = rng.randn(200, 10)
+    y = 3 * X[:, 0] - 2 * X[:, 1] + 0.5 * rng.randn(200)
+    model = RelevanceVectorRegressor(kernel="linear").fit(X, y)
+    kept = set(model.relevance_[model.relevance_ >= 0])
+    assert {0, 1} <= kept and len(kept) <= 4
+    coef = dict(zip(model.relevance_, model.coef_ * y.std(), strict=True))
+    np.testing.assert_allclose([coef[0], coef[1]], [3, -2], atol=0.15)
+
+
+def test_rvm_ignores_duplicated_rows():
+    X, y = _sinc(100, 0)
+    single = RelevanceVectorRegressor(gamma=0.1).fit(X, y)
+    double = RelevanceVectorRegressor(gamma=0.1).fit(np.vstack([X, X]), np.r_[y, y])
+    assert len(double.relevance_) <= len(single.relevance_) + 2
+    grid = np.linspace(-10, 10, 400)[:, None]
+    rmse = np.sqrt(np.mean((double.predict(grid) - np.sinc(grid[:, 0] / np.pi)) ** 2))
+    assert rmse < 0.06

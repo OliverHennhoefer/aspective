@@ -35,6 +35,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import M5ModelTreeRegressor
 
 ESTIMATORS = [
@@ -79,6 +80,8 @@ ESTIMATORS = [
     A2DEClassifier(),
     A2DEClassifier(n_bins=4),
     PSplineGAMRegressor(),
+    RelevanceVectorRegressor(),
+    RelevanceVectorRegressor(kernel="linear"),
 ]
 
 

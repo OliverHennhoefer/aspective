@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the 21 OpenML-CTR23 datasets that meet the suite rule. `RESULTS.md` has
   per-suite leaderboards that rank every model, including standard methods
   with default settings (`uv run aspective-bench standards`).
+- `svm.RelevanceVectorRegressor`, the relevance vector machine (Tipping,
+  JMLR 2001) fitted with Tipping and Faul's fast marginal likelihood
+  algorithm. It is non-inferior to an RBF SVR with tuned C on the 52
+  regression datasets, with no C or epsilon to tune, and gives a predictive
+  standard deviation.
 
 ### Fixed
 

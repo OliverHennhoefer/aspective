@@ -15,10 +15,10 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 28 |
-| [Removed by the benchmark gate](#removed) | 13 |
+| [In aspective](#included) | 29 |
+| [Removed by the benchmark gate](#removed) | 14 |
 | [Dropped before benchmarking](#dropped) | 3 |
-| [Shortlisted, not built yet](#not-built) | 7 |
+| [Shortlisted, not built yet](#not-built) | 6 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
 ## In aspective {#included}
@@ -50,6 +50,7 @@ and the committed benchmark results; do not edit by hand.
 | `L2BoostRegressor` | regression | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `MARSRegressor` | regression | Friedman, Annals of Statistics 1991 | Linear regression, CART | superior vs LassoCV (median R² +0.026, 52 datasets); superior vs CART (tuned leaf size) (median R² +0.025, 52 datasets) |
 | `PSplineGAMRegressor` | regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 | Linear regression | superior vs LassoCV (median R² +0.011, 52 datasets) |
+| `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
 | `RSHashDetector` | anomaly detection | Sathe & Aggarwal, ICDM 2016 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `LeSiNNDetector` | anomaly detection | Pang, Ting & Albrecht, ICDM Workshops 2015 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `ExtendedIsolationForestDetector` | anomaly detection | Hariri, Carrasco Kind & Brunner, IEEE TKDE 2021 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.002, 46 datasets) |
@@ -71,6 +72,7 @@ and the committed benchmark results; do not edit by hand.
 | `INFLODetector` | anomaly detection | Jin, Tung, Han & Wang, PAKDD 2006 | LOF | Inferior: median ROC AUC −0.019, worse on 21 of 37. Code: `b2bf66c`. |
 | `AntiHubDetector (AntiHub2)` | anomaly detection | Radovanović, Nanopoulos & Ivanović, IEEE TKDE 2015 | k-NN distance detector | Inferior: median ROC AUC −0.078, worse on 28 of 37; built for very high-dimensional data. Code: `b2bf66c`. |
 | `LDOFDetector` | anomaly detection | Zhang, Hutter & Jin, PAKDD 2009 | k-NN distance detector | Inferior: median ROC AUC −0.121, worse on 27 of 37. Code: `b2bf66c`. |
+| `PIDForestDetector` | anomaly detection | Gopalan, Sharan & Wieder, NeurIPS 2019 | Isolation Forest | Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 points, depth 10, k = 3); the retry that scores held-out points outside the training range by widening their edge leaf changed nothing. Code: `bace773`. |
 
 ## Dropped before benchmarking {#dropped}
 
@@ -88,8 +90,7 @@ and the committed benchmark results; do not edit by hand.
 | `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Large effort (permutation-test splits); its gain is unbiased variable importance, which the accuracy-based gate cannot measure. |
 | `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS). |
 | `Twin SVM` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Not reached yet. |
-| `Relevance vector machine` | classification, regression | Tipping, JMLR 2001 | SVM, SVR | Not reached yet. |
-| `PIDForest` | anomaly detection | Gopalan, Sharan & Wieder, NeurIPS 2019 | Isolation Forest | Not reached yet. |
+| `Relevance vector machine classification` | classification | Tipping, JMLR 2001 | SVM | The regression RVM is in aspective. Classification needs a Laplace approximation inside every update of the fast algorithm; not reached yet. |
 | `HiCS` | anomaly detection | Keller, Müller & Böhm, ICDE 2012 | LOF, feature bagging | Not reached yet. |
 
 ## Left out: a maintained home exists, or out of scope {#left-out}

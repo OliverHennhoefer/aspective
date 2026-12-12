@@ -66,6 +66,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import M5ModelTreeRegressor
 
 from .protocol import Benchmark
@@ -120,6 +121,13 @@ def cart_regression():
 
 
 CART_TUNED = ("CART (tuned leaf size)", cart_regression)
+
+
+def svr():
+    return TransformedTargetRegressor(scaled(SVR()), transformer=StandardScaler())
+
+
+SVM_C_GRID = [0.1, 1, 10, 100]
 
 BENCHMARKS = [
     Benchmark(
@@ -385,6 +393,19 @@ BENCHMARKS = [
         metric="roc_auc",
         notes="Fully extended cuts, 200 trees of 256 points like the Isolation Forest.",
     ),
+    Benchmark(
+        name="rvm-regression",
+        candidate=("RVM", lambda: scaled(RelevanceVectorRegressor())),
+        predecessors={"SVR (tuned C)": lambda: TransformedTargetRegressor(
+            GridSearchCV(scaled(SVR()), {"svr__C": SVM_C_GRID}, cv=3), transformer=StandardScaler())},
+        references={"SVR (RBF)": svr},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Both use the RBF kernel with gamma = 1 / (n_features * Var(X)) on standardized inputs "
+              "and a standardized target. The RVM has no C or epsilon: its weight precisions and "
+              "noise level are set by the marginal likelihood (Tipping & Faul's fast algorithm); "
+              "the SVR picks C by inner 3-fold CV and keeps epsilon = 0.1.",
+    ),
 ]
 
 BY_NAME = {b.name: b for b in BENCHMARKS}
@@ -402,10 +423,6 @@ COVERED_BY = {
 # forests, like the benchmarks above); none of them affects the gate. Labels
 # and settings shared with a benchmark's baseline are reused, so those
 # scores come from the cache and the model appears once in a leaderboard.
-def svr():
-    return TransformedTargetRegressor(scaled(SVR()), transformer=StandardScaler())
-
-
 def standards(suite, metric, models):
     (first, *rest) = models.items()
     return Benchmark(name=f"standards-{suite}", candidate=first, predecessors={}, references=dict(rest),

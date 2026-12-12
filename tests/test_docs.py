@@ -28,6 +28,7 @@ MODULES = [
     "neighbors",
     "ensemble",
     "tree",
+    "svm",
     "linear_model",
     "anomaly",
 ]
