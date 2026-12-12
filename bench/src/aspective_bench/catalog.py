@@ -108,6 +108,10 @@ ENTRIES = [
                "Code: `b2bf66c`."),
     Entry("LDOFDetector", AD, "Zhang, Hutter & Jin, PAKDD 2009", "k-NN distance detector", "removed",
           note="Inferior: median ROC AUC −0.121, worse on 27 of 37. Code: `b2bf66c`."),
+    Entry("PIDForestDetector", AD, "Gopalan, Sharan & Wieder, NeurIPS 2019", "Isolation Forest", "removed",
+          note="Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 "
+               "points, depth 10, k = 3); the retry that scores held-out points outside the training range "
+               "by widening their edge leaf changed nothing. Code: `bace773`."),
 
     # Dropped before a benchmark ran.
     Entry("KDEOS", AD, "Schubert, Zimek & Kriegel, SDM 2014", "LOF", "dropped",
@@ -132,8 +136,6 @@ ENTRIES = [
     Entry("Twin SVM", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "not built",
           note="Not reached yet."),
     Entry("Relevance vector machine", f"{CLF}, {REG}", "Tipping, JMLR 2001", "SVM, SVR", "not built",
-          note="Not reached yet."),
-    Entry("PIDForest", AD, "Gopalan, Sharan & Wieder, NeurIPS 2019", "Isolation Forest", "not built",
           note="Not reached yet."),
     Entry("HiCS", AD, "Keller, Müller & Böhm, ICDE 2012", "LOF, feature bagging", "not built",
           note="Not reached yet."),
