@@ -38,7 +38,12 @@ from sklearn.preprocessing import KBinsDiscretizer, StandardScaler
 from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
+from aspective.anomaly import (
+    ExtendedIsolationForestDetector,
+    LeSiNNDetector,
+    PIDForestDetector,
+    RSHashDetector,
+)
 from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
 from aspective.ensemble import (
     LocalLinearForestRegressor,
@@ -384,6 +389,18 @@ BENCHMARKS = [
         suite="adbench-classical",
         metric="roc_auc",
         notes="Fully extended cuts, 200 trees of 256 points like the Isolation Forest.",
+    ),
+    Benchmark(
+        name="pidforest",
+        candidate=("PIDForest", lambda: PIDForestDetector(random_state=0)),
+        predecessors=dict([ISOLATION_FOREST]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="The paper's settings: 50 trees of 100 points, depth 10, the 75th percentile of the "
+              "tree scores, and k = 3 intervals per split (the paper found 3 to 6 equally good). "
+              "Isolation Forest keeps its 200 trees of 256 points. A held-out point outside the "
+              "training range widens the box of its edge leaf; the paper scores the training data "
+              "itself, where this cannot happen.",
     ),
 ]
 

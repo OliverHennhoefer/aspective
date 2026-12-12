@@ -6,13 +6,19 @@ from sklearn.base import clone
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import roc_auc_score
 
-from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
+from aspective.anomaly import (
+    ExtendedIsolationForestDetector,
+    LeSiNNDetector,
+    PIDForestDetector,
+    RSHashDetector,
+)
 from aspective.anomaly._base import BaseDetector
 
 DETECTORS = [
     RSHashDetector(n_estimators=50, random_state=0),
     LeSiNNDetector(random_state=0),
     ExtendedIsolationForestDetector(n_estimators=50, random_state=0),
+    PIDForestDetector(n_estimators=20, random_state=0),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
 # so decision_function on the training data differs from decision_scores_.
@@ -139,3 +145,70 @@ def test_eif_scores_are_rotation_symmetric_around_a_blob():
     eif = ExtendedIsolationForestDetector(n_estimators=300, random_state=0).fit(X)
     iso = IsolationForest(n_estimators=300, random_state=0).fit(X)
     assert np.std(eif.decision_function(circle)) < np.std(iso.score_samples(circle))
+
+
+def test_pidforest_partition_is_optimal():
+    from itertools import combinations
+
+    from aspective.anomaly._pidforest import _best_partition
+
+    rng = np.random.RandomState(0)
+    lengths, counts = rng.uniform(0.1, 1, 7), rng.randint(1, 5, 7)
+    objective, starts = _best_partition(lengths, counts, 3)
+
+    def value(cuts):
+        bounds = [0, *cuts, 7]
+        return sum(
+            lengths[a:b].sum() ** 2 / counts[a:b].sum()
+            for a, b in zip(bounds, bounds[1:], strict=False)
+        )
+
+    brute = max(combinations(range(1, 7), 2), key=value)
+    assert list(brute) == starts
+    assert np.isclose(objective, value(brute))
+
+
+def test_pidforest_leaf_scores_are_sparsity():
+    # Every leaf scores log(volume / points), and the volumes of a tree's leaves add up to 1.
+    rng = np.random.RandomState(0)
+    X = rng.randn(100, 3)
+    tree = PIDForestDetector(n_estimators=1, max_samples=100, random_state=0).fit(X).estimators_[0]
+    leaves = tree.dims < 0
+    Z = rng.uniform(size=(20000, 3))
+    hits = np.bincount(_leaf_ids(tree, Z), minlength=len(tree.dims))[leaves] / len(Z)
+    counts = np.exp(-tree.values[leaves]) * hits  # volume / sparsity = points, up to sampling noise
+    assert abs(counts.sum() - 100) < 5
+
+
+def _leaf_ids(tree, Z):
+    node = np.zeros(len(Z), dtype=int)
+    for _ in range(64):
+        internal = tree.dims[node] >= 0
+        if not internal.any():
+            break
+        nd = node[internal]
+        side = (Z[internal, tree.dims[nd]][:, None] >= tree.bps[nd]).sum(axis=1)
+        node[internal] = tree.children[nd] + side
+    return node
+
+
+def test_pidforest_ignores_noise_features_better_than_isolation_forest():
+    # The paper's claim: added uniform noise dimensions hurt PIDForest less.
+    rng = np.random.RandomState(0)
+    inliers = np.c_[rng.randn(500, 2) * [1, 0.1]]
+    outliers = np.c_[rng.uniform(-3, 3, 25), rng.uniform(0.6, 1.0, 25) * rng.choice([-1, 1], 25)]
+    signal = np.vstack([inliers, outliers])
+    X = np.c_[signal, rng.uniform(size=(len(signal), 30))]
+    y = np.r_[np.zeros(500), np.ones(25)]
+    pid = roc_auc_score(y, PIDForestDetector(random_state=0).fit(X).decision_scores_)
+    iforest = roc_auc_score(y, -IsolationForest(random_state=0).fit(X).score_samples(X))
+    assert pid > 0.9
+    assert pid > iforest + 0.1
+
+
+def test_pidforest_scores_grow_outside_the_training_range():
+    rng = np.random.RandomState(0)
+    X = rng.uniform(size=(300, 2))
+    model = PIDForestDetector(random_state=0).fit(X)
+    scores = model.decision_function([[1.0, 0.5], [2.0, 0.5], [5.0, 0.5], [5.0, 5.0]])
+    assert np.all(np.diff(scores) > 0)
