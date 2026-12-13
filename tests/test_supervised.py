@@ -17,6 +17,9 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ConditionalInferenceForestClassifier,
+    ConditionalInferenceForestRegressor,
+    DistributionalRandomForestRegressor,
     GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
@@ -942,3 +945,81 @@ def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
     np.testing.assert_allclose(model.predict_proba(x)[0], expected)
     # A point on a training sample takes that sample's memberships.
     np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])
+
+
+# --- Conditional inference forests -------------------------------------------------
+
+
+def test_cforest_statistic_is_n_minus_one_times_squared_correlation():
+    from aspective.ensemble._cforest import _influence_cov_pinv, _quadratic_stats
+
+    rng = np.random.RandomState(0)
+    x = rng.randn(100, 3)
+    y = x[:, 0] + rng.randn(100)
+    H = y[:, None]
+    Vinv, _ = _influence_cov_pinv(H)
+    r = np.array([np.corrcoef(x[:, j], y)[0, 1] for j in range(3)])
+    np.testing.assert_allclose(_quadratic_stats(x, H, Vinv), 99 * r**2)
+
+
+def test_cforest_selects_variables_without_bias_towards_many_split_points():
+    # The response is independent of both features: a binary one and a
+    # continuous one with hundreds of possible splits. Exhaustive search picks
+    # the continuous feature far more often; the permutation tests do not.
+    from sklearn.ensemble import RandomForestClassifier
+
+    root, rf_root = [], []
+    for seed in range(200):
+        rng = np.random.RandomState(seed)
+        X = np.column_stack([rng.randint(2, size=200), rng.randn(200)])
+        y = rng.randint(2, size=200)
+        forest = ConditionalInferenceForestClassifier(
+            n_estimators=1, max_features=2, random_state=seed
+        ).fit(X, y)
+        root.append(forest.estimators_[0][0][0])
+        rf = RandomForestClassifier(n_estimators=1, max_features=2, random_state=seed).fit(X, y)
+        rf_root.append(rf.estimators_[0].tree_.feature[0])
+    root, rf_root = np.array(root), np.array(rf_root)
+    assert 0.3 < np.mean(root == 1) < 0.7
+    assert np.mean(rf_root == 1) > 0.9
+
+
+def test_cforest_learns_and_gives_probabilities():
+    from sklearn.datasets import make_friedman1
+
+    X, y = make_friedman1(n_samples=600, random_state=0)
+    reg = ConditionalInferenceForestRegressor(n_estimators=50, random_state=0).fit(X[:400], y[:400])
+    assert reg.score(X[400:], y[400:]) > 0.7
+    Xc, yc = make_classification(n_samples=300, n_classes=3, n_informative=4, random_state=0)
+    proba = ConditionalInferenceForestClassifier(n_estimators=20, random_state=0).fit(Xc, yc)
+    np.testing.assert_allclose(proba.predict_proba(Xc).sum(axis=1), 1)
+
+
+# --- Distributional random forests -------------------------------------------------
+
+
+def _heteroscedastic(n, seed):
+    rng = np.random.RandomState(seed)
+    X = rng.uniform(0, 1, size=(n, 4))
+    sd = 0.1 + X[:, 1]
+    return X, X[:, 0] + sd * rng.randn(n), sd
+
+
+def test_drf_spread_follows_the_noise_level():
+    X, y, _ = _heteroscedastic(1500, 0)
+    X_test, _, sd_test = _heteroscedastic(500, 1)
+    model = DistributionalRandomForestRegressor(n_estimators=100, random_state=0).fit(X, y)
+    _, sd = model.predict(X_test, return_std=True)
+    assert np.corrcoef(sd, sd_test)[0, 1] > 0.8
+
+
+def test_drf_weights_reproduce_its_predictions_and_quantiles_cover():
+    X, y, _ = _heteroscedastic(1000, 0)
+    X_test, y_test, _ = _heteroscedastic(500, 1)
+    model = DistributionalRandomForestRegressor(n_estimators=50, random_state=0).fit(X, y)
+    W = model.weights(X_test[:20])
+    np.testing.assert_allclose(W.sum(axis=1), 1)
+    np.testing.assert_allclose(W @ y, model.predict(X_test[:20]))
+    lo, hi = model.predict_quantiles(X_test, [0.05, 0.95]).T
+    coverage = np.mean((y_test >= lo) & (y_test <= hi))
+    assert 0.8 < coverage < 0.97

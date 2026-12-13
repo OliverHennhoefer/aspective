@@ -7,6 +7,9 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ConditionalInferenceForestClassifier,
+    ConditionalInferenceForestRegressor,
+    DistributionalRandomForestRegressor,
     GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
@@ -75,6 +78,9 @@ ESTIMATORS = [
     FlexibleNaiveBayes(bandwidth="silverman"),
     DANNClassifier(),
     RotationForestClassifier(n_estimators=5, random_state=0),
+    ConditionalInferenceForestClassifier(n_estimators=5, random_state=0),
+    ConditionalInferenceForestRegressor(n_estimators=5, random_state=0),
+    DistributionalRandomForestRegressor(n_estimators=5, random_state=0),
     LogitBoostClassifier(n_estimators=10, random_state=0),
     MultiBoostClassifier(n_estimators=10, random_state=0),
     LocalLinearForestRegressor(n_estimators=10, random_state=0),

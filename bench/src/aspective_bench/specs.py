@@ -41,6 +41,9 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
 from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
 from aspective.ensemble import (
+    ConditionalInferenceForestClassifier,
+    ConditionalInferenceForestRegressor,
+    DistributionalRandomForestRegressor,
     GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
@@ -71,6 +74,7 @@ from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegress
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
+from .probabilistic import ResidualGaussianRegressor
 from .protocol import Benchmark
 
 N_TREES = 200
@@ -451,6 +455,45 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Both use 5 neighbours on standardized inputs, as in the DANN benchmark. Fuzzy k-NN "
               "uses the paper's best setting: training memberships from 3 neighbours and m = 2.",
+    ),
+    Benchmark(
+        name="cforest-classification",
+        candidate=("cforest", lambda: ConditionalInferenceForestClassifier(n_estimators=N_TREES,
+                                                                            random_state=0)),
+        predecessors={"Random forest": lambda: RandomForestClassifier(n_estimators=N_TREES,
+                                                                       random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both grow 200 trees with ceil(sqrt(p)) candidate features per node. cforest keeps the "
+              "other defaults of party's cforest: subsamples of 63.2% without replacement, no "
+              "p-value stopping, nodes of 20 and leaves of 7 samples.",
+    ),
+    Benchmark(
+        name="cforest-regression",
+        candidate=("cforest", lambda: ConditionalInferenceForestRegressor(n_estimators=N_TREES,
+                                                                           random_state=0)),
+        predecessors={"Random forest": lambda: RandomForestRegressor(n_estimators=N_TREES,
+                                                                      random_state=0)},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Both grow 200 trees with their libraries' defaults: cforest as in party (ceil(sqrt(p)) "
+              "candidate features, subsamples of 63.2%, nodes of 20 and leaves of 7), the random "
+              "forest as in scikit-learn (all features per node, bootstrap, leaves of 1).",
+    ),
+    Benchmark(
+        name="drf",
+        candidate=("DRF", lambda: DistributionalRandomForestRegressor(n_estimators=N_TREES,
+                                                                       random_state=0)),
+        predecessors={"Random forest + residual sd": lambda: ResidualGaussianRegressor(
+            RandomForestRegressor(n_estimators=N_TREES, random_state=0), random_state=0)},
+        suite="pmlb-ctr23-regression",
+        metric="crps",
+        notes="Both grow 200 trees and forecast N(mean, sd^2), scored by CRPS. DRF keeps the defaults "
+              "of the paper's drf package (honest trees on half-samples, min(ceil(sqrt(p)) + 20, p) "
+              "candidate features, nodes of 15, 10 random Fourier features, median-heuristic "
+              "bandwidth) and uses the mean and standard deviation of its forest weights. The random "
+              "forest's sd is the root mean squared error of its 5-fold out-of-fold predictions, "
+              "the same for every point.",
     ),
     Benchmark(
         name="gentle-adaboost",
