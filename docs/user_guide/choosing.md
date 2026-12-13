@@ -50,6 +50,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | CART | [`HHCARTClassifier`][aspective.tree.HHCARTClassifier] | Class boundaries along feature combinations: each split is axis-parallel after a Householder reflection onto a class's main direction | non-inferior |
 | Logistic regression | [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] | Small samples, rare events or complete separation, where maximum likelihood is biased or diverges | non-inferior |
 | Logistic regression | [`CauchyLogisticRegression`][aspective.linear_model.CauchyLogisticRegression] | A default weakly informative prior that keeps coefficients finite under separation and stabilizes small samples | superior |
+| SVM (RBF) | [`LSSVMClassifier`][aspective.svm.LSSVMClassifier] | Small and medium data where C should be chosen exactly: one linear solve per C and closed-form leave-one-out error, instead of refits | non-inferior |
 
 ## Regression
 

@@ -322,7 +322,8 @@ forest. These failed at their papers' settings and were removed (code at
 Ten more candidates. `KNCNClassifier` is significantly better than k-NN
 with the same 5 neighbours. `HubnessFuzzyKNNClassifier` is non-inferior to
 k-NN, `GainRatioWeightedNB` to naive Bayes, `ModestAdaBoostClassifier` to
-AdaBoost, `HorseshoeRegressor` to the lasso and `FastABODDetector` to LOF.
+AdaBoost, `HorseshoeRegressor` to the lasso, `FastABODDetector` to LOF and
+`LSSVMClassifier` to an RBF SVM with tuned C.
 These failed at their papers' settings and were removed (code at
 `a23fca1`):
 

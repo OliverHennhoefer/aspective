@@ -103,7 +103,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   AdaBoost on the 31 binary datasets, `linear_model.HorseshoeRegressor`
   (Carvalho, Polson & Scott 2010) to the lasso on the 52 regression
   datasets, and `anomaly.FastABODDetector` (Kriegel, Schubert & Zimek 2008)
-  to LOF on the 46 anomaly datasets.
+  to LOF on the 46 anomaly datasets. `svm.LSSVMClassifier`, the
+  least-squares SVM (Suykens & Vandewalle 1999) with C chosen by exact
+  leave-one-out error, is non-inferior to an RBF SVM with C tuned by
+  3-fold CV on the 68 classification datasets.
 
 ### Fixed
 

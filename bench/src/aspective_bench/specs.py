@@ -111,7 +111,7 @@ from aspective.neighbors import (
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
-from aspective.svm import RelevanceVectorRegressor
+from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
 from aspective.tree import HHCARTClassifier, LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
@@ -804,6 +804,18 @@ BENCHMARKS = [
         suite="adbench-classical",
         metric="roc_auc",
         notes="Standardized inputs; FastABOD with 10 neighbours, PyOD's default; LOF with its default 20.",
+    ),
+    Benchmark(
+        name="lssvm",
+        candidate=("LS-SVM (LOO C)", lambda: scaled(LSSVMClassifier())),
+        predecessors={"SVM (RBF, tuned C)": lambda: GridSearchCV(
+            scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and the RBF kernel with gamma = 1 / (n_features * Var(X)) for both. "
+              "The SVM picks C from 0.1 to 100 by inner 3-fold CV; the LS-SVM picks its C from 11 "
+              "values between 0.01 and 1000 by exact leave-one-out error. Multiclass: one versus one "
+              "for the SVM, one versus rest for the LS-SVM.",
     ),
 ]
 

@@ -142,6 +142,8 @@ ENTRIES = [
           "pspline-boost"),
     Entry("RelevanceVectorRegressor", REG, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVR",
           "included", "rvm-regression"),
+    Entry("LSSVMClassifier", CLF, "Suykens & Vandewalle, Neural Processing Letters 1999", "SVM", "included",
+          "lssvm"),
     Entry("RSHashDetector", AD, "Sathe & Aggarwal, ICDM 2016", "Isolation Forest", "included", "rshash"),
     Entry("LeSiNNDetector", AD, "Pang, Ting & Albrecht, ICDM Workshops 2015", "Isolation Forest", "included",
           "lesinn"),

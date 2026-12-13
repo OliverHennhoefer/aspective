@@ -70,7 +70,7 @@ from aspective.neighbors import (
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
-from aspective.svm import RelevanceVectorRegressor
+from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
 from aspective.tree import (
     HHCARTClassifier,
     LogisticModelTreeClassifier,
@@ -78,6 +78,7 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
+    LSSVMClassifier(),
     KNCNClassifier(),
     HubnessFuzzyKNNClassifier(),
     ModestAdaBoostClassifier(n_estimators=10, random_state=0),

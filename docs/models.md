@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 65 |
+| [In aspective](#included) | 66 |
 | [Removed by the benchmark gate](#removed) | 35 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -87,6 +87,7 @@ and the committed benchmark results; do not edit by hand.
 | `PSplineGAMRegressor` | regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 | Linear regression | superior vs LassoCV (median R² +0.011, 52 datasets) |
 | `PSplineBoostRegressor` | regression | Schmid & Hothorn, CSDA 2008 | P-spline GAM | non-inferior vs P-spline GAM (median R² +0.001, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
+| `LSSVMClassifier` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
 | `RSHashDetector` | anomaly detection | Sathe & Aggarwal, ICDM 2016 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `LeSiNNDetector` | anomaly detection | Pang, Ting & Albrecht, ICDM Workshops 2015 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `ExtendedIsolationForestDetector` | anomaly detection | Hariri, Carrasco Kind & Brunner, IEEE TKDE 2021 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.002, 46 datasets) |

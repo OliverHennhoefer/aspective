@@ -80,7 +80,7 @@ from aspective.neighbors import (
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
-from aspective.svm import RelevanceVectorRegressor
+from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
 from aspective.tree import (
     HHCARTClassifier,
     LogisticModelTreeClassifier,
@@ -1350,3 +1350,16 @@ def test_horseshoe_shrinks_noise_and_keeps_large_effects():
     ols = LinearRegression().fit(X, y)
     assert np.median(np.abs(model.coef_[2:])) < 0.5 * np.median(np.abs(ols.coef_[2:]))
     assert abs(model.sigma_ - 1.0) < 0.2
+
+
+def test_lssvm_leave_one_out_matches_refits():
+    X, y = make_classification(n_samples=40, n_features=4, random_state=3)
+    C = 1.0
+    model = LSSVMClassifier(C_grid=(C,)).fit(X, y)
+    wrong = 0
+    for i in range(len(X)):
+        keep = np.arange(len(X)) != i
+        # The closed form keeps the kernel width of the full data.
+        refit = LSSVMClassifier(gamma=model._gamma, C_grid=(C,)).fit(X[keep], y[keep])
+        wrong += refit.predict(X[i : i + 1])[0] != y[i]
+    assert model.loo_errors_[0] == pytest.approx(wrong / len(X))
