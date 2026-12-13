@@ -40,13 +40,9 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
     ExtendedIsolationForestDetector,
-    LDFDetector,
     LeSiNNDetector,
-    NOFDetector,
-    ODINDetector,
     RBDADetector,
     RSHashDetector,
-    SimplifiedLOFDetector,
 )
 from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
 from aspective.ensemble import (
@@ -509,38 +505,6 @@ BENCHMARKS = [
         suite="pmlb-classification",
         metric="accuracy",
         notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Samworth's optimal weights over k* neighbours, k* chosen to match the variance of 5-NN.",
-    ),
-    Benchmark(
-        name="odin",
-        candidate=("ODIN (k=20)", lambda: scaled(ODINDetector())),
-        predecessors=dict([LOF]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="Standardized inputs; LOF with its default 20 neighbours. In-degree in the 20-nearest-neighbour graph.",
-    ),
-    Benchmark(
-        name="ldf",
-        candidate=("LDF (k=20)", lambda: scaled(LDFDetector())),
-        predecessors=dict([LOF]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours, kernel width h = 1 and c = 0.1.",
-    ),
-    Benchmark(
-        name="simplified-lof",
-        candidate=("Simplified LOF (k=20)", lambda: scaled(SimplifiedLOFDetector())),
-        predecessors=dict([LOF]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; density 1 / k-distance.",
-    ),
-    Benchmark(
-        name="nof",
-        candidate=("NOF", lambda: scaled(NOFDetector())),
-        predecessors=dict([LOF]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="Standardized inputs; LOF with its default 20 neighbours. Parameter-free: the neighbourhood size is the natural eigenvalue (searched up to 100).",
     ),
     Benchmark(
         name="rbda",

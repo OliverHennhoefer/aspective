@@ -15,8 +15,8 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 43 |
-| [Removed by the benchmark gate](#removed) | 21 |
+| [In aspective](#included) | 39 |
+| [Removed by the benchmark gate](#removed) | 25 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -49,10 +49,6 @@ and the committed benchmark results; do not edit by hand.
 | `AdaptiveKNNClassifier` | classification | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.003, 68 datasets) |
 | `OptimallyWeightedNNClassifier` | classification | Samworth, Annals of Statistics 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.001, 68 datasets) |
 | `RBDADetector` | anomaly detection | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 | LOF | non-inferior vs LOF (median ROC AUC +0.002, 46 datasets) |
-| `ODINDetector` | anomaly detection | Hautamäki, Kärkkäinen & Fränti, ICPR 2004 | LOF | inferior vs LOF (median ROC AUC -0.034, 46 datasets) |
-| `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | inconclusive vs LOF (median ROC AUC +0.002, 46 datasets) |
-| `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | inferior vs LOF (median ROC AUC -0.007, 46 datasets) |
-| `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | inferior vs LOF (median ROC AUC -0.020, 46 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
 | `LocalLinearForestRegressor` | regression | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 | Random forest | superior vs Random forest (leaf 5) (median R² +0.006, 52 datasets) |
 | `M5ModelTreeRegressor` | regression | Quinlan 1992; Wang & Witten, ECML 1997 | CART | superior vs CART (tuned leaf size) (median R² +0.052, 52 datasets) |
@@ -75,6 +71,10 @@ and the committed benchmark results; do not edit by hand.
 |---|---|---|---|---|
 | `RealAdaBoostClassifier` | classification | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | AdaBoost | Inferior to AdaBoost (depth 3): median accuracy −0.014, worse on 37 of 68, 11 severe losses and no severe win, mostly on many-class datasets (letter 0.45 against 0.68), at the paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`. |
 | `RelevanceVectorClassifier` | classification | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVM | Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, worse on 12 of 31, 4 severe losses against 1 severe win, at the paper's settings (same RBF kernel, no C, Laplace approximation in the fast algorithm). Code: `93a6e75`. |
+| `ODINDetector` | anomaly detection | Hautamäki, Kärkkäinen & Fränti, ICPR 2004 | LOF | Inferior to LOF: median ROC AUC −0.034, worse on 28 of 46, 18 severe losses. Code: `90c0152`. |
+| `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | Inconclusive against LOF: median ROC AUC +0.002, 21 better and 18 worse of 46, 9 severe losses against 12 severe wins. Code: `90c0152`. |
+| `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | Inferior to LOF: median ROC AUC −0.007, worse on 19 of 46. Code: `90c0152`. |
+| `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | Inferior to LOF: median ROC AUC −0.020, worse on 27 of 46, 16 severe losses. Code: `90c0152`. |
 | `RandomRotationClassifier` | classification | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior on the larger suites: median accuracy −0.006, 11 severe losses against 1 severe win (earlier inconclusive with min-max and rank scaling). Code: `2fecda7`. |
 | `RandomRotationRegressor` | regression | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior: median R² −0.023, worse on 15 of 25 datasets. Code: `2fecda7`. |
 | `IDKDetector (Isolation Distributional Kernel)` | anomaly detection | Ting, Xu, Washio & Zhou, KDD 2020 | Gaussian KDE, one-class SVM | Inconclusive on the larger suites vs Gaussian KDE (median ROC AUC −0.012) and one-class SVM (−0.003); the hypersphere kernel was inconclusive or worse at ψ = 16, 64, 256. Code: `2fecda7`. |

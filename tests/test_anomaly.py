@@ -8,13 +8,9 @@ from sklearn.metrics import roc_auc_score
 
 from aspective.anomaly import (
     ExtendedIsolationForestDetector,
-    LDFDetector,
     LeSiNNDetector,
-    NOFDetector,
-    ODINDetector,
     RBDADetector,
     RSHashDetector,
-    SimplifiedLOFDetector,
 )
 from aspective.anomaly._base import BaseDetector
 
@@ -22,10 +18,6 @@ DETECTORS = [
     RSHashDetector(n_estimators=50, random_state=0),
     LeSiNNDetector(random_state=0),
     ExtendedIsolationForestDetector(n_estimators=50, random_state=0),
-    ODINDetector(),
-    LDFDetector(),
-    SimplifiedLOFDetector(),
-    NOFDetector(),
     RBDADetector(),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
@@ -33,10 +25,6 @@ DETECTORS = [
 LEAVE_ONE_OUT = (
     RSHashDetector,
     LeSiNNDetector,
-    ODINDetector,
-    LDFDetector,
-    SimplifiedLOFDetector,
-    NOFDetector,
     RBDADetector,
 )
 
@@ -176,11 +164,3 @@ def test_rbda_scores_are_mean_ranks_in_the_neighbours_lists():
         # Rank of i in p's list: 1 + points strictly closer to p than i is.
         expected.append(np.mean([1 + np.sum(D[p] < D[p, i] - 1e-12) for p in neighbours]))
     np.testing.assert_allclose(model.decision_scores_, expected)
-
-
-def test_odin_in_degree_counts_reverse_neighbours():
-    X = np.array([[0.0], [1.0], [2.0], [10.0]])
-    model = ODINDetector(n_neighbors=1).fit(X)
-    # 1-NN graph: 0 -> 1, 1 -> 0 or 2 (tie), 2 -> 1, 10 -> 2; the far point has in-degree 0.
-    assert model.decision_scores_[3] == 1.0
-    assert model.decision_scores_[1] < 0.5
