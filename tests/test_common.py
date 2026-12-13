@@ -29,7 +29,6 @@ from aspective.linear_model import (
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
     NonNegativeGarroteCV,
-    ProjectionPursuitRegressor,
     PSplineBoostRegressor,
     PSplineGAMRegressor,
     RelaxedLasso,
@@ -67,7 +66,6 @@ from aspective.tree import (
 
 ESTIMATORS = [
     PSplineBoostRegressor(max_iter=50, cv=3),
-    ProjectionPursuitRegressor(random_state=0),
     ArcX4Classifier(n_estimators=10, random_state=0),
     ArcX4Classifier(n_estimators=10, resample=False, random_state=0),
     MadaBoostClassifier(n_estimators=10, random_state=0),

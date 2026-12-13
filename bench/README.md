@@ -298,6 +298,7 @@ and were removed (code at `ea6e213`):
 | `ScaledLasso` | Sun & Zhang, Biometrika 2012 | inferior to the lasso (median R² −0.006, worse on 20 of 52) |
 | `LADLasso` | Wang, Li & Jiang, JBES 2007 | inferior to the lasso (median R² −0.017, worse on 30 of 52) |
 | `SpikeSlabLasso` | Ročková & George, JASA 2018 | inferior to the lasso (median R² −0.002, worse on 17 of 52, 10 severe losses) |
+| `ProjectionPursuitRegressor` | Friedman & Stuetzle, JASA 1981 | inferior to the P-spline GAM (median R² −0.028, worse on 31 of 52, 22 severe losses); code at `2ebc37e` |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

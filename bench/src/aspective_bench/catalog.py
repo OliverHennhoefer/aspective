@@ -129,6 +129,10 @@ ENTRIES = [
           "Isolation Forest", "included", "extended-iforest"),
 
     # Removed by the gate. The code is in the git history at the commit named.
+    Entry("ProjectionPursuitRegressor", REG, "Friedman & Stuetzle, JASA 1981", "P-spline GAM", "removed",
+          note="Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the "
+               "number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather "
+               "than the paper's supersmoother. Code: `2ebc37e`."),
     Entry("GUIDERegressor", REG, "Loh, Statistica Sinica 2002", "CART", "removed",
           note="Inferior to CART with its leaf size tuned: median R² −0.013, worse on 29 of 52, 8 severe "
                "losses, with curvature and interaction tests and 10-fold CV pruning at the 0.5-SE rule as "

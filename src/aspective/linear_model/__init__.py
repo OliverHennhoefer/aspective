@@ -6,7 +6,6 @@ from ._firth import FirthLogisticRegression
 from ._l2boost import L2BoostRegressor
 from ._mars import MARSRegressor
 from ._nonconvex import NonconvexPenaltyRegression, NonconvexPenaltyRegressionCV
-from ._ppr import ProjectionPursuitRegressor
 from ._pspline_gam import PSplineGAMRegressor
 from ._relaxed_lasso import RelaxedLasso, RelaxedLassoCV
 from ._sparse_variants import (
@@ -28,7 +27,6 @@ __all__ = [
     "NonconvexPenaltyRegressionCV",
     "PSplineBoostRegressor",
     "PSplineGAMRegressor",
-    "ProjectionPursuitRegressor",
     "RelaxedLasso",
     "RelaxedLassoCV",
     "TwinBoostRegressor",

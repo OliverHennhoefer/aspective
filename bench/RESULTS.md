@@ -60,7 +60,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [nbtree](#nbtree) | NBTree (MDL bins) | CART (tuned leaf size) | 68 | 23 / 26 / 19 | +0.002 | 0.007 | 6 / 9 | non-inferior | PASS |
 | [oblique-rf](#oblique-rf) | Oblique RF (ridge) | Random forest | 31 | 6 / 20 / 5 | +0.000 | <0.001 | 1 / 1 | non-inferior | PASS |
 | [ownn](#ownn) | OWNN (k=5) | k-NN (k=5) | 68 | 22 / 40 / 6 | +0.001 | <0.001 | 4 / 1 | superior | PASS |
-| [ppr](#ppr) | Projection pursuit (tuned terms) | P-spline GAM | 52 | 5 / 16 / 31 | -0.028 | 0.999 | 3 / 22 | inferior | **FAIL** |
 | [pseudo-nn](#pseudo-nn) | Pseudo NN (k=5) | k-NN (k=5) | 68 | 27 / 31 / 10 | +0.005 | <0.001 | 9 / 2 | superior | PASS |
 | [pspline-boost](#pspline-boost) | P-spline boosting (CV) | P-spline GAM | 52 | 18 / 26 / 8 | +0.001 | <0.001 | 8 / 2 | non-inferior | PASS |
 | [pspline-gam](#pspline-gam) | P-spline GAM | LassoCV | 52 | 27 / 18 / 7 | +0.011 | <0.001 | 19 / 6 | superior | PASS |
@@ -182,45 +181,44 @@ Not ranked, because they fail on more than a tenth of the datasets: QDA (35 of 6
 
 ### `pmlb-ctr23-regression`, R²
 
-35 models on 52 of 52 datasets (Nemenyi critical difference 7.68).
+34 models on 52 of 52 datasets (Nemenyi critical difference 7.44).
 
 | Rank | Model | Role | Average rank | Mean R² | Median R² |
 |---|---|---|---|---|---|
-| 1 | M5 model tree | candidate | 11.87 | 0.658 | 0.732 |
-| 2 | P-spline boosting (CV) | candidate | 12.08 | 0.629 | 0.695 |
-| 3 | Local linear forest | candidate | 12.88 | 0.648 | 0.738 |
-| 4 | LOESS (tuned span) | candidate | 12.96 | 0.610 | 0.673 |
-| 5 | Extra trees | standard | 13.34 | 0.627 | 0.724 |
-| 6 | Gradient boosting | standard | 14.08 | 0.626 | 0.725 |
-| 7 | Random forest | reference | 14.36 | 0.641 | 0.718 |
-| 8 | Bagging (200 trees) | predecessor | 14.45 | 0.641 | 0.718 |
-| 9 | Random forest (leaf 5) | predecessor | 14.48 | 0.654 | 0.723 |
-| 10 | Iterated bagging | candidate | 14.79 | 0.635 | 0.720 |
-| 11 | Histogram gradient boosting | standard | 14.98 | 0.643 | 0.717 |
-| 12 | RVM | candidate | 15.23 | 0.606 | 0.667 |
-| 13 | MARS (additive) | candidate | 15.52 | 0.607 | 0.624 |
-| 14 | P-spline GAM | candidate | 15.52 | 0.582 | 0.666 |
-| 15 | SVR (tuned C) | predecessor | 15.92 | 0.615 | 0.644 |
-| 16 | SVR (RBF) | reference | 16.56 | 0.615 | 0.653 |
-| 17 | LassoCV | predecessor | 17.83 | 0.564 | 0.572 |
-| 18 | ElasticNetCV | predecessor | 18.27 | 0.566 | 0.565 |
-| 19 | Relaxed LassoCV | candidate | 19.00 | 0.564 | 0.569 |
-| 20 | RidgeCV | standard | 19.10 | 0.563 | 0.568 |
-| 21 | L2Boost (CV) | candidate | 19.67 | 0.562 | 0.559 |
-| 22 | Bolasso-S (0.9) | reference | 19.96 | 0.566 | 0.568 |
-| 23 | k-NN (tuned k) | predecessor | 20.47 | 0.598 | 0.658 |
-| 24 | Twin boosting (CV) | candidate | 20.56 | 0.561 | 0.564 |
-| 25 | SCAD (CV) | candidate | 20.60 | 0.560 | 0.560 |
-| 26 | Linear regression | standard | 20.60 | 0.563 | 0.567 |
-| 27 | MCP (CV) | candidate | 20.90 | 0.558 | 0.561 |
-| 28 | Adaptive LassoCV | candidate | 21.09 | 0.562 | 0.565 |
-| 29 | Adaptive elastic net (CV) | candidate | 21.54 | 0.562 | 0.565 |
-| 30 | Non-negative garrote (CV) | candidate | 21.91 | 0.561 | 0.564 |
-| 31 | Projection pursuit (tuned terms) | candidate | 22.31 | -66.535 | 0.397 |
-| 32 | Bolasso | candidate | 22.71 | 0.560 | 0.570 |
-| 33 | CART (tuned leaf size) | predecessor | 22.98 | 0.599 | 0.653 |
-| 34 | k-NN (k=5) | standard | 23.05 | 0.570 | 0.662 |
-| 35 | CART | standard | 28.45 | 0.370 | 0.528 |
+| 1 | M5 model tree | candidate | 11.73 | 0.658 | 0.732 |
+| 2 | P-spline boosting (CV) | candidate | 11.85 | 0.629 | 0.695 |
+| 3 | Local linear forest | candidate | 12.62 | 0.648 | 0.738 |
+| 4 | LOESS (tuned span) | candidate | 12.75 | 0.610 | 0.673 |
+| 5 | Extra trees | standard | 13.07 | 0.627 | 0.724 |
+| 6 | Gradient boosting | standard | 13.85 | 0.626 | 0.725 |
+| 7 | Random forest | reference | 14.09 | 0.641 | 0.718 |
+| 8 | Bagging (200 trees) | predecessor | 14.18 | 0.641 | 0.718 |
+| 9 | Random forest (leaf 5) | predecessor | 14.25 | 0.654 | 0.723 |
+| 10 | Iterated bagging | candidate | 14.52 | 0.635 | 0.720 |
+| 11 | Histogram gradient boosting | standard | 14.69 | 0.643 | 0.717 |
+| 12 | RVM | candidate | 14.94 | 0.606 | 0.667 |
+| 13 | MARS (additive) | candidate | 15.23 | 0.607 | 0.624 |
+| 14 | P-spline GAM | candidate | 15.31 | 0.582 | 0.666 |
+| 15 | SVR (tuned C) | predecessor | 15.62 | 0.615 | 0.644 |
+| 16 | SVR (RBF) | reference | 16.25 | 0.615 | 0.653 |
+| 17 | LassoCV | predecessor | 17.33 | 0.564 | 0.572 |
+| 18 | ElasticNetCV | predecessor | 17.77 | 0.566 | 0.565 |
+| 19 | Relaxed LassoCV | candidate | 18.54 | 0.564 | 0.569 |
+| 20 | RidgeCV | standard | 18.62 | 0.563 | 0.568 |
+| 21 | L2Boost (CV) | candidate | 19.21 | 0.562 | 0.559 |
+| 22 | Bolasso-S (0.9) | reference | 19.46 | 0.566 | 0.568 |
+| 23 | Twin boosting (CV) | candidate | 20.10 | 0.561 | 0.564 |
+| 24 | k-NN (tuned k) | predecessor | 20.11 | 0.598 | 0.658 |
+| 25 | SCAD (CV) | candidate | 20.12 | 0.560 | 0.560 |
+| 26 | Linear regression | standard | 20.12 | 0.563 | 0.567 |
+| 27 | MCP (CV) | candidate | 20.42 | 0.558 | 0.561 |
+| 28 | Adaptive LassoCV | candidate | 20.61 | 0.562 | 0.565 |
+| 29 | Adaptive elastic net (CV) | candidate | 21.06 | 0.562 | 0.565 |
+| 30 | Non-negative garrote (CV) | candidate | 21.43 | 0.561 | 0.564 |
+| 31 | Bolasso | candidate | 22.23 | 0.560 | 0.570 |
+| 32 | CART (tuned leaf size) | predecessor | 22.52 | 0.599 | 0.653 |
+| 33 | k-NN (k=5) | standard | 22.59 | 0.570 | 0.662 |
+| 34 | CART | standard | 27.86 | 0.370 | 0.528 |
 
 ## How reliable the gate is
 
@@ -240,7 +238,7 @@ rate without loosening the margin.
 | `pmlb-binary` (margin 0.005) | 31 | 2 | 0% | 6% | 71% | 100% | 100% |
 | `pmlb-binary` (margin 0.01) | 31 | 3 | 0% | 6% | 79% | 99% | 100% |
 | `pmlb-classification` (margin 0.01) | 68 | 28 | 1% | 5% | 47% | 73% | 89% |
-| `pmlb-ctr23-regression` (margin 0.01) | 52 | 19 | 1% | 5% | 63% | 76% | 80% |
+| `pmlb-ctr23-regression` (margin 0.01) | 52 | 18 | 0% | 5% | 65% | 78% | 84% |
 
 ## Details
 
@@ -2984,75 +2982,6 @@ Standardized inputs and 5 neighbours, as in the DANN benchmark. Samworth's optim
 | schizo | **0.519** | 0.497 |
 | splice | **0.685** | 0.639 |
 | texture | **0.985** | 0.981 |
-
-</details>
-
-### ppr
-
-**Projection pursuit (tuned terms)** vs P-spline GAM (references: LassoCV). Suite `pmlb-ctr23-regression` (52 real-world regression datasets (31 from PMLB, 21 from OpenML-CTR23)), 2x repeated 5-fold CV. Metric: R², higher is better; margin 0.01.
-
-The number of ridge functions is chosen from 1, 2, 3 or 5 by inner 3-fold CV; each smoother is a cubic P-spline with its penalty chosen by GCV.
-
-- vs P-spline GAM: **inferior**. Median difference -0.0284, mean -67.1165 (positive favours the candidate); better on 5, within margin on 16, worse on 31 of 52 datasets; non-inferiority p = 0.999, two-sided Wilcoxon p = <0.001. Severe (beyond 5 margins): 3 wins, 22 losses, p = <0.001.
-- Average ranks over 52 datasets where every model ran: P-spline GAM 1.58, LassoCV 2.13, Projection pursuit (tuned terms) 2.29. Nemenyi critical difference 0.46, Friedman p = <0.001.
-- Total fit and score time relative to the candidate: P-spline GAM 0.0092x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | Projection pursuit (tuned terms) | P-spline GAM | LassoCV |
-|---|---|---|---|
-| 1027_ESL | 0.849 | 0.846 | **0.855** |
-| 1028_SWD | 0.384 | **0.393** | **0.393** |
-| 1029_LEV | 0.557 | **0.558** | **0.558** |
-| 1030_ERA | **0.359** | 0.351 | 0.357 |
-| 197_cpu_act | **0.976** | 0.972 | 0.722 |
-| 201_pol | **0.903** | 0.741 | 0.475 |
-| 210_cloud | -0.642 | -0.649 | **0.838** |
-| 218_house_8L | 0.408 | **0.570** | 0.367 |
-| 225_puma8NH | **0.679** | 0.438 | 0.376 |
-| 230_machine_cpu | -1.256 | 0.545 | **0.793** |
-| 294_satellite_image | 0.813 | **0.831** | 0.700 |
-| 4544_GeographicalOriginalofMusic | 0.044 | 0.787 | **0.795** |
-| 503_wind | 0.770 | **0.787** | 0.758 |
-| 505_tecator | -0.308 | 0.978 | **0.996** |
-| 522_pm10 | 0.192 | **0.322** | 0.145 |
-| 529_pollen | 0.792 | **0.793** | **0.793** |
-| 537_houses | 0.669 | **0.700** | 0.631 |
-| 547_no2 | 0.486 | **0.561** | 0.485 |
-| 560_bodyfat | 0.221 | 0.811 | **0.968** |
-| 574_house_16H | -1.711 | **0.460** | 0.265 |
-| 665_sleuth_case2002 | 0.234 | 0.280 | **0.286** |
-| 666_rmftsa_ladata | -0.037 | **0.643** | 0.547 |
-| 690_visualizing_galaxy | 0.958 | **0.961** | 0.894 |
-| 695_chatfield_4 | 0.323 | 0.776 | **0.858** |
-| solar_flare | -0.904 | **0.147** | 0.128 |
-| 519_vinnie | 0.739 | 0.740 | **0.743** |
-| 523_analcatdata_neavote | 0.926 | **0.927** | **0.927** |
-| 556_analcatdata_apnea2 | **0.766** | -0.034 | -0.028 |
-| 663_rabe_266 | 0.979 | **0.980** | 0.969 |
-| 678_visualizing_environmental | 0.343 | **0.345** | 0.341 |
-| 712_chscase_geyser1 | **0.770** | 0.764 | 0.759 |
-| openml:44956_abalone | 0.531 | **0.561** | 0.512 |
-| openml:44957_airfoil_self_noise | **0.584** | 0.565 | 0.509 |
-| openml:44959_concrete_compressive_strength | 0.684 | **0.886** | 0.600 |
-| openml:44962_forest_fires | -3477.776 | -0.258 | **-0.059** |
-| openml:44963_physiochemical_protein | 0.239 | **0.330** | 0.284 |
-| openml:44964_superconductivity | 0.796 | **0.801** | 0.723 |
-| openml:44967_student_performance_por | 0.149 | 0.256 | **0.265** |
-| openml:44970_QSAR_fish_toxicity | 0.147 | 0.552 | **0.559** |
-| openml:44971_white_wine | 0.274 | **0.345** | 0.272 |
-| openml:44972_red_wine | 0.328 | **0.346** | 0.340 |
-| openml:44976_sarcos | 0.926 | **0.942** | 0.925 |
-| openml:44979_diamonds | 0.869 | **0.916** | 0.907 |
-| openml:44983_miami_housing | 0.791 | **0.817** | 0.691 |
-| openml:44984_cps88wages | **0.251** | 0.248 | 0.236 |
-| openml:44987_socmob | -1.179 | **0.689** | 0.577 |
-| openml:44989_kings_county | 0.278 | **0.698** | 0.690 |
-| openml:44990_brazilian_houses | -0.297 | 0.490 | **0.568** |
-| openml:44993_health_insurance | 0.374 | **0.378** | 0.356 |
-| openml:44994_cars | **0.951** | 0.908 | 0.908 |
-| openml:45012_fifa | 0.595 | **0.733** | 0.195 |
-| openml:45402_space_ga | 0.387 | **0.714** | 0.578 |
 
 </details>
 

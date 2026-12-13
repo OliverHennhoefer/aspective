@@ -39,7 +39,6 @@ from aspective.linear_model import (
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
     NonNegativeGarroteCV,
-    ProjectionPursuitRegressor,
     PSplineBoostRegressor,
     PSplineGAMRegressor,
     RelaxedLasso,
@@ -1199,14 +1198,3 @@ def test_pspline_boost_fits_a_nonlinear_additive_function():
     assert model.score(X, y) > 0.95
     assert set(model.selected_) >= {0, 1}
     assert L2BoostRegressor(cv=3).fit(X, y).score(X, y) < 0.5
-
-
-def test_projection_pursuit_captures_an_interaction():
-    rng = np.random.default_rng(9)
-    X = rng.uniform(-1, 1, size=(500, 3))
-    y = X[:, 0] * X[:, 1] + 0.01 * rng.normal(size=500)
-    ppr = ProjectionPursuitRegressor(n_terms=2, random_state=0).fit(X, y)
-    gam = PSplineGAMRegressor().fit(X, y)
-    assert ppr.score(X, y) > 0.9
-    assert gam.score(X, y) < 0.2
-    np.testing.assert_allclose(np.linalg.norm(ppr.directions_, axis=1), 1.0)
