@@ -19,3 +19,5 @@ Tree ensembles and boosting variants.
 ::: aspective.ensemble.ObliqueRandomForestClassifier
 
 ::: aspective.ensemble.IteratedBaggingRegressor
+
+::: aspective.ensemble.RotBoostClassifier

@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 51 |
+| [In aspective](#included) | 58 |
 | [Removed by the benchmark gate](#removed) | 31 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -27,12 +27,17 @@ and the committed benchmark results; do not edit by hand.
 |---|---|---|---|---|
 | `RegularizedDiscriminantAnalysis` | classification | Friedman, JASA 1989 | LDA, QDA | superior vs LDA (median accuracy +0.009, 68 datasets); non-inferior vs QDA (median accuracy +0.003, 33 datasets) |
 | `MixtureDiscriminantAnalysis` | classification | Hastie & Tibshirani, JRSS-B 1996 | LDA | superior vs LDA (median accuracy +0.002, 68 datasets) |
+| `FlexibleDiscriminantAnalysis` | classification | Hastie, Tibshirani & Buja, JASA 1994 | LDA | superior vs LDA (median accuracy +0.012, 68 datasets) |
 | `AODEClassifier` | classification | Webb, Boughton & Wang, Machine Learning 2005 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.021, 68 datasets) |
 | `A2DEClassifier` | classification | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `WAODEClassifier` | classification | Jiang & Zhang, PRICAI 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
 | `ATANClassifier` | classification | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 | TAN | superior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
 | `WANBIAClassifier` | classification | Zaidi, Cerquides, Carman & Webb, JMLR 2013 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.010, 68 datasets) |
 | `LocallyWeightedNBClassifier` | classification | Frank, Hall & Pfahringer, UAI 2003 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.040, 68 datasets) |
+| `SelectiveNaiveBayes` | classification | Langley & Sage, UAI 1994 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.005, 68 datasets) |
+| `SuperParentTANClassifier` | classification | Keogh & Pazzani, Int. J. on AI Tools 2002 | TAN | non-inferior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
+| `SelectiveKDBClassifier` | classification | Martínez, Webb, Chen & Zaidi, JMLR 2016 | KDB | superior vs KDB k=2 (5 bins) (median accuracy +0.003, 68 datasets) |
+| `LazyEliminationAODEClassifier` | classification | Zheng & Webb, ICML 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
 | `TANClassifier` | classification | Friedman, Geiger & Goldszmidt, Machine Learning 1997 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.013, 68 datasets) |
 | `KDBClassifier` | classification | Sahami, KDD 1996 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `NBTreeClassifier` | classification | Kohavi, KDD 1996 | Naive Bayes, CART | superior vs Naive Bayes (5 bins) (median accuracy +0.036, 68 datasets); non-inferior vs CART (tuned leaf size) (median accuracy +0.002, 68 datasets) |
@@ -44,9 +49,11 @@ and the committed benchmark results; do not edit by hand.
 | `MultiBoostClassifier` | classification | Webb, Machine Learning 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.003, 68 datasets) |
 | `ArcX4Classifier` | classification | Breiman, Annals of Statistics 1998 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.000, 68 datasets) |
 | `MadaBoostClassifier` | classification | Domingo & Watanabe, COLT 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.001, 31 datasets) |
+| `RotBoostClassifier` | classification | Zhang & Zhang, Pattern Recognition Letters 2008 | AdaBoost, Rotation Forest | superior vs AdaBoost (depth 3) (median accuracy +0.009, 68 datasets) |
 | `ObliqueRandomForestClassifier` | classification | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 31 datasets) |
 | `GentleAdaBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.002, 31 datasets) |
 | `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
+| `HHCARTClassifier` | classification | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 | CART | non-inferior vs CART (tuned leaf size) (median accuracy -0.002, 68 datasets) |
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `CauchyLogisticRegression` | classification | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `FuzzyKNNClassifier` | classification | Keller, Gray & Givens, IEEE TSMC 1985 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |

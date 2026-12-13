@@ -3,6 +3,7 @@ from ._bolasso import Bolasso
 from ._boosting_variants import PSplineBoostRegressor, TwinBoostRegressor
 from ._cauchy_logistic import CauchyLogisticRegression
 from ._firth import FirthLogisticRegression
+from ._huber_lasso import HuberAdaptiveLassoCV
 from ._l2boost import L2BoostRegressor
 from ._mars import MARSRegressor
 from ._nonconvex import NonconvexPenaltyRegression, NonconvexPenaltyRegressionCV
@@ -20,6 +21,7 @@ __all__ = [
     "Bolasso",
     "CauchyLogisticRegression",
     "FirthLogisticRegression",
+    "HuberAdaptiveLassoCV",
     "L2BoostRegressor",
     "MARSRegressor",
     "NonNegativeGarroteCV",

@@ -3,10 +3,12 @@
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
 from aspective.discriminant_analysis import (
+    FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcGVClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -16,6 +18,7 @@ from aspective.ensemble import (
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     RotationForestClassifier,
+    RotBoostClassifier,
 )
 from aspective.linear_model import (
     AdaptiveElasticNetCV,
@@ -24,6 +27,7 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
+    HuberAdaptiveLassoCV,
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -42,8 +46,12 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LazyEliminationAODEClassifier,
     LocallyWeightedNBClassifier,
     NBTreeClassifier,
+    SelectiveKDBClassifier,
+    SelectiveNaiveBayes,
+    SuperParentTANClassifier,
     TANClassifier,
     WANBIAClassifier,
     WAODEClassifier,
@@ -60,12 +68,21 @@ from aspective.neighbors import (
 )
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import (
+    HHCARTClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
 )
 
 ESTIMATORS = [
-    PSplineBoostRegressor(max_iter=50, cv=3),
+    HHCARTClassifier(random_state=0),
+    RotBoostClassifier(n_rotations=2, n_boost=3, random_state=0),
+    ArcGVClassifier(n_estimators=10, random_state=0),
+    SelectiveNaiveBayes(),
+    SuperParentTANClassifier(),
+    SelectiveKDBClassifier(max_k=2),
+    LazyEliminationAODEClassifier(),
+    FlexibleDiscriminantAnalysis(),
+    HuberAdaptiveLassoCV(n_lambdas=5, cv=3),
     ArcX4Classifier(n_estimators=10, random_state=0),
     ArcX4Classifier(n_estimators=10, resample=False, random_state=0),
     MadaBoostClassifier(n_estimators=10, random_state=0),
@@ -74,6 +91,7 @@ ESTIMATORS = [
     AdaptiveElasticNetCV(cv=3),
     NonNegativeGarroteCV(cv=3),
     TwinBoostRegressor(max_iter=100, cv=3),
+    PSplineBoostRegressor(max_iter=50, cv=3),
     WAODEClassifier(),
     WAODEClassifier(n_bins=5),
     ATANClassifier(),

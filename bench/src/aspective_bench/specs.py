@@ -46,10 +46,13 @@ from aspective.anomaly import (
     RSHashDetector,
 )
 from aspective.discriminant_analysis import (
+    FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcGVClassifier,
+    RotBoostClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -61,7 +64,7 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
-    PSplineBoostRegressor,
+    HuberAdaptiveLassoCV,
     AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
@@ -71,11 +74,16 @@ from aspective.linear_model import (
     MARSRegressor,
     NonconvexPenaltyRegressionCV,
     NonNegativeGarroteCV,
+    PSplineBoostRegressor,
     PSplineGAMRegressor,
     RelaxedLassoCV,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    LazyEliminationAODEClassifier,
+    SelectiveKDBClassifier,
+    SelectiveNaiveBayes,
+    SuperParentTANClassifier,
     A2DEClassifier,
     AODEClassifier,
     ATANClassifier,
@@ -99,7 +107,7 @@ from aspective.neighbors import (
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import HHCARTClassifier, LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -642,6 +650,16 @@ BENCHMARKS = [
               "boosting stopped by 5-fold CV, one after the other, as in the paper.",
     ),
     Benchmark(
+        name="pspline-boost",
+        candidate=("P-spline boosting (CV)", lambda: scaled(PSplineBoostRegressor(cv=5))),
+        predecessors={"P-spline GAM": PSplineGAMRegressor},
+        references={"L2Boost (CV)": lambda: scaled(L2BoostRegressor(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="mboost's bbs defaults: cubic P-splines with 20 interior knots and 4 degrees of freedom, "
+              "learning rate 0.1; the number of steps (up to 1000) by 5-fold CV.",
+    ),
+    Benchmark(
         name="gentle-adaboost",
         candidate=("Gentle AdaBoost (depth 3)", lambda: GentleAdaBoostClassifier(
             n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
@@ -652,14 +670,93 @@ BENCHMARKS = [
               "binary, as in the paper, so it runs on the binary suite.",
     ),
     Benchmark(
-        name="pspline-boost",
-        candidate=("P-spline boosting (CV)", lambda: scaled(PSplineBoostRegressor(cv=5))),
-        predecessors={"P-spline GAM": PSplineGAMRegressor},
-        references={"L2Boost (CV)": lambda: scaled(L2BoostRegressor(cv=5))},
+        name="hhcart",
+        candidate=("HHCART(D)", lambda: HHCARTClassifier(random_state=0)),
+        predecessors={"CART (tuned leaf size)": lambda: GridSearchCV(
+            DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="HHCART reflects along each class's dominant eigenvector, grows on 90% of the training data "
+              "and prunes by cost complexity on the other 10% with the 0-SE rule, as in the paper. CART "
+              "picks its minimum leaf size by inner 3-fold CV, as in the OC1 benchmark.",
+    ),
+    Benchmark(
+        name="rotboost",
+        candidate=("RotBoost (20 x 10, depth 3)", lambda: RotBoostClassifier(
+            n_rotations=20, n_boost=10, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        references={"Rotation Forest": lambda: RotationForestClassifier(n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="200 depth-3 trees for both: 20 rotations with 10 AdaBoost rounds each for RotBoost, groups "
+              "of 3 features as in Rotation Forest.",
+    ),
+    Benchmark(
+        name="arc-gv",
+        candidate=("Arc-gv (depth 3)", lambda: ArcGVClassifier(
+            DecisionTreeClassifier(max_depth=DEPTH), n_estimators=N_ROUNDS, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Up to 200 rounds of depth-3 trees for both. Arc-gv is binary, as in the paper, so it runs on "
+              "the binary suite.",
+    ),
+    Benchmark(
+        name="selective-nb",
+        candidate=("Selective NB (5 bins)", lambda: SelectiveNaiveBayes(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization. Forward selection by training-set accuracy, as in the paper.",
+    ),
+    Benchmark(
+        name="superparent-tan",
+        candidate=("SuperParent TAN (5 bins)", lambda: SuperParentTANClassifier(n_bins=5)),
+        predecessors={"TAN (5 bins)": lambda: TANClassifier(n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization and Laplace smoothing; arcs added by leave-one-out accuracy, as "
+              "in the paper.",
+    ),
+    Benchmark(
+        name="selective-kdb",
+        candidate=("Selective KDB (5 bins)", lambda: SelectiveKDBClassifier(n_bins=5)),
+        predecessors={"KDB k=2 (5 bins)": lambda: KDBClassifier(k=2, n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization and Laplace smoothing. k up to 5 and the features chosen by "
+              "leave-one-out RMSE, as in the paper; KDB uses k = 2 as in its benchmark.",
+    ),
+    Benchmark(
+        name="aode-le",
+        candidate=("AODE-LE (5 bins)", lambda: LazyEliminationAODEClassifier(n_bins=5)),
+        predecessors={"AODE (5 bins)": lambda: AODEClassifier(n_bins=5)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization and Laplace smoothing; specializations trusted from 50 training "
+              "samples, the default of the authors' Weka implementation.",
+    ),
+    Benchmark(
+        name="fda",
+        candidate=("FDA/MARS", FlexibleDiscriminantAnalysis),
+        predecessors={"LDA": LinearDiscriminantAnalysis},
+        references={"MDA (tuned)": lambda: GridSearchCV(
+            MixtureDiscriminantAnalysis(random_state=0), {"n_subclasses": [1, 2, 3, 5]}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Additive MARS fitted to each class indicator with its GCV pruning, then optimal scoring, "
+              "as in the paper's FDA/MARS.",
+    ),
+    Benchmark(
+        name="huber-adaptive-lasso",
+        candidate=("Huber adaptive lasso (CV)", lambda: scaled(HuberAdaptiveLassoCV(cv=5))),
+        predecessors=dict([LASSO_CV]),
         suite="pmlb-ctr23-regression",
         metric="r2",
-        notes="mboost's bbs defaults: cubic P-splines with 20 interior knots and 4 degrees of freedom, "
-              "learning rate 0.1; the number of steps (up to 1000) by 5-fold CV.",
+        notes="M = 1.345 with a concomitant scale and adaptive weights from the unpenalized Huber fit, as "
+              "in the paper; the penalty is chosen by 5-fold CV of Huber's loss.",
     ),
 ]
 

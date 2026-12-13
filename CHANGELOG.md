@@ -82,6 +82,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `linear_model.PSplineBoostRegressor`, component-wise P-spline boosting
   (Schmid & Hothorn, CSDA 2008), non-inferior to the P-spline GAM on the 52
   regression datasets.
+- Seventh wave, on the 68 classification datasets. Significantly better
+  than their baselines: `discriminant_analysis.FlexibleDiscriminantAnalysis`
+  (FDA/MARS, Hastie, Tibshirani & Buja, JASA 1994) than LDA,
+  `naive_bayes.SelectiveNaiveBayes` (Langley & Sage, UAI 1994) than naive
+  Bayes, `naive_bayes.SelectiveKDBClassifier` (Martínez et al., JMLR 2016)
+  than KDB, and `ensemble.RotBoostClassifier` (Zhang & Zhang, Pattern
+  Recognition Letters 2008) than AdaBoost. Non-inferior:
+  `naive_bayes.SuperParentTANClassifier` (Keogh & Pazzani 2002) to TAN,
+  `naive_bayes.LazyEliminationAODEClassifier` (Zheng & Webb, ICML 2006) to
+  AODE, and `tree.HHCARTClassifier` (Wickramarachchi et al., CSDA 2016) to
+  tuned CART.
 
 ### Fixed
 

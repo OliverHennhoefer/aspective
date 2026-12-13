@@ -300,6 +300,16 @@ and were removed (code at `ea6e213`):
 | `SpikeSlabLasso` | Ročková & George, JASA 2018 | inferior to the lasso (median R² −0.002, worse on 17 of 52, 10 severe losses) |
 | `ProjectionPursuitRegressor` | Friedman & Stuetzle, JASA 1981 | inferior to the P-spline GAM (median R² −0.028, worse on 31 of 52, 22 severe losses); code at `2ebc37e` |
 
+### Seventh wave
+
+Ten further candidates, found by a second, deeper search of the
+literature. On the 68 classification datasets, `FlexibleDiscriminantAnalysis`
+(FDA with additive MARS) is significantly better than LDA,
+`SelectiveNaiveBayes` than naive Bayes, `SelectiveKDBClassifier` than KDB
+and `RotBoostClassifier` than AdaBoost; `SuperParentTANClassifier` is
+non-inferior to TAN, `LazyEliminationAODEClassifier` to AODE and
+`HHCARTClassifier` to tuned CART.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

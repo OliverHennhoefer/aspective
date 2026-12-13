@@ -6,11 +6,11 @@ PyOD).
 
 | Module | Estimators |
 |---|---|
-| [`aspective.discriminant_analysis`](discriminant_analysis.md) | Regularized and mixture discriminant analysis |
-| [`aspective.naive_bayes`](naive_bayes.md) | Semi-naive Bayes: AODE, WAODE, A2DE, TAN, ATAN, KDB, hidden naive Bayes, WANBIA, locally weighted naive Bayes, flexible naive Bayes, NBTree |
+| [`aspective.discriminant_analysis`](discriminant_analysis.md) | Regularized, mixture and flexible discriminant analysis |
+| [`aspective.naive_bayes`](naive_bayes.md) | Semi-naive Bayes: AODE, WAODE, lazy-elimination AODE, A2DE, TAN, ATAN, SuperParent TAN, KDB, selective KDB, hidden naive Bayes, WANBIA, locally weighted and selective naive Bayes, flexible naive Bayes, NBTree |
 | [`aspective.neighbors`](neighbors.md) | Adaptive-metric k-NN (DANN), fuzzy, local mean, pseudo, distance-weighted, adaptive and optimally weighted k-NN, and LOESS |
-| [`aspective.ensemble`](ensemble.md) | Rotation Forest, oblique random forests, LogitBoost, Gentle AdaBoost, MultiBoost, Arc-x4, MadaBoost, iterated bagging, local linear forests |
-| [`aspective.tree`](tree.md) | M5 model trees, logistic model trees |
+| [`aspective.ensemble`](ensemble.md) | Rotation Forest, RotBoost, oblique random forests, LogitBoost, Gentle AdaBoost, MultiBoost, Arc-x4, MadaBoost, iterated bagging, local linear forests |
+| [`aspective.tree`](tree.md) | HHCART oblique trees, M5 model trees, logistic model trees |
 | [`aspective.svm`](svm.md) | Relevance vector machine regression |
 | [`aspective.linear_model`](linear_model.md) | Firth and Cauchy-prior logistic regression, relaxed, adaptive and nonconvex lasso, adaptive elastic net, non-negative garrote, Bolasso, L2Boost, twin boosting, P-spline boosting, MARS, P-spline GAMs |
 | [`aspective.anomaly`](anomaly.md) | RS-Hash, LeSiNN, Extended Isolation Forest, RBDA |

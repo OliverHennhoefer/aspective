@@ -2,7 +2,9 @@
 
 Semi-naive Bayes classifiers relax the independence assumption of naive Bayes
 while keeping its speed and its robustness on small samples. The discrete
-ones (AODE, WAODE, A2DE, TAN, ATAN, KDB, HNB, WANBIA, locally weighted naive Bayes) treat every distinct value as a category, or
+ones (AODE, WAODE, lazy-elimination AODE, A2DE, TAN, ATAN, SuperParent TAN,
+KDB, selective KDB, HNB, WANBIA, locally weighted and selective naive Bayes)
+treat every distinct value as a category, or
 cut continuous features into `n_bins` quantile bins; `NBTreeClassifier` cuts
 them by Fayyad and Irani's entropy method by default, and `FlexibleNaiveBayes`
 keeps them continuous.
@@ -28,3 +30,11 @@ keeps them continuous.
 ::: aspective.naive_bayes.NBTreeClassifier
 
 ::: aspective.naive_bayes.FlexibleNaiveBayes
+
+::: aspective.naive_bayes.SelectiveNaiveBayes
+
+::: aspective.naive_bayes.SuperParentTANClassifier
+
+::: aspective.naive_bayes.SelectiveKDBClassifier
+
+::: aspective.naive_bayes.LazyEliminationAODEClassifier

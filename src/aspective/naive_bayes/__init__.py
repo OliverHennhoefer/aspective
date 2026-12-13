@@ -3,7 +3,9 @@ from ._aode import AODEClassifier
 from ._flexible import FlexibleNaiveBayes
 from ._hnb import HiddenNaiveBayesClassifier
 from ._kdb import KDBClassifier
+from ._lazy_elimination import LazyEliminationAODEClassifier
 from ._nbtree import NBTreeClassifier
+from ._selective import SelectiveKDBClassifier, SelectiveNaiveBayes, SuperParentTANClassifier
 from ._tan import TANClassifier
 from ._weighted import (
     ATANClassifier,
@@ -19,8 +21,12 @@ __all__ = [
     "FlexibleNaiveBayes",
     "HiddenNaiveBayesClassifier",
     "KDBClassifier",
+    "LazyEliminationAODEClassifier",
     "LocallyWeightedNBClassifier",
     "NBTreeClassifier",
+    "SelectiveKDBClassifier",
+    "SelectiveNaiveBayes",
+    "SuperParentTANClassifier",
     "TANClassifier",
     "WANBIAClassifier",
     "WAODEClassifier",

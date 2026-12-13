@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from sklearn.datasets import make_classification, make_regression
+from sklearn.datasets import load_breast_cancer, load_wine, make_classification, make_regression
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
 from sklearn.ensemble import AdaBoostClassifier, RandomForestRegressor
 from sklearn.linear_model import Lasso, LassoCV, LinearRegression, LogisticRegression
@@ -13,10 +13,12 @@ from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.discriminant_analysis import (
+    FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcGVClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -26,6 +28,7 @@ from aspective.ensemble import (
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     RotationForestClassifier,
+    RotBoostClassifier,
 )
 from aspective.linear_model import (
     AdaptiveElasticNetCV,
@@ -34,6 +37,7 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
+    HuberAdaptiveLassoCV,
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -52,8 +56,12 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LazyEliminationAODEClassifier,
     LocallyWeightedNBClassifier,
     NBTreeClassifier,
+    SelectiveKDBClassifier,
+    SelectiveNaiveBayes,
+    SuperParentTANClassifier,
     TANClassifier,
     WANBIAClassifier,
     WAODEClassifier,
@@ -70,13 +78,13 @@ from aspective.neighbors import (
 )
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import (
+    HHCARTClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
 )
 
+
 # --- RDA ---------------------------------------------------------------------
-
-
 @pytest.fixture
 def gaussian_classes():
     X, y = make_classification(
@@ -1198,3 +1206,94 @@ def test_pspline_boost_fits_a_nonlinear_additive_function():
     assert model.score(X, y) > 0.95
     assert set(model.selected_) >= {0, 1}
     assert L2BoostRegressor(cv=3).fit(X, y).score(X, y) < 0.5
+
+
+def _discrete(n=400, seed=0):
+    rng = np.random.default_rng(seed)
+    y = rng.integers(0, 2, n)
+    X = np.column_stack(
+        [
+            np.where(rng.random(n) < 0.8, y, 1 - y),  # informative
+            np.where(rng.random(n) < 0.8, y, 1 - y),
+            rng.integers(0, 3, n),  # noise
+            rng.integers(0, 3, n),
+        ]
+    )
+    return X, y
+
+
+def test_hhcart_finds_an_oblique_boundary_with_few_leaves():
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(400, 2))
+    y = (X[:, 0] + X[:, 1] > 0).astype(int)
+    model = HHCARTClassifier(random_state=0).fit(X, y)
+    cart = DecisionTreeClassifier(random_state=0).fit(X, y)
+    assert model.n_leaves_ < cart.get_n_leaves()
+    assert model.score(X, y) > 0.9
+
+
+def test_arc_gv_reaches_a_positive_minimum_margin_on_separable_data():
+    X, y = make_classification(n_samples=200, n_features=5, class_sep=2.0, flip_y=0, random_state=2)
+    model = ArcGVClassifier(n_estimators=50, random_state=0).fit(X, y)
+    assert model.min_margin_ > 0
+    with pytest.raises(ValueError, match="binary"):
+        ArcGVClassifier().fit(*load_wine(return_X_y=True))
+
+
+def test_rotboost_matches_adaboost_or_better():
+    X, y = load_breast_cancer(return_X_y=True)
+    model = RotBoostClassifier(n_rotations=5, n_boost=10, random_state=0)
+    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=3), n_estimators=50, random_state=0)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean() > cross_val_score(ada, X, y, cv=3).mean() - 0.02
+    )
+    assert len(model.fit(X, y).estimators_) == 5
+
+
+def test_selective_nb_drops_noise_features():
+    X, y = _discrete()
+    model = SelectiveNaiveBayes().fit(X, y)
+    assert {0, 1} <= set(model.selected_.tolist())
+    assert model.score(X, y) >= CategoricalNB().fit(X, y).score(X, y) - 0.01
+
+
+def test_superparent_tan_parents_form_a_tree():
+    X, y = _discrete(seed=1)
+    model = SuperParentTANClassifier().fit(X, y)
+    n_with_parent = int(np.sum(model.parents_ >= 0))
+    assert n_with_parent <= X.shape[1] - 1
+    assert model.score(X, y) > 0.8
+
+
+def test_selective_kdb_keeps_k_at_most_max_k():
+    X, y = _discrete(seed=2)
+    model = SelectiveKDBClassifier(max_k=2).fit(X, y)
+    assert 0 <= model.k_ <= 2
+    assert all(len(p) <= model.k_ for p in model.parents_)
+    assert set(model.selected_.tolist()) & {0, 1}
+
+
+def test_lazy_elimination_aode_handles_duplicate_features():
+    X, y = _discrete(seed=3)
+    Xd = np.column_stack([X, X[:, 0], X[:, 0]])  # value generalizations of feature 0
+    model = LazyEliminationAODEClassifier(min_specialization=1).fit(Xd, y)
+    assert model.score(Xd, y) > 0.8
+
+
+def test_fda_with_linear_regression_equals_lda():
+    X, y = load_wine(return_X_y=True)
+    fda = FlexibleDiscriminantAnalysis(regressor=LinearRegression()).fit(X, y)
+    lda = LinearDiscriminantAnalysis().fit(X, y)
+    assert np.mean(fda.predict(X) == lda.predict(X)) > 0.97
+
+
+def test_huber_adaptive_lasso_resists_outliers():
+    rng = np.random.default_rng(4)
+    X = rng.normal(size=(200, 6))
+    beta = np.array([2.0, 0.0, -1.0, 0.0, 0.0, 0.5])
+    y = X @ beta + 0.2 * rng.normal(size=200)
+    y[:20] += 30
+    model = HuberAdaptiveLassoCV().fit(X, y)
+    lasso = LassoCV(cv=5).fit(X, y)
+    assert np.abs(model.coef_ - beta).sum() < np.abs(lasso.coef_ - beta).sum()
+    assert model.scale_ > 0

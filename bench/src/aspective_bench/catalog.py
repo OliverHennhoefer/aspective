@@ -36,6 +36,7 @@ ENTRIES = [
     # In the package. Results come from bench/results/<benchmark>.json.
     Entry("RegularizedDiscriminantAnalysis", CLF, "Friedman, JASA 1989", "LDA, QDA", "included", "rda"),
     Entry("MixtureDiscriminantAnalysis", CLF, "Hastie & Tibshirani, JRSS-B 1996", "LDA", "included", "mda"),
+    Entry("FlexibleDiscriminantAnalysis", CLF, "Hastie, Tibshirani & Buja, JASA 1994", "LDA", "included", "fda"),
     Entry("AODEClassifier", CLF, "Webb, Boughton & Wang, Machine Learning 2005", "Naive Bayes", "included", "aode"),
     Entry("A2DEClassifier", CLF, "Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012", "Naive Bayes",
           "included", "a2de"),
@@ -43,6 +44,11 @@ ENTRIES = [
     Entry("ATANClassifier", CLF, "Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012", "TAN", "included", "atan"),
     Entry("WANBIAClassifier", CLF, "Zaidi, Cerquides, Carman & Webb, JMLR 2013", "Naive Bayes", "included", "wanbia"),
     Entry("LocallyWeightedNBClassifier", CLF, "Frank, Hall & Pfahringer, UAI 2003", "Naive Bayes", "included", "lwnb"),
+    Entry("SelectiveNaiveBayes", CLF, "Langley & Sage, UAI 1994", "Naive Bayes", "included", "selective-nb"),
+    Entry("SuperParentTANClassifier", CLF, "Keogh & Pazzani, Int. J. on AI Tools 2002", "TAN", "included",
+          "superparent-tan"),
+    Entry("SelectiveKDBClassifier", CLF, "Martínez, Webb, Chen & Zaidi, JMLR 2016", "KDB", "included", "selective-kdb"),
+    Entry("LazyEliminationAODEClassifier", CLF, "Zheng & Webb, ICML 2006", "AODE", "included", "aode-le"),
     Entry("PenalizedLDA", CLF, "Witten & Tibshirani, JRSS-B 2011", "LDA", "removed",
           note="Inferior to LDA: median accuracy −0.012, worse on 37 of 68, 10 severe losses, with the penalty "
                "and the number of discriminant vectors tuned as in the paper (−0.011 with the number fixed). "
@@ -61,6 +67,8 @@ ENTRIES = [
     Entry("MultiBoostClassifier", CLF, "Webb, Machine Learning 2000", "AdaBoost", "included", "multiboost"),
     Entry("ArcX4Classifier", CLF, "Breiman, Annals of Statistics 1998", "AdaBoost", "included", "arc-x4"),
     Entry("MadaBoostClassifier", CLF, "Domingo & Watanabe, COLT 2000", "AdaBoost", "included", "madaboost"),
+    Entry("RotBoostClassifier", CLF, "Zhang & Zhang, Pattern Recognition Letters 2008", "AdaBoost, Rotation Forest",
+          "included", "rotboost"),
     Entry("ObliqueRandomForestClassifier", CLF, "Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011",
           "Random forest", "included", "oblique-rf"),
     Entry("GentleAdaBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000",
@@ -72,6 +80,8 @@ ENTRIES = [
                "paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`."),
     Entry("LogisticModelTreeClassifier", CLF, "Landwehr, Hall & Frank, Machine Learning 2005",
           "CART, logistic regression", "included", "lmt"),
+    Entry("HHCARTClassifier", CLF, "Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016", "CART",
+          "included", "hhcart"),
     Entry("RelevanceVectorClassifier", CLF, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVM",
           "removed",
           note="Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, "

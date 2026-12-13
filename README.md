@@ -89,12 +89,17 @@ says which variant helps when.
 |---|---|---|
 | `discriminant_analysis.RegularizedDiscriminantAnalysis` | LDA, QDA | Friedman, JASA 1989 |
 | `discriminant_analysis.MixtureDiscriminantAnalysis` | LDA | Hastie & Tibshirani, JRSS-B 1996 |
+| `discriminant_analysis.FlexibleDiscriminantAnalysis` | LDA | Hastie, Tibshirani & Buja, JASA 1994 |
 | `naive_bayes.AODEClassifier` | Naive Bayes | Webb, Boughton & Wang, Machine Learning 2005 |
 | `naive_bayes.A2DEClassifier` | Naive Bayes | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 |
 | `naive_bayes.TANClassifier` | Naive Bayes | Friedman, Geiger & Goldszmidt, Machine Learning 1997 |
 | `naive_bayes.WAODEClassifier` | AODE | Jiang & Zhang, PRICAI 2006 |
 | `naive_bayes.ATANClassifier` | TAN | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 |
 | `naive_bayes.WANBIAClassifier` | Naive Bayes | Zaidi, Cerquides, Carman & Webb, JMLR 2013 |
+| `naive_bayes.SelectiveNaiveBayes` | Naive Bayes | Langley & Sage, UAI 1994 |
+| `naive_bayes.SuperParentTANClassifier` | TAN | Keogh & Pazzani, Int. J. on AI Tools 2002 |
+| `naive_bayes.SelectiveKDBClassifier` | KDB | Martínez, Webb, Chen & Zaidi, JMLR 2016 |
+| `naive_bayes.LazyEliminationAODEClassifier` | AODE | Zheng & Webb, ICML 2006 |
 | `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
@@ -110,6 +115,7 @@ says which variant helps when.
 | `neighbors.OptimallyWeightedNNClassifier` | k-NN | Samworth, Annals of Statistics 2012 |
 | `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
+| `ensemble.RotBoostClassifier` | AdaBoost, Rotation Forest | Zhang & Zhang, Pattern Recognition Letters 2008 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.MultiBoostClassifier` | AdaBoost | Webb, Machine Learning 2000 |
@@ -121,6 +127,7 @@ says which variant helps when.
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |
 | `tree.M5ModelTreeRegressor` | Regression tree (CART) | Quinlan 1992; Wang & Witten, ECML 1997 |
+| `tree.HHCARTClassifier` | CART | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 |
 | `linear_model.FirthLogisticRegression` | Logistic regression | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 (FLIC/FLAC) |
 | `linear_model.CauchyLogisticRegression` | Logistic regression | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 |
 | `linear_model.RelaxedLasso`, `RelaxedLassoCV` | Lasso | Meinshausen, CSDA 2007 |
