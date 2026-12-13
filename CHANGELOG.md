@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and Frank, Machine Learning 2005): one pruned tree with a LogitBoost
   logistic model in each leaf. It is significantly better than both tuned
   CART and logistic regression on the 68 classification datasets.
+- `naive_bayes.NBTreeClassifier`, NBTree (Kohavi, KDD 1996): a decision tree
+  that splits only where it improves the cross-validated accuracy of the
+  naive Bayes classifiers in its leaves. It is significantly better than
+  naive Bayes and non-inferior to tuned CART on the 68 classification
+  datasets.
 
 ### Fixed
 

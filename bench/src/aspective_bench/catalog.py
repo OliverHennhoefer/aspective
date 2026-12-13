@@ -42,6 +42,7 @@ ENTRIES = [
     Entry("TANClassifier", CLF, "Friedman, Geiger & Goldszmidt, Machine Learning 1997", "Naive Bayes",
           "included", "tan"),
     Entry("KDBClassifier", CLF, "Sahami, KDD 1996", "Naive Bayes", "included", "kdb"),
+    Entry("NBTreeClassifier", CLF, "Kohavi, KDD 1996", "Naive Bayes, CART", "included", "nbtree"),
     Entry("HiddenNaiveBayesClassifier", CLF, "Zhang, Jiang & Su, AAAI 2005", "Naive Bayes", "included", "hnb"),
     Entry("FlexibleNaiveBayes", CLF, "John & Langley, UAI 1995", "Gaussian naive Bayes", "included", "flexible-nb"),
     Entry("DANNClassifier", CLF, "Hastie & Tibshirani, IEEE TPAMI 1996", "k-NN", "included", "dann"),

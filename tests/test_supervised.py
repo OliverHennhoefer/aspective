@@ -43,6 +43,7 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    NBTreeClassifier,
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
@@ -847,3 +848,69 @@ def test_gentle_adaboost_rejects_multiclass():
     X, y = make_classification(n_samples=90, n_classes=3, n_informative=3, random_state=0)
     with pytest.raises(ValueError, match="OneVsRestClassifier"):
         GentleAdaBoostClassifier().fit(X, y)
+
+
+# --- NBTree --------------------------------------------------------------------
+
+
+def _xor(n, seed):
+    rng = np.random.RandomState(seed)
+    X = rng.uniform(-1, 1, size=(n, 4))
+    return X, ((X[:, 0] > 0) ^ (X[:, 1] > 0)).astype(int)
+
+
+def test_nbtree_splits_where_naive_bayes_fails():
+    # XOR of two features: naive Bayes is at chance, two levels of splits fix
+    # it. Unsupervised bins are needed: each feature alone says nothing about
+    # the class, so the MDL discretization rightly makes no cut.
+    X, y = _xor(1000, 0)
+    X_test, y_test = _xor(3000, 1)
+    tree = NBTreeClassifier(n_bins=5, random_state=0).fit(X, y)
+    leaf_only = NBTreeClassifier(n_bins=5, min_samples_split=10_000).fit(X, y)
+    assert leaf_only.n_leaves_ == 1
+    assert leaf_only.score(X_test, y_test) < 0.6
+    assert tree.score(X_test, y_test) > 0.95
+    assert tree.max_depth_ >= 2
+
+
+def test_nbtree_stays_near_naive_bayes_when_its_assumption_holds():
+    rng = np.random.RandomState(0)
+    X = np.r_[rng.randn(1500, 5) + 0.5, rng.randn(1500, 5) - 0.5]
+    y = np.r_[np.ones(1500), np.zeros(1500)]
+    idx = rng.permutation(3000)
+    X, y = X[idx], y[idx]
+    tree = NBTreeClassifier(random_state=0).fit(X[:1000], y[:1000])
+    nb = NBTreeClassifier(min_samples_split=10_000).fit(X[:1000], y[:1000])
+    assert tree.n_leaves_ <= 4
+    assert tree.score(X[1000:], y[1000:]) > nb.score(X[1000:], y[1000:]) - 0.02
+
+
+def test_nbtree_mdl_discretization_cuts_only_informative_features():
+    rng = np.random.RandomState(0)
+    X = rng.uniform(0, 1, size=(600, 2))
+    y = (X[:, 0] > 0.3).astype(int)
+    model = NBTreeClassifier(random_state=0).fit(X, y)
+    assert len(model.cut_points_[0]) == 1
+    assert abs(model.cut_points_[0][0] - 0.3) < 0.01
+    assert len(model.cut_points_[1]) == 0
+    assert model.score(X, y) == 1.0
+
+
+def test_nbtree_cv_from_counts_matches_refitting():
+    from aspective.naive_bayes._nbtree import _nb_cv_correct, _nb_log_tables
+
+    rng = np.random.RandomState(0)
+    card = np.array([3, 4, 2])
+    offsets = np.r_[0, np.cumsum(card)[:-1]]
+    flat = rng.randint(card, size=(200, 3)) + offsets
+    y = rng.randint(3, size=200)
+    folds = rng.randint(5, size=200)
+    card_of_value = np.repeat(card, card).astype(float)
+    expected = 0
+    for f in range(5):
+        log_cond, log_prior = _nb_log_tables(
+            flat[folds != f], y[folds != f], card.sum(), 3, card_of_value, 1.0
+        )
+        scores = log_prior + log_cond[flat[folds == f]].sum(axis=1)
+        expected += np.sum(scores.argmax(axis=1) == y[folds == f])
+    assert _nb_cv_correct(flat, y, folds, 5, card.sum(), 3, card_of_value, 1.0) == expected

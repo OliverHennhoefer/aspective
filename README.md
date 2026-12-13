@@ -93,6 +93,7 @@ says which variant helps when.
 | `naive_bayes.A2DEClassifier` | Naive Bayes | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 |
 | `naive_bayes.TANClassifier` | Naive Bayes | Friedman, Geiger & Goldszmidt, Machine Learning 1997 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
+| `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
 | `naive_bayes.HiddenNaiveBayesClassifier` | Naive Bayes | Zhang, Jiang & Su, AAAI 2005 |
 | `naive_bayes.FlexibleNaiveBayes` | Gaussian naive Bayes | John & Langley, UAI 1995 |
 | `neighbors.DANNClassifier` | k-NN classification | Hastie & Tibshirani, IEEE TPAMI 1996 |

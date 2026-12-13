@@ -33,6 +33,7 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    NBTreeClassifier,
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
@@ -63,6 +64,9 @@ ESTIMATORS = [
     LoessRegressor(degree=2, span=0.5),
     KDBClassifier(),
     KDBClassifier(k=1, n_bins=4),
+    NBTreeClassifier(random_state=0),
+    NBTreeClassifier(n_bins=5, random_state=0),
+    NBTreeClassifier(n_bins=None, min_samples_split=10, random_state=0),
     HiddenNaiveBayesClassifier(),
     HiddenNaiveBayesClassifier(n_bins=4),
     FlexibleNaiveBayes(),

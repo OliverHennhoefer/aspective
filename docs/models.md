@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 31 |
+| [In aspective](#included) | 32 |
 | [Removed by the benchmark gate](#removed) | 16 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 3 |
@@ -31,6 +31,7 @@ and the committed benchmark results; do not edit by hand.
 | `A2DEClassifier` | classification | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `TANClassifier` | classification | Friedman, Geiger & Goldszmidt, Machine Learning 1997 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.013, 68 datasets) |
 | `KDBClassifier` | classification | Sahami, KDD 1996 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
+| `NBTreeClassifier` | classification | Kohavi, KDD 1996 | Naive Bayes, CART | superior vs Naive Bayes (5 bins) (median accuracy +0.036, 68 datasets); non-inferior vs CART (tuned leaf size) (median accuracy +0.002, 68 datasets) |
 | `HiddenNaiveBayesClassifier` | classification | Zhang, Jiang & Su, AAAI 2005 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.020, 68 datasets) |
 | `FlexibleNaiveBayes` | classification | John & Langley, UAI 1995 | Gaussian naive Bayes | superior vs Gaussian NB (median accuracy +0.023, 68 datasets) |
 | `DANNClassifier` | classification | Hastie & Tibshirani, IEEE TPAMI 1996 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.006, 68 datasets) |

@@ -64,6 +64,7 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    NBTreeClassifier,
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
@@ -421,6 +422,24 @@ BENCHMARKS = [
               "stopping after 50 without improvement) and reused at every node, C4.5 splits, no split "
               "below 15 samples, and CART cost-complexity pruning chosen by 5-fold CV. CART gets its "
               "leaf size from the same five values as the regression benchmarks.",
+    ),
+    Benchmark(
+        name="nbtree",
+        candidate=("NBTree (MDL bins)", lambda: NBTreeClassifier(random_state=0)),
+        predecessors={
+            "Naive Bayes (5 bins)": binned_nb,
+            "CART (tuned leaf size)": lambda: GridSearchCV(
+                DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3),
+        },
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The paper's settings: 5-fold CV accuracy of naive Bayes as the split utility, a split "
+              "kept only if it cuts the node's error by more than 5% (relative) with at least 30 "
+              "samples, entropy thresholds for numeric features, and features pre-discretized by "
+              "Fayyad and Irani's entropy/MDL method for the naive Bayes models in the leaves (Laplace "
+              "smoothing added). Plain naive Bayes keeps the 5 quantile bins of the other naive Bayes "
+              "benchmarks; CART gets its leaf size as in the LMT benchmark. The first run, with 5 "
+              "quantile bins in NBTree too, was superior to naive Bayes but inconclusive against CART.",
     ),
     Benchmark(
         name="gentle-adaboost",

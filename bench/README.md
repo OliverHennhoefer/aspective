@@ -221,9 +221,14 @@ were not re-tested.
 ### Fourth wave
 
 The fourth wave built the shortlisted models not reached before.
-`RelevanceVectorRegressor`, `GentleAdaBoostClassifier` and
-`LogisticModelTreeClassifier` pass; logistic model trees are significantly
-better than both tuned CART and logistic regression. These failed at the
+`RelevanceVectorRegressor`, `GentleAdaBoostClassifier`,
+`LogisticModelTreeClassifier` and `NBTreeClassifier` pass; logistic model
+trees are significantly better than both tuned CART and logistic regression.
+NBTree passed on its one retry: with the 5 quantile bins of the other naive
+Bayes benchmarks it was superior to naive Bayes but inconclusive against
+tuned CART (median accuracy −0.001, 10 severe losses against 5 severe wins);
+with the paper's entropy/MDL discretization it is superior to naive Bayes
+and non-inferior to CART. These failed at the
 settings their papers recommend and were removed (PIDForest after one retry
 fixed before it ran):
 
