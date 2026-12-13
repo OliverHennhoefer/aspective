@@ -159,12 +159,16 @@ ENTRIES = [
 
     # Shortlisted in the first research pass, not built yet.
     Entry("Conditional inference forests", f"{CLF}, {REG}", "Hothorn, Hornik & Zeileis, JCGS 2006",
-          "CART, random forest", "not built",
-          note="Large effort (permutation-test splits); its gain is unbiased variable importance, which "
-               "the accuracy-based gate cannot measure."),
+          "CART, random forest", "removed",
+          note="Inferior to a random forest with 200 trees at party's cforest defaults: median accuracy "
+               "−0.017 (worse on 38 of 68) and median R² −0.024 (worse on 32 of 52). Its gain, unbiased "
+               "variable selection, holds (see the tests at the add commit) but is not what the gate "
+               "measures. Code: `156a1b5`."),
     Entry("Distributional random forests", REG, "Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022",
-          "Random forest, quantile regression forest", "not built",
-          note="Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS)."),
+          "Random forest, quantile regression forest", "removed",
+          note="Inferior on CRPS to a random forest with a constant out-of-fold sd, at drf's defaults: "
+               "median −0.014 target sds, worse on 27 of 52, though its spread tracks the noise level "
+               "on heteroscedastic data. Code: `156a1b5`."),
 
     # Left out.
     Entry("NGBoost", f"{CLF}, {REG}", "Duan et al., ICML 2020", "Gradient boosting", "left out",

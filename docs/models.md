@@ -16,9 +16,9 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 33 |
-| [Removed by the benchmark gate](#removed) | 19 |
+| [Removed by the benchmark gate](#removed) | 21 |
 | [Dropped before benchmarking](#dropped) | 4 |
-| [Shortlisted, not built yet](#not-built) | 2 |
+| [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
 ## In aspective {#included}
@@ -82,6 +82,8 @@ and the committed benchmark results; do not edit by hand.
 | `TwinSVC` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on 21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`. |
 | `AlternatingDecisionTreeClassifier` | classification | Freund & Mason, ICML 1999 | AdaBoost, CART | Inferior to AdaBoost with 200 depth-3 trees on the binary suite: median accuracy −0.011, worse on 17 of 31, with the rounds chosen by inner CV from 10, 50 and 100 (the first run, 10 to 50 rounds, gave −0.014); non-inferior to tuned CART. Code: `a5e693a`. |
 | `PIDForestDetector` | anomaly detection | Gopalan, Sharan & Wieder, NeurIPS 2019 | Isolation Forest | Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 points, depth 10, k = 3); the retry that scores held-out points outside the training range by widening their edge leaf changed nothing. Code: `bace773`. |
+| `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Inferior to a random forest with 200 trees at party's cforest defaults: median accuracy −0.017 (worse on 38 of 68) and median R² −0.024 (worse on 32 of 52). Its gain, unbiased variable selection, holds (see the tests at the add commit) but is not what the gate measures. Code: `156a1b5`. |
+| `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Inferior on CRPS to a random forest with a constant out-of-fold sd, at drf's defaults: median −0.014 target sds, worse on 27 of 52, though its spread tracks the noise level on heteroscedastic data. Code: `156a1b5`. |
 
 ## Dropped before benchmarking {#dropped}
 
@@ -96,8 +98,6 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
-| `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Large effort (permutation-test splits); its gain is unbiased variable importance, which the accuracy-based gate cannot measure. |
-| `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS). |
 
 ## Left out: a maintained home exists, or out of scope {#left-out}
 

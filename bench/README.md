@@ -246,6 +246,16 @@ HiCS (Keller, Müller & Böhm, ICDE 2012) was dropped before benchmarking: its
 subspace search starts from every pair of features, 1.2 million on
 InternetAds, with 50 statistical tests each in every split.
 
+### Fifth wave
+
+The fifth wave built the two large shortlisted forests. Both failed at
+their reference packages' defaults and were removed (code at `156a1b5`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ConditionalInferenceForestClassifier`, `ConditionalInferenceForestRegressor` | Hothorn, Hornik & Zeileis, JCGS 2006 | inferior to a random forest with 200 trees: median accuracy −0.017 (worse on 38 of 68), median R² −0.024 (worse on 32 of 52) |
+| `DistributionalRandomForestRegressor` | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | inferior on CRPS to a random forest with a constant out-of-fold sd (median −0.014 target sds, worse on 27 of 52) |
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from
