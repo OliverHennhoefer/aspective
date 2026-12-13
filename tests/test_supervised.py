@@ -47,7 +47,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorRegressor
+from aspective.svm import RelevanceVectorRegressor, TwinSVC
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 # --- RDA ---------------------------------------------------------------------
@@ -734,6 +734,86 @@ def test_rotation_forest_handles_many_rows_cheaply():
     y = (X[:, 0] > 0).astype(int)
     model = RotationForestClassifier(n_estimators=1, random_state=0).fit(X, y)
     assert model.score(X, y) > 0.99
+
+
+# --- Twin SVM ----------------------------------------------------------------
+
+
+def _crossed_planes(n=200, seed=0):
+    # The paper's motivating example: each class lies along its own line and the
+    # lines cross, so no single plane separates them but two planes fit them.
+    rng = np.random.RandomState(seed)
+    t = rng.uniform(-1, 1, size=(2, n))
+    noise = 0.05 * rng.randn(2, n, 2)
+    A = np.column_stack([t[0], t[0]]) + noise[0]
+    B = np.column_stack([t[1], -t[1]]) + noise[1]
+    return np.vstack([A, B]), np.r_[np.zeros(n), np.ones(n)]
+
+
+def test_twin_svm_fits_crossed_planes_that_one_plane_cannot():
+    from sklearn.svm import LinearSVC
+
+    X, y = _crossed_planes()
+    X_test, y_test = _crossed_planes(seed=1)
+    # Near the crossing the classes overlap, so even the two true lines get about 85%.
+    twin = TwinSVC(kernel="linear", C1=0.1, C2=0.1).fit(X, y)
+    assert twin.score(X_test, y_test) > 0.75
+    assert LinearSVC().fit(X, y).score(X_test, y_test) < 0.65
+
+
+def test_twin_svm_planes_solve_the_paper_dual():
+    # The liblinear change of variables must give the plane of the paper's dual
+    #   max sum(a) - 1/2 a^T G (H^T H + delta I)^-1 G^T a,  0 <= a <= C,
+    # with [w; b] = -(H^T H + delta I)^-1 G^T a, solved here directly.
+    from scipy.optimize import minimize
+
+    X, y = make_classification(
+        n_samples=60, n_features=3, n_informative=3, n_redundant=0, random_state=0
+    )
+    C, delta = 0.5, 1e-2
+    model = TwinSVC(kernel="linear", C1=C, C2=C, delta=delta, tol=1e-8).fit(X, y)
+    F = np.column_stack([X, np.ones(len(X))])
+    for k in range(2):
+        H, G = F[y == k], F[y != k]
+        Minv = np.linalg.inv(H.T @ H + delta * np.eye(F.shape[1]))
+        Q = G @ Minv @ G.T
+        result = minimize(
+            lambda a, Q=Q: (0.5 * a @ Q @ a - a.sum(), Q @ a - 1),
+            np.zeros(len(G)),
+            jac=True,
+            method="L-BFGS-B",
+            bounds=[(0, C)] * len(G),
+            options={"gtol": 1e-12, "ftol": 1e-15, "maxiter": 10_000},
+        )
+        u = -Minv @ G.T @ result.x
+        np.testing.assert_allclose(np.r_[model.coef_[k], model.intercept_[k]], u, atol=1e-4)
+
+
+def test_twin_svm_other_class_is_at_least_one_from_each_plane_when_separable():
+    rng = np.random.RandomState(0)
+    X = np.vstack([rng.randn(50, 2) - 4, rng.randn(50, 2) + 4])
+    y = np.r_[np.zeros(50), np.ones(50)]
+    model = TwinSVC(kernel="linear", C1=1e4, C2=1e4, tol=1e-8).fit(X, y)
+    for k in range(2):
+        values = X[y != k] @ model.coef_[k] + model.intercept_[k]
+        assert np.all(values <= -1 + 1e-3)
+
+
+def test_twin_svm_rbf_kernel_and_basis_size():
+    X, y = make_classification(n_samples=300, n_features=4, random_state=0)
+    model = TwinSVC(basis_fraction=0.5, max_basis=100, random_state=0).fit(X, y)
+    assert model.basis_.shape == (100, 4)
+    assert model.coef_.shape == (2, 100)
+    assert model.score(X, y) > 0.85
+    assert np.array_equal(
+        model.predict(X), model.classes_[(model.decision_function(X) > 0).astype(int)]
+    )
+
+
+def test_twin_svm_rejects_multiclass():
+    X, y = make_classification(n_samples=90, n_classes=3, n_informative=3, random_state=0)
+    with pytest.raises(ValueError, match="OneVsRestClassifier"):
+        TwinSVC().fit(X, y)
 
 
 # --- Relevance vector machine --------------------------------------------------

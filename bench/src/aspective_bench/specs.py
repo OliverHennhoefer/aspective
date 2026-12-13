@@ -68,7 +68,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorRegressor
+from aspective.svm import RelevanceVectorRegressor, TwinSVC
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
@@ -394,6 +394,20 @@ BENCHMARKS = [
         suite="adbench-classical",
         metric="roc_auc",
         notes="Fully extended cuts, 200 trees of 256 points like the Isolation Forest.",
+    ),
+    Benchmark(
+        name="twin-svm",
+        candidate=("Twin SVM (tuned C1, C2)", lambda: GridSearchCV(
+            scaled(TwinSVC(random_state=0)), {"twinsvc__C1": SVM_C_GRID, "twinsvc__C2": SVM_C_GRID}, cv=3)),
+        predecessors={"SVM (tuned C)": lambda: GridSearchCV(scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
+        references={"SVM (RBF)": lambda: scaled(SVC())},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Both use the RBF kernel with gamma = 1 / (n_features * Var(X)) and pick C by inner "
+              "3-fold CV from the same values; the twin SVM tunes c1 and c2 separately over them, as "
+              "the paper does. The twin "
+              "SVM is binary, as in the paper, so it runs on the binary suite. Its kernel basis is "
+              "a random 80% of the training rows, at most 1000, as the paper's rectangular kernel.",
     ),
     Benchmark(
         name="rvm-regression",
