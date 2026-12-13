@@ -38,11 +38,7 @@ from aspective.naive_bayes import (
 )
 from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import (
-    AlternatingDecisionTreeClassifier,
-    LogisticModelTreeClassifier,
-    M5ModelTreeRegressor,
-)
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 ESTIMATORS = [
     RegularizedDiscriminantAnalysis(),
@@ -94,8 +90,6 @@ ESTIMATORS = [
     RelevanceVectorRegressor(),
     RelevanceVectorRegressor(kernel="linear"),
     LogisticModelTreeClassifier(max_iter=50, random_state=0),
-    AlternatingDecisionTreeClassifier(),
-    AlternatingDecisionTreeClassifier(n_estimators=3, smoothing=0.5),
     GentleAdaBoostClassifier(n_estimators=10, random_state=0),
 ]
 

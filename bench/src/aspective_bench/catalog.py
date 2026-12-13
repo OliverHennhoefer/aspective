@@ -135,6 +135,10 @@ ENTRIES = [
           note="Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on "
                "21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the "
                "paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`."),
+    Entry("AlternatingDecisionTreeClassifier", CLF, "Freund & Mason, ICML 1999", "AdaBoost, CART", "removed",
+          note="Inferior to AdaBoost with 200 depth-3 trees on the binary suite: median accuracy −0.011, "
+               "worse on 17 of 31, with the rounds chosen by inner CV from 10, 50 and 100 (the first run, "
+               "10 to 50 rounds, gave −0.014); non-inferior to tuned CART. Code: `a5e693a`."),
     Entry("PIDForestDetector", AD, "Gopalan, Sharan & Wieder, NeurIPS 2019", "Isolation Forest", "removed",
           note="Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 "
                "points, depth 10, k = 3); the retry that scores held-out points outside the training range "

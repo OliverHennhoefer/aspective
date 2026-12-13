@@ -16,7 +16,7 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 33 |
-| [Removed by the benchmark gate](#removed) | 18 |
+| [Removed by the benchmark gate](#removed) | 19 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 2 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -80,6 +80,7 @@ and the committed benchmark results; do not edit by hand.
 | `LDOFDetector` | anomaly detection | Zhang, Hutter & Jin, PAKDD 2009 | k-NN distance detector | Inferior: median ROC AUC −0.121, worse on 27 of 37. Code: `b2bf66c`. |
 | `Model-adjusted nearest neighbours (M5 + instances)` | regression | Quinlan, ICML 1993 | M5, k-NN regression | Inferior to M5: median R² −0.019, worse on 29 of 52, 18 severe losses against 2 severe wins, at the paper's settings (M5 as the model, 3 neighbours, Manhattan distance on range-scaled features); non-inferior to k-NN with tuned k. Code: `bfa2e46`. |
 | `TwinSVC` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on 21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`. |
+| `AlternatingDecisionTreeClassifier` | classification | Freund & Mason, ICML 1999 | AdaBoost, CART | Inferior to AdaBoost with 200 depth-3 trees on the binary suite: median accuracy −0.011, worse on 17 of 31, with the rounds chosen by inner CV from 10, 50 and 100 (the first run, 10 to 50 rounds, gave −0.014); non-inferior to tuned CART. Code: `a5e693a`. |
 | `PIDForestDetector` | anomaly detection | Gopalan, Sharan & Wieder, NeurIPS 2019 | Isolation Forest | Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 points, depth 10, k = 3); the retry that scores held-out points outside the training range by widening their edge leaf changed nothing. Code: `bace773`. |
 
 ## Dropped before benchmarking {#dropped}
