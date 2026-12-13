@@ -15,6 +15,7 @@ from aspective.ensemble import (
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MadaBoostClassifier,
+    ModestAdaBoostClassifier,
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     RotationForestClassifier,
@@ -27,6 +28,7 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
+    HorseshoeRegressor,
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -36,6 +38,7 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
+    StabilitySelectionRegressor,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -43,6 +46,7 @@ from aspective.naive_bayes import (
     AODEClassifier,
     ATANClassifier,
     FlexibleNaiveBayes,
+    GainRatioWeightedNB,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
     LazyEliminationAODEClassifier,
@@ -60,6 +64,8 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     FuzzyKNNClassifier,
+    HubnessFuzzyKNNClassifier,
+    KNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
     OptimallyWeightedNNClassifier,
@@ -73,6 +79,12 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
+    KNCNClassifier(),
+    HubnessFuzzyKNNClassifier(),
+    ModestAdaBoostClassifier(n_estimators=10, random_state=0),
+    GainRatioWeightedNB(),
+    StabilitySelectionRegressor(n_subsamples=10, random_state=0),
+    HorseshoeRegressor(n_samples=50, n_burnin=10, random_state=0),
     ForestRCClassifier(n_estimators=5, random_state=0),
     HHCARTClassifier(random_state=0),
     RotBoostClassifier(n_rotations=2, n_boost=3, random_state=0),

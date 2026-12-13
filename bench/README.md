@@ -317,6 +317,13 @@ forest. These failed at their papers' settings and were removed (code at
 | `ArcGVClassifier` | Breiman, Neural Computation 1999 | inferior to AdaBoost on the 31 binary datasets (median accuracy −0.015, worse on 18, better on none) |
 | `HuberAdaptiveLassoCV` | Lambert-Lacroix & Zwald, EJS 2011 | inferior to the lasso (median R² −0.006, worse on 16 of 52) |
 
+### Eighth wave
+
+Ten more candidates. `KNCNClassifier` is significantly better than k-NN
+with the same 5 neighbours. `HubnessFuzzyKNNClassifier` is non-inferior to
+k-NN, `GainRatioWeightedNB` to naive Bayes, `ModestAdaBoostClassifier` to
+AdaBoost, `HorseshoeRegressor` to the lasso and `FastABODDetector` to LOF.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

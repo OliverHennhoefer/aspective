@@ -1,5 +1,7 @@
 from ._dann import DANNClassifier
 from ._fuzzy_knn import FuzzyKNNClassifier
+from ._hubness import HubnessFuzzyKNNClassifier
+from ._kncn import KNCNClassifier
 from ._knn_variants import (
     AdaptiveKNNClassifier,
     DistanceWeightedKNNClassifier,
@@ -14,6 +16,8 @@ __all__ = [
     "DANNClassifier",
     "DistanceWeightedKNNClassifier",
     "FuzzyKNNClassifier",
+    "HubnessFuzzyKNNClassifier",
+    "KNCNClassifier",
     "LocalMeanKNNClassifier",
     "LoessRegressor",
     "OptimallyWeightedNNClassifier",

@@ -16,4 +16,8 @@ Nearest-neighbour methods that adapt the neighbourhood or the local fit.
 
 ::: aspective.neighbors.OptimallyWeightedNNClassifier
 
+::: aspective.neighbors.KNCNClassifier
+
+::: aspective.neighbors.HubnessFuzzyKNNClassifier
+
 ::: aspective.neighbors.LoessRegressor

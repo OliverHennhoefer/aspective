@@ -23,3 +23,5 @@ Tree ensembles and boosting variants.
 ::: aspective.ensemble.RotBoostClassifier
 
 ::: aspective.ensemble.ForestRCClassifier
+
+::: aspective.ensemble.ModestAdaBoostClassifier

@@ -6,6 +6,7 @@ from ._gentleboost import GentleAdaBoostClassifier
 from ._iterated_bagging import IteratedBaggingRegressor
 from ._llf import LocalLinearForestRegressor
 from ._logitboost import LogitBoostClassifier
+from ._modestboost import ModestAdaBoostClassifier
 from ._multiboost import MultiBoostClassifier
 from ._oblique_forest import ObliqueRandomForestClassifier
 from ._rotation_forest import RotationForestClassifier
@@ -19,6 +20,7 @@ __all__ = [
     "LocalLinearForestRegressor",
     "LogitBoostClassifier",
     "MadaBoostClassifier",
+    "ModestAdaBoostClassifier",
     "MultiBoostClassifier",
     "ObliqueRandomForestClassifier",
     "RotBoostClassifier",

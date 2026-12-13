@@ -25,6 +25,7 @@ from aspective.ensemble import (
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MadaBoostClassifier,
+    ModestAdaBoostClassifier,
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     RotationForestClassifier,
@@ -37,6 +38,7 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
+    HorseshoeRegressor,
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -46,6 +48,7 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
+    StabilitySelectionRegressor,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -53,6 +56,7 @@ from aspective.naive_bayes import (
     AODEClassifier,
     ATANClassifier,
     FlexibleNaiveBayes,
+    GainRatioWeightedNB,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
     LazyEliminationAODEClassifier,
@@ -70,6 +74,8 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     FuzzyKNNClassifier,
+    HubnessFuzzyKNNClassifier,
+    KNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
     OptimallyWeightedNNClassifier,
@@ -1285,3 +1291,72 @@ def test_forest_rc_picks_the_candidate_count_by_oob_error():
     assert 0 <= model.oob_error_ < 0.3
     rf = RandomForestClassifier(n_estimators=30, random_state=0)
     assert cross_val_score(model, X, y, cv=3).mean() > cross_val_score(rf, X, y, cv=3).mean() - 0.05
+
+
+def test_kncn_with_one_neighbour_is_1nn():
+    X, y = make_classification(n_samples=200, n_features=5, random_state=0)
+    a = KNCNClassifier(n_neighbors=1).fit(X, y).predict(X[:50] + 0.1)
+    b = KNeighborsClassifier(n_neighbors=1).fit(X, y).predict(X[:50] + 0.1)
+    np.testing.assert_array_equal(a, b)
+
+
+def test_kncn_neighbours_surround_the_query():
+    # Training points on both sides of the query: KNCN picks one from each side, k-NN only the near side.
+    X = np.array([[1.0], [1.1], [1.2], [-1.5]])
+    y = np.array([0, 0, 0, 1])
+    proba = KNCNClassifier(n_neighbors=2).fit(X, y).predict_proba(np.array([[0.0]]))
+    np.testing.assert_allclose(proba, [[0.5, 0.5]])
+
+
+def test_hubness_fknn_memberships_follow_occurrences():
+    X, y = make_classification(n_samples=300, n_features=30, n_informative=5, random_state=1)
+    model = HubnessFuzzyKNNClassifier(n_neighbors=5).fit(X, y)
+    np.testing.assert_allclose(model.memberships_.sum(axis=1), 1.0)
+    assert model.occurrences_.sum() == 5 * len(X)
+    knn = KNeighborsClassifier(n_neighbors=5)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean() > cross_val_score(knn, X, y, cv=3).mean() - 0.03
+    )
+
+
+def test_modest_adaboost_steps_are_bounded():
+    X, y = make_classification(n_samples=300, n_features=6, flip_y=0.2, random_state=2)
+    model = ModestAdaBoostClassifier(n_estimators=30, random_state=0).fit(X, y)
+    assert all(np.abs(v).max() <= 1 for v in model.leaf_values_)
+    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=3), n_estimators=30, random_state=0)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean() > cross_val_score(ada, X, y, cv=3).mean() - 0.05
+    )
+    with pytest.raises(ValueError, match="binary"):
+        ModestAdaBoostClassifier().fit(*load_wine(return_X_y=True))
+
+
+def test_gain_ratio_nb_weights_informative_features_up():
+    rng = np.random.default_rng(4)
+    y = rng.integers(0, 2, 500)
+    X = np.column_stack([np.where(rng.random(500) < 0.9, y, 1 - y), rng.integers(0, 3, 500)])
+    model = GainRatioWeightedNB().fit(X, y)
+    assert model.weights_[0] > 1 > model.weights_[1]
+    assert model.weights_.mean() == pytest.approx(1.0)
+
+
+def test_stability_selection_keeps_strong_variables_only():
+    rng = np.random.default_rng(5)
+    X = rng.normal(size=(300, 50))
+    y = 3 * X[:, 0] - 2 * X[:, 1] + rng.normal(size=300)
+    model = StabilitySelectionRegressor(random_state=0).fit(X, y)
+    assert set(model.support_.tolist()) == {0, 1}
+    np.testing.assert_allclose(model.coef_[[0, 1]], [3, -2], atol=0.3)
+
+
+def test_horseshoe_shrinks_noise_and_keeps_large_effects():
+    rng = np.random.default_rng(6)
+    X = rng.normal(size=(200, 20))
+    beta = np.zeros(20)
+    beta[:2] = [5.0, -4.0]
+    y = X @ beta + rng.normal(size=200)
+    model = HorseshoeRegressor(random_state=0).fit(X, y)
+    np.testing.assert_allclose(model.coef_[:2], beta[:2], atol=0.4)
+    ols = LinearRegression().fit(X, y)
+    assert np.median(np.abs(model.coef_[2:])) < 0.5 * np.median(np.abs(ols.coef_[2:]))
+    assert abs(model.sigma_ - 1.0) < 0.2

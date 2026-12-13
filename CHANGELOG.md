@@ -94,6 +94,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   AODE, `tree.HHCARTClassifier` (Wickramarachchi et al., CSDA 2016) to
   tuned CART, and `ensemble.ForestRCClassifier` (Breiman's Forest-RC,
   Machine Learning 2001) to a random forest.
+- Eighth wave. `neighbors.KNCNClassifier`, k-nearest centroid neighbours
+  (Sánchez, Pla & Ferri 1997), is significantly better than k-NN on the 68
+  classification datasets. Non-inferior to their baselines:
+  `neighbors.HubnessFuzzyKNNClassifier` (Tomašev et al. 2014) to k-NN,
+  `naive_bayes.GainRatioWeightedNB` (Zhang & Sheng 2004) to naive Bayes,
+  `ensemble.ModestAdaBoostClassifier` (Vezhnevets & Vezhnevets 2005) to
+  AdaBoost on the 31 binary datasets, `linear_model.HorseshoeRegressor`
+  (Carvalho, Polson & Scott 2010) to the lasso on the 52 regression
+  datasets, and `anomaly.FastABODDetector` (Kriegel, Schubert & Zimek 2008)
+  to LOF on the 46 anomaly datasets.
 
 ### Fixed
 

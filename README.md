@@ -100,6 +100,7 @@ says which variant helps when.
 | `naive_bayes.SuperParentTANClassifier` | TAN | Keogh & Pazzani, Int. J. on AI Tools 2002 |
 | `naive_bayes.SelectiveKDBClassifier` | KDB | Martínez, Webb, Chen & Zaidi, JMLR 2016 |
 | `naive_bayes.LazyEliminationAODEClassifier` | AODE | Zheng & Webb, ICML 2006 |
+| `naive_bayes.GainRatioWeightedNB` | Naive Bayes | Zhang & Sheng, ICDM 2004 |
 | `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
@@ -113,11 +114,15 @@ says which variant helps when.
 | `neighbors.DistanceWeightedKNNClassifier` | k-NN | Dudani, IEEE TSMC 1976 |
 | `neighbors.AdaptiveKNNClassifier` | k-NN | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 |
 | `neighbors.OptimallyWeightedNNClassifier` | k-NN | Samworth, Annals of Statistics 2012 |
+| `neighbors.KNCNClassifier` | k-NN | Sánchez, Pla & Ferri, Pattern Recognition Letters 1997 |
+| `neighbors.HubnessFuzzyKNNClassifier` | k-NN | Tomašev, Radovanović, Mladenić & Ivanović, IJMLC 2014 |
 | `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
+| `anomaly.FastABODDetector` | LOF | Kriegel, Schubert & Zimek, KDD 2008 |
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
 | `ensemble.RotBoostClassifier` | AdaBoost, Rotation Forest | Zhang & Zhang, Pattern Recognition Letters 2008 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
+| `ensemble.ModestAdaBoostClassifier` | AdaBoost | Vezhnevets & Vezhnevets, GraphiCon 2005 |
 | `ensemble.MultiBoostClassifier` | AdaBoost | Webb, Machine Learning 2000 |
 | `ensemble.LocalLinearForestRegressor` | Random forest | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 |
 | `ensemble.ArcX4Classifier` | AdaBoost | Breiman, Annals of Statistics 1998 |
@@ -135,6 +140,7 @@ says which variant helps when.
 | `linear_model.AdaptiveLasso`, `AdaptiveLassoCV` | Lasso | Zou, JASA 2006 |
 | `linear_model.NonconvexPenaltyRegression`, `NonconvexPenaltyRegressionCV` (MCP, SCAD) | Lasso | Zhang, Annals of Statistics 2010; Fan & Li, JASA 2001 |
 | `linear_model.Bolasso` | Lasso (variable selection) | Bach, ICML 2008 |
+| `linear_model.HorseshoeRegressor` | Lasso | Carvalho, Polson & Scott, Biometrika 2010 |
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |
 | `linear_model.PSplineGAMRegressor` | Linear regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 |

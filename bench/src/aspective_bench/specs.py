@@ -40,6 +40,8 @@ from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
+    COFDetector,
+    FastABODDetector,
     ExtendedIsolationForestDetector,
     LeSiNNDetector,
     RBDADetector,
@@ -51,6 +53,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ModestAdaBoostClassifier,
     ForestRCClassifier,
     RotBoostClassifier,
     ArcX4Classifier,
@@ -64,6 +67,8 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    HorseshoeRegressor,
+    StabilitySelectionRegressor,
     AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
@@ -79,6 +84,7 @@ from aspective.linear_model import (
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    GainRatioWeightedNB,
     LazyEliminationAODEClassifier,
     SelectiveKDBClassifier,
     SelectiveNaiveBayes,
@@ -96,6 +102,8 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
+    HubnessFuzzyKNNClassifier,
+    KNCNClassifier,
     AdaptiveKNNClassifier,
     DANNClassifier,
     DistanceWeightedKNNClassifier,
@@ -746,6 +754,75 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Both grow 200 trees to purity on bootstrap samples. Forest-RC splits on the best of F random "
               "combinations of 3 features, F in {2, 8} chosen by out-of-bag error, as in the paper.",
+    ),
+    Benchmark(
+        name="kncn",
+        candidate=("KNCN (k=5)", lambda: scaled(KNCNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="hubness-fknn",
+        candidate=("h-FNN (k=5)", lambda: scaled(HubnessFuzzyKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both. Occurrences counted among the 5 nearest "
+              "neighbours, Laplace smoothing 1, and points occurring at most once take their class's "
+              "average membership (the paper's global anti-hub estimate).",
+    ),
+    Benchmark(
+        name="modest-adaboost",
+        candidate=("Modest AdaBoost (depth 3)", lambda: ModestAdaBoostClassifier(
+            n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both, no shrinkage. Modest AdaBoost is binary, as in "
+              "the paper, so it runs on the binary suite, like Gentle AdaBoost.",
+    ),
+    Benchmark(
+        name="gain-ratio-nb",
+        candidate=("Gain-ratio weighted NB (5 bins)", lambda: GainRatioWeightedNB(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing.",
+    ),
+    Benchmark(
+        name="stability-selection",
+        candidate=("Stability selection + OLS", lambda: scaled(StabilitySelectionRegressor(random_state=0))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="100 random halves, randomized lasso with weakness 0.5, threshold 0.6 and E[V] = 1, "
+              "the paper's recommended settings; the selected variables are refitted by OLS.",
+    ),
+    Benchmark(
+        name="horseshoe",
+        candidate=("Horseshoe (posterior mean)", lambda: scaled(HorseshoeRegressor(random_state=0))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs. 500 burn-in and 1000 kept Gibbs draws; no tuning.",
+    ),
+    Benchmark(
+        name="cof",
+        candidate=("COF (k=20)", lambda: scaled(COFDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; 20 neighbours for both.",
+    ),
+    Benchmark(
+        name="fastabod",
+        candidate=("FastABOD (k=10)", lambda: scaled(FastABODDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; FastABOD with 10 neighbours, PyOD's default; LOF with its default 20.",
     ),
 ]
 

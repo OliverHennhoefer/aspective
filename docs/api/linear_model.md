@@ -35,3 +35,5 @@ regression.
 ::: aspective.linear_model.TwinBoostRegressor
 
 ::: aspective.linear_model.PSplineBoostRegressor
+
+::: aspective.linear_model.HorseshoeRegressor
