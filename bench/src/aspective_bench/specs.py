@@ -44,7 +44,11 @@ from aspective.anomaly import (
     RBDADetector,
     RSHashDetector,
 )
-from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
+from aspective.discriminant_analysis import (
+    MixtureDiscriminantAnalysis,
+    PenalizedLDA,
+    RegularizedDiscriminantAnalysis,
+)
 from aspective.ensemble import (
     GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
@@ -66,11 +70,15 @@ from aspective.linear_model import (
 from aspective.naive_bayes import (
     A2DEClassifier,
     AODEClassifier,
+    ATANClassifier,
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LocallyWeightedNBClassifier,
     NBTreeClassifier,
     TANClassifier,
+    WANBIAClassifier,
+    WAODEClassifier,
 )
 from aspective.neighbors import (
     AdaptiveKNNClassifier,
@@ -513,6 +521,58 @@ BENCHMARKS = [
         suite="adbench-classical",
         metric="roc_auc",
         notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; ranks counted among each point's 1000 nearest.",
+    ),
+    Benchmark(
+        name="waode",
+        candidate=("WAODE (5 bins)", lambda: WAODEClassifier(n_bins=5)),
+        predecessors={"AODE (5 bins)": lambda: AODEClassifier(n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing. Super-parents "
+              "weighted by their mutual information with the class, as in the paper.",
+    ),
+    Benchmark(
+        name="atan",
+        candidate=("ATAN (5 bins)", lambda: ATANClassifier(n_bins=5)),
+        predecessors={"TAN (5 bins)": lambda: TANClassifier(n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing. ATAN averages "
+              "the TANs rooted at every feature of the same dependence tree.",
+    ),
+    Benchmark(
+        name="wanbia",
+        candidate=("WANBIA (5 bins)", lambda: WANBIAClassifier(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing. Feature "
+              "weights fitted to the conditional log-likelihood, as in the paper.",
+    ),
+    Benchmark(
+        name="lwnb",
+        candidate=("Locally weighted NB (5 bins)", lambda: LocallyWeightedNBClassifier(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        references={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization. 50 neighbours with linear distance "
+              "weights on [0, 1]-scaled features, as in the paper.",
+    ),
+    Benchmark(
+        name="penalized-lda",
+        candidate=("Penalized LDA (tuned)", lambda: GridSearchCV(
+            PenalizedLDA(), {"lam": [1e-4, 1e-3, 1e-2, 0.1, 1.0, 10.0], "n_components": [1, 2, 4, None]},
+            cv=3)),
+        predecessors={"LDA": LinearDiscriminantAnalysis},
+        references={"LDA (Ledoit-Wolf)": lambda: LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto")},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The lasso penalty and the number of discriminant vectors (1, 2, 4 or all n_classes - 1) are "
+              "chosen together by inner 3-fold CV, as in the paper; the penalties are the six values the "
+              "authors' R package tries by default.",
     ),
     Benchmark(
         name="gentle-adaboost",

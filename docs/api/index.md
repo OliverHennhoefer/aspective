@@ -7,7 +7,7 @@ PyOD).
 | Module | Estimators |
 |---|---|
 | [`aspective.discriminant_analysis`](discriminant_analysis.md) | Regularized and mixture discriminant analysis |
-| [`aspective.naive_bayes`](naive_bayes.md) | Semi-naive Bayes: AODE, A2DE, TAN, KDB, hidden naive Bayes, flexible naive Bayes, NBTree |
+| [`aspective.naive_bayes`](naive_bayes.md) | Semi-naive Bayes: AODE, WAODE, A2DE, TAN, ATAN, KDB, hidden naive Bayes, WANBIA, locally weighted naive Bayes, flexible naive Bayes, NBTree |
 | [`aspective.neighbors`](neighbors.md) | Adaptive-metric k-NN (DANN), fuzzy, local mean, pseudo, distance-weighted, adaptive and optimally weighted k-NN, and LOESS |
 | [`aspective.ensemble`](ensemble.md) | Rotation Forest, LogitBoost, Gentle AdaBoost, MultiBoost, local linear forests |
 | [`aspective.tree`](tree.md) | M5 model trees, logistic model trees |

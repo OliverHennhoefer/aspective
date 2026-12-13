@@ -59,6 +59,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   non-inferior.
 - `anomaly.RBDADetector`, rank-based outlier detection (Huang, Mehrotra &
   Mohan 2013), non-inferior to LOF on the 46 anomaly datasets.
+- Four naive Bayes variants on the 68 classification datasets, all with
+  5-bin discretization: `naive_bayes.WANBIAClassifier` (Zaidi et al., JMLR
+  2013) and `naive_bayes.LocallyWeightedNBClassifier` (Frank, Hall &
+  Pfahringer, UAI 2003) are significantly better than naive Bayes;
+  `naive_bayes.ATANClassifier` (Jiang et al. 2012) is significantly better
+  than TAN; `naive_bayes.WAODEClassifier` (Jiang & Zhang 2006) is
+  non-inferior to AODE.
 
 ### Fixed
 

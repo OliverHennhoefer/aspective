@@ -92,6 +92,10 @@ says which variant helps when.
 | `naive_bayes.AODEClassifier` | Naive Bayes | Webb, Boughton & Wang, Machine Learning 2005 |
 | `naive_bayes.A2DEClassifier` | Naive Bayes | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 |
 | `naive_bayes.TANClassifier` | Naive Bayes | Friedman, Geiger & Goldszmidt, Machine Learning 1997 |
+| `naive_bayes.WAODEClassifier` | AODE | Jiang & Zhang, PRICAI 2006 |
+| `naive_bayes.ATANClassifier` | TAN | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 |
+| `naive_bayes.WANBIAClassifier` | Naive Bayes | Zaidi, Cerquides, Carman & Webb, JMLR 2013 |
+| `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
 | `naive_bayes.HiddenNaiveBayesClassifier` | Naive Bayes | Zhang, Jiang & Su, AAAI 2005 |

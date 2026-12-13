@@ -14,6 +14,7 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.discriminant_analysis import (
     MixtureDiscriminantAnalysis,
+    PenalizedLDA,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
@@ -40,11 +41,15 @@ from aspective.linear_model import (
 from aspective.naive_bayes import (
     A2DEClassifier,
     AODEClassifier,
+    ATANClassifier,
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LocallyWeightedNBClassifier,
     NBTreeClassifier,
     TANClassifier,
+    WANBIAClassifier,
+    WAODEClassifier,
 )
 from aspective.neighbors import (
     AdaptiveKNNClassifier,
@@ -1019,3 +1024,107 @@ def test_ownn_weights_match_the_formula():
     assert len(model.weights_) == k_star
     np.testing.assert_allclose(model.weights_.sum(), 1)
     assert np.all(np.diff(model.weights_) < 0)
+
+
+def test_waode_weights_are_mutual_information_with_the_class():
+    from sklearn.metrics import mutual_info_score
+
+    rng = np.random.default_rng(0)
+    X = rng.integers(0, 3, size=(300, 4))
+    y = (X[:, 0] + rng.integers(0, 2, 300) > 1).astype(int)
+    model = WAODEClassifier().fit(X, y)
+    expected = [mutual_info_score(X[:, j], y) for j in range(4)]
+    np.testing.assert_allclose(model.weights_, expected, atol=1e-10)
+    assert np.argmax(model.weights_) == 0
+    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
+
+
+def test_waode_with_equal_weights_is_aode():
+    rng = np.random.default_rng(1)
+    X = rng.integers(0, 3, size=(200, 3))
+    y = (X[:, 0] == X[:, 1]).astype(int)
+    waode = WAODEClassifier().fit(X, y)
+    waode.weights_ = np.ones(3)
+    aode = AODEClassifier(min_count=0).fit(X, y)
+    np.testing.assert_allclose(waode.predict_proba(X), aode.predict_proba(X), atol=1e-10)
+
+
+def test_atan_averages_tans_over_one_spanning_tree():
+    rng = np.random.default_rng(2)
+    X = rng.integers(0, 3, size=(400, 5))
+    X[:, 1] = (X[:, 0] + rng.integers(0, 2, 400)) % 3
+    y = (X[:, 0] == X[:, 1]).astype(int)
+    model = ATANClassifier().fit(X, y)
+    assert len(model.edges_) == 4
+    assert (0, 1) in model.edges_
+    assert len(model._parents) == 5
+    for root, parents in enumerate(model._parents):
+        assert parents[root] == -1
+        assert (parents >= 0).sum() == 4
+    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
+    nb = CategoricalNB().fit(X, y)
+    assert model.score(X, y) > nb.score(X, y) + 0.1
+
+
+def test_wanbia_improves_the_conditional_likelihood_of_naive_bayes():
+    X, y = make_classification(
+        n_samples=400, n_features=4, n_informative=2, n_redundant=0, random_state=0
+    )
+    X = np.hstack([X, np.repeat(X[:, :1], 4, axis=1)])  # one feature counted five times
+    model = WANBIAClassifier(n_bins=5).fit(X, y)
+    naive = WANBIAClassifier(n_bins=5, max_iter=1).fit(X, y)
+    naive.weights_ = np.ones(X.shape[1])
+    assert log_loss(y, model.predict_proba(X)) < log_loss(y, naive.predict_proba(X))
+    assert np.all(model.weights_ >= 0)
+    # The five copies share roughly one weight between them.
+    assert model.weights_[[0, 4, 5, 6, 7]].sum() < 2.5
+
+
+def test_locally_weighted_nb_matches_a_weighted_naive_bayes_by_hand():
+    rng = np.random.default_rng(3)
+    X = rng.integers(0, 3, size=(60, 3)).astype(float)
+    y = rng.integers(0, 2, 60)
+    model = LocallyWeightedNBClassifier(n_neighbors=10).fit(X, y)
+    q = X[:1]
+    d = np.linalg.norm((X - q) / (X.max(axis=0) - X.min(axis=0)), axis=1)
+    idx = np.argsort(d, kind="stable")[:10]
+    dist = model._nn.kneighbors(model._scaler.transform(q), n_neighbors=10)[0][0]
+    np.testing.assert_allclose(np.sort(d[idx]), dist)
+    w = 1 - dist / (dist[-1] * 1.0001 + 1e-12)
+    nbrs = model._nn.kneighbors(model._scaler.transform(q), n_neighbors=10)[1][0]
+    jll = np.empty(2)
+    for c in range(2):
+        in_c = y[nbrs] == c
+        wc = w[in_c].sum()
+        jll[c] = np.log(wc + 1) - np.log(w.sum() + 2)
+        for j in range(3):
+            match = w[in_c & (X[nbrs, j] == q[0, j])].sum()
+            jll[c] += np.log(match + 1) - np.log(wc + 1 + len(np.unique(X[:, j])))
+    expected = np.exp(jll - np.logaddexp(*jll))
+    np.testing.assert_allclose(model.predict_proba(q)[0], expected)
+
+
+def test_penalized_lda_without_penalty_finds_the_diagonal_fisher_direction():
+    X, y = make_classification(n_samples=300, n_features=5, n_redundant=0, random_state=0)
+    model = PenalizedLDA(lam=0.0).fit(X, y)
+    means = np.stack([X[y == k].mean(axis=0) for k in (0, 1)])
+    var = ((X - means[y]) ** 2).sum(axis=0) / (len(y) - 2)
+    direction = (means[1] - means[0]) / var
+    b = model.discriminants_[:, 0]
+    cosine = abs(b @ direction) / np.linalg.norm(b) / np.linalg.norm(direction)
+    assert cosine > 1 - 1e-8
+
+
+def test_penalized_lda_lasso_drops_noise_features():
+    rng = np.random.default_rng(4)
+    X = rng.normal(size=(200, 50))
+    y = rng.integers(0, 3, 200)
+    X[:, 0] += 2.0 * y
+    X[:, 1] -= 1.5 * (y == 1)
+    model = PenalizedLDA(lam=0.5).fit(X, y)
+    assert model.discriminants_.shape == (50, 2)
+    assert np.flatnonzero(model.discriminants_[:, 1]).tolist() == [1]
+    assert model.score(X, y) > 0.8
+    strong = PenalizedLDA(lam=1.0).fit(X, y)
+    assert np.flatnonzero(strong.discriminants_[:, 0]).tolist() == [0]
+    assert not strong.discriminants_[:, 1].any()

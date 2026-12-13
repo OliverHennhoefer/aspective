@@ -4,6 +4,7 @@ from sklearn.utils.estimator_checks import parametrize_with_checks
 
 from aspective.discriminant_analysis import (
     MixtureDiscriminantAnalysis,
+    PenalizedLDA,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
@@ -30,11 +31,15 @@ from aspective.linear_model import (
 from aspective.naive_bayes import (
     A2DEClassifier,
     AODEClassifier,
+    ATANClassifier,
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LocallyWeightedNBClassifier,
     NBTreeClassifier,
     TANClassifier,
+    WANBIAClassifier,
+    WAODEClassifier,
 )
 from aspective.neighbors import (
     AdaptiveKNNClassifier,
@@ -50,6 +55,13 @@ from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 ESTIMATORS = [
+    PenalizedLDA(),
+    WAODEClassifier(),
+    WAODEClassifier(n_bins=5),
+    ATANClassifier(),
+    ATANClassifier(n_bins=5),
+    WANBIAClassifier(n_bins=5),
+    LocallyWeightedNBClassifier(n_bins=5),
     RegularizedDiscriminantAnalysis(),
     RegularizedDiscriminantAnalysis(lam=0.0, gamma=0.1),
     AODEClassifier(),

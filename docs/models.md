@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 39 |
+| [In aspective](#included) | 44 |
 | [Removed by the benchmark gate](#removed) | 25 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -29,6 +29,11 @@ and the committed benchmark results; do not edit by hand.
 | `MixtureDiscriminantAnalysis` | classification | Hastie & Tibshirani, JRSS-B 1996 | LDA | superior vs LDA (median accuracy +0.002, 68 datasets) |
 | `AODEClassifier` | classification | Webb, Boughton & Wang, Machine Learning 2005 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.021, 68 datasets) |
 | `A2DEClassifier` | classification | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
+| `WAODEClassifier` | classification | Jiang & Zhang, PRICAI 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
+| `ATANClassifier` | classification | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 | TAN | superior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
+| `WANBIAClassifier` | classification | Zaidi, Cerquides, Carman & Webb, JMLR 2013 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.010, 68 datasets) |
+| `LocallyWeightedNBClassifier` | classification | Frank, Hall & Pfahringer, UAI 2003 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.040, 68 datasets) |
+| `PenalizedLDA` | classification | Witten & Tibshirani, JRSS-B 2011 | LDA | inferior vs LDA (median accuracy -0.012, 68 datasets) |
 | `TANClassifier` | classification | Friedman, Geiger & Goldszmidt, Machine Learning 1997 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.013, 68 datasets) |
 | `KDBClassifier` | classification | Sahami, KDD 1996 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `NBTreeClassifier` | classification | Kohavi, KDD 1996 | Naive Bayes, CART | superior vs Naive Bayes (5 bins) (median accuracy +0.036, 68 datasets); non-inferior vs CART (tuned leaf size) (median accuracy +0.002, 68 datasets) |
