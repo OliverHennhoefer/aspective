@@ -13,7 +13,6 @@ from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.discriminant_analysis import (
-    DiagonalLDA,
     FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
@@ -79,7 +78,6 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     FuzzyKNNClassifier,
-    GLVQClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     LocalMeanKNNClassifier,
@@ -1372,18 +1370,6 @@ def test_lssvm_leave_one_out_matches_refits():
     assert model.loo_errors_[0] == pytest.approx(wrong / len(X))
 
 
-def test_diagonal_lda_is_lda_with_a_diagonal_pooled_covariance():
-    X, y = load_wine(return_X_y=True)
-    model = DiagonalLDA(var_smoothing=0).fit(X, y)
-    resid = X - model.means_[np.searchsorted(model.classes_, y)]
-    var = (resid**2).sum(axis=0) / (len(X) - 3)
-    np.testing.assert_allclose(model.var_, var, rtol=1e-6)
-    scores = -0.5 * (((X[:, None, :] - model.means_) ** 2) / var).sum(axis=2)
-    scores += np.log(model.priors_)
-    np.testing.assert_array_equal(model.predict(X), model.classes_[scores.argmax(axis=1)])
-    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
-
-
 def test_logf_logistic_is_finite_under_separation_and_shrinks_with_m():
     X = np.r_[np.linspace(-2, -0.1, 10), np.linspace(0.1, 2, 10)][:, None]
     y = (X[:, 0] > 0).astype(int)
@@ -1400,15 +1386,6 @@ def test_ordered_bagging_keeps_the_first_fifth_of_the_ordering():
     assert sorted(model.order_.tolist()) == list(range(50))
     assert len(model.estimators_) == 10
     assert cross_val_score(model, X, y, cv=3).mean() > 0.75
-
-
-def test_glvq_places_prototypes_that_separate_blobs():
-    rng = np.random.default_rng(0)
-    X = np.vstack([rng.normal(c, 0.5, size=(60, 2)) for c in ([0, 0], [4, 0], [0, 4])])
-    y = np.repeat([0, 1, 2], 60)
-    model = GLVQClassifier(n_prototypes_per_class=2, random_state=0).fit(X, y)
-    assert model.prototypes_.shape == (6, 2)
-    assert (model.predict(X) == y).mean() > 0.98
 
 
 def test_model_averaged_nb_links_informative_features_only():

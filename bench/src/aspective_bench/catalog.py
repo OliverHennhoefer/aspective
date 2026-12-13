@@ -165,6 +165,17 @@ ENTRIES = [
           note="Inferior to the lasso with CV: median R² −0.224, worse on 46 of 52, at the paper's settings "
                "(threshold 0.6, E[V] = 1, weakness 0.5) with an OLS refit. It controls false selections "
                "and keeps only a few variables, which costs much prediction accuracy. Code: `a23fca1`."),
+    Entry("DiagonalLDA", CLF, "Dudoit, Fridlyand & Speed, JASA 2002", "LDA", "removed",
+          note="Inferior to LDA: median accuracy −0.016, worse on 42 of 68, 15 severe losses. Diagonal LDA was "
+               "proposed for far more features than samples, where a full covariance cannot be estimated. "
+               "Code: `fa4334a`."),
+    Entry("GLVQClassifier", CLF, "Sato & Yamada, NeurIPS 1995", "k-NN", "removed",
+          note="Inconclusive against k-NN with 5 neighbours: median accuracy −0.009, worse on 31 of 68, better "
+               "on 23, with 5 prototypes per class and the sigmoid cost minimized by L-BFGS. Code: `fa4334a`."),
+    Entry("CBLOFDetector", AD, "He, Xu & Deng, Pattern Recognition Letters 2003", "LOF", "removed",
+          note="Inferior to LOF: median ROC AUC −0.126, worse on 34 of 46, with k-means (8 clusters), "
+               "alpha = 0.9 and beta = 5. The paper multiplies distances by cluster size, which ranks points "
+               "in small outlying clusters low. Code: `fa4334a`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "

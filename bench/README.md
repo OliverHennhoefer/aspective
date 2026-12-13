@@ -340,6 +340,14 @@ maximum-likelihood logistic regression (Brier score), and
 `ModelAveragedNB` is non-inferior to naive Bayes, `OrderedBaggingClassifier`
 to bagging with five times as many trees, and `DantzigSelectorCV` and
 `BayesianLassoRegressor` to the lasso.
+These failed at their papers' settings and were removed (code at
+`fa4334a`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `DiagonalLDA` | Dudoit, Fridlyand & Speed, JASA 2002 | inferior to LDA (median accuracy −0.016, worse on 42 of 68); it was proposed for far more features than samples |
+| `GLVQClassifier` | Sato & Yamada, NeurIPS 1995 | inconclusive against k-NN (median accuracy −0.009, worse on 31 of 68) |
+| `CBLOFDetector` | He, Xu & Deng, Pattern Recognition Letters 2003 | inferior to LOF (median ROC AUC −0.126, worse on 34 of 46); the paper's size weighting ranks small outlying clusters low |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

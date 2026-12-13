@@ -41,7 +41,6 @@ from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
-    CBLOFDetector,
     HBOSDetector,
     KNNDistanceDetector,
     FastABODDetector,
@@ -51,7 +50,6 @@ from aspective.anomaly import (
     RSHashDetector,
 )
 from aspective.discriminant_analysis import (
-    DiagonalLDA,
     FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
@@ -110,7 +108,6 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
-    GLVQClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     AdaptiveKNNClassifier,
@@ -829,15 +826,6 @@ BENCHMARKS = [
               "for the SVM, one versus rest for the LS-SVM.",
     ),
     Benchmark(
-        name="diagonal-lda",
-        candidate=("Diagonal LDA", lambda: scaled(DiagonalLDA())),
-        predecessors={"LDA": LinearDiscriminantAnalysis},
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="Both estimate class priors from the data; diagonal LDA keeps only the pooled "
-              "within-class variances. LDA at scikit-learn's defaults (SVD solver).",
-    ),
-    Benchmark(
         name="logf-logistic",
         candidate=("log-F(1,1) logistic", lambda: scaled(LogFLogisticRegression())),
         predecessors=dict([ML_LOGISTIC]),
@@ -857,15 +845,6 @@ BENCHMARKS = [
         metric="accuracy",
         notes="The same pool of 200 bagged unpruned trees; orientation ordering on the training "
               "data keeps the first 20%, as in the paper.",
-    ),
-    Benchmark(
-        name="glvq",
-        candidate=("GLVQ (5 prototypes per class)", lambda: scaled(GLVQClassifier(random_state=0))),
-        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="Standardized inputs. GLVQ starts from 5 k-means prototypes per class and minimizes "
-              "the sigmoid cost with L-BFGS.",
     ),
     Benchmark(
         name="model-averaged-nb",
@@ -910,15 +889,6 @@ BENCHMARKS = [
         suite="adbench-classical",
         metric="roc_auc",
         notes="Standardized inputs; static histograms with sqrt(n) bins per feature, as in the paper.",
-    ),
-    Benchmark(
-        name="cblof",
-        candidate=("CBLOF", lambda: scaled(CBLOFDetector(random_state=0))),
-        predecessors=dict([LOF]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="Standardized inputs; k-means with 8 clusters, PyOD's default (the paper clusters with "
-              "Squeezer); alpha = 0.9 and beta = 5, the paper's values.",
     ),
 ]
 

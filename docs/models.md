@@ -16,7 +16,7 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 73 |
-| [Removed by the benchmark gate](#removed) | 35 |
+| [Removed by the benchmark gate](#removed) | 38 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -112,6 +112,9 @@ and the committed benchmark results; do not edit by hand.
 | `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | Inferior to LOF: median ROC AUC −0.020, worse on 27 of 46, 16 severe losses. Code: `90c0152`. |
 | `COFDetector` | anomaly detection | Tang, Chen, Fu & Cheung, PAKDD 2002 | LOF | Inferior to LOF: median ROC AUC −0.014, worse on 27 of 46, 10 severe losses, with 20 neighbours for both. Code: `a23fca1`. |
 | `StabilitySelectionRegressor` | regression | Meinshausen & Bühlmann, JRSS-B 2010 | Lasso | Inferior to the lasso with CV: median R² −0.224, worse on 46 of 52, at the paper's settings (threshold 0.6, E[V] = 1, weakness 0.5) with an OLS refit. It controls false selections and keeps only a few variables, which costs much prediction accuracy. Code: `a23fca1`. |
+| `DiagonalLDA` | classification | Dudoit, Fridlyand & Speed, JASA 2002 | LDA | Inferior to LDA: median accuracy −0.016, worse on 42 of 68, 15 severe losses. Diagonal LDA was proposed for far more features than samples, where a full covariance cannot be estimated. Code: `fa4334a`. |
+| `GLVQClassifier` | classification | Sato & Yamada, NeurIPS 1995 | k-NN | Inconclusive against k-NN with 5 neighbours: median accuracy −0.009, worse on 31 of 68, better on 23, with 5 prototypes per class and the sigmoid cost minimized by L-BFGS. Code: `fa4334a`. |
+| `CBLOFDetector` | anomaly detection | He, Xu & Deng, Pattern Recognition Letters 2003 | LOF | Inferior to LOF: median ROC AUC −0.126, worse on 34 of 46, with k-means (8 clusters), alpha = 0.9 and beta = 5. The paper multiplies distances by cluster size, which ranks points in small outlying clusters low. Code: `fa4334a`. |
 | `ArcGVClassifier` | classification | Breiman, Neural Computation 1999 | AdaBoost | Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found does not improve test error. Code: `92f6a53`. |
 | `HuberAdaptiveLassoCV` | regression | Lambert-Lacroix & Zwald, Electronic Journal of Statistics 2011 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 16 of 52, 7 severe losses, with Huber's M = 1.345, a concomitant scale and the penalty chosen by 5-fold CV. Code: `92f6a53`. |
 | `ProjectionPursuitRegressor` | regression | Friedman & Stuetzle, JASA 1981 | P-spline GAM | Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather than the paper's supersmoother. Code: `2ebc37e`. |

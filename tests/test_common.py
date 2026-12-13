@@ -3,7 +3,6 @@
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
 from aspective.discriminant_analysis import (
-    DiagonalLDA,
     FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
@@ -69,7 +68,6 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     FuzzyKNNClassifier,
-    GLVQClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     LocalMeanKNNClassifier,
@@ -85,10 +83,8 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
-    DiagonalLDA(),
     LogFLogisticRegression(),
     OrderedBaggingClassifier(n_estimators=10, random_state=0),
-    GLVQClassifier(n_prototypes_per_class=2, random_state=0),
     ModelAveragedNB(),
     BayesianLassoRegressor(n_samples=50, n_burnin=10, random_state=0),
     DantzigSelectorCV(n_lambdas=5, cv=3),
