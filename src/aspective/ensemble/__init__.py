@@ -1,6 +1,5 @@
 """Ensembles of trees and boosting variants."""
 
-from ._arcgv import ArcGVClassifier
 from ._arcing import ArcX4Classifier, MadaBoostClassifier
 from ._gentleboost import GentleAdaBoostClassifier
 from ._iterated_bagging import IteratedBaggingRegressor
@@ -12,7 +11,6 @@ from ._rotation_forest import RotationForestClassifier
 from ._rotboost import RotBoostClassifier
 
 __all__ = [
-    "ArcGVClassifier",
     "ArcX4Classifier",
     "GentleAdaBoostClassifier",
     "IteratedBaggingRegressor",

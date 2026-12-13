@@ -139,6 +139,14 @@ ENTRIES = [
           "Isolation Forest", "included", "extended-iforest"),
 
     # Removed by the gate. The code is in the git history at the commit named.
+    Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
+          note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
+               "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "
+               "does not improve test error. Code: `92f6a53`."),
+    Entry("HuberAdaptiveLassoCV", REG, "Lambert-Lacroix & Zwald, Electronic Journal of Statistics 2011", "Lasso",
+          "removed",
+          note="Inferior to the lasso with CV: median R² −0.006, worse on 16 of 52, 7 severe losses, with "
+               "Huber's M = 1.345, a concomitant scale and the penalty chosen by 5-fold CV. Code: `92f6a53`."),
     Entry("ProjectionPursuitRegressor", REG, "Friedman & Stuetzle, JASA 1981", "P-spline GAM", "removed",
           note="Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the "
                "number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather "

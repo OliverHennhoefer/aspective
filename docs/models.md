@@ -16,7 +16,7 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 58 |
-| [Removed by the benchmark gate](#removed) | 31 |
+| [Removed by the benchmark gate](#removed) | 33 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -95,6 +95,8 @@ and the committed benchmark results; do not edit by hand.
 | `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | Inconclusive against LOF: median ROC AUC +0.002, 21 better and 18 worse of 46, 9 severe losses against 12 severe wins. Code: `90c0152`. |
 | `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | Inferior to LOF: median ROC AUC −0.007, worse on 19 of 46. Code: `90c0152`. |
 | `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | Inferior to LOF: median ROC AUC −0.020, worse on 27 of 46, 16 severe losses. Code: `90c0152`. |
+| `ArcGVClassifier` | classification | Breiman, Neural Computation 1999 | AdaBoost | Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found does not improve test error. Code: `92f6a53`. |
+| `HuberAdaptiveLassoCV` | regression | Lambert-Lacroix & Zwald, Electronic Journal of Statistics 2011 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 16 of 52, 7 severe losses, with Huber's M = 1.345, a concomitant scale and the penalty chosen by 5-fold CV. Code: `92f6a53`. |
 | `ProjectionPursuitRegressor` | regression | Friedman & Stuetzle, JASA 1981 | P-spline GAM | Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather than the paper's supersmoother. Code: `2ebc37e`. |
 | `GUIDERegressor` | regression | Loh, Statistica Sinica 2002 | CART | Inferior to CART with its leaf size tuned: median R² −0.013, worse on 29 of 52, 8 severe losses, with curvature and interaction tests and 10-fold CV pruning at the 0.5-SE rule as in the paper. Code: `ea6e213`. |
 | `ScaledLasso` | regression | Sun & Zhang, Biometrika 2012 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 20 of 52, at the paper's universal penalty. Its gain, a noise-level estimate without CV, is not what the gate measures. Code: `ea6e213`. |

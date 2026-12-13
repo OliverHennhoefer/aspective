@@ -308,7 +308,13 @@ literature. On the 68 classification datasets, `FlexibleDiscriminantAnalysis`
 `SelectiveNaiveBayes` than naive Bayes, `SelectiveKDBClassifier` than KDB
 and `RotBoostClassifier` than AdaBoost; `SuperParentTANClassifier` is
 non-inferior to TAN, `LazyEliminationAODEClassifier` to AODE and
-`HHCARTClassifier` to tuned CART.
+`HHCARTClassifier` to tuned CART. These failed at their papers' settings
+and were removed (code at `92f6a53`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ArcGVClassifier` | Breiman, Neural Computation 1999 | inferior to AdaBoost on the 31 binary datasets (median accuracy −0.015, worse on 18, better on none) |
+| `HuberAdaptiveLassoCV` | Lambert-Lacroix & Zwald, EJS 2011 | inferior to the lasso (median R² −0.006, worse on 16 of 52) |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

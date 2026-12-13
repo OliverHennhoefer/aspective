@@ -8,7 +8,6 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
-    ArcGVClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -27,7 +26,6 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
-    HuberAdaptiveLassoCV,
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -76,13 +74,11 @@ from aspective.tree import (
 ESTIMATORS = [
     HHCARTClassifier(random_state=0),
     RotBoostClassifier(n_rotations=2, n_boost=3, random_state=0),
-    ArcGVClassifier(n_estimators=10, random_state=0),
     SelectiveNaiveBayes(),
     SuperParentTANClassifier(),
     SelectiveKDBClassifier(max_k=2),
     LazyEliminationAODEClassifier(),
     FlexibleDiscriminantAnalysis(),
-    HuberAdaptiveLassoCV(n_lambdas=5, cv=3),
     ArcX4Classifier(n_estimators=10, random_state=0),
     ArcX4Classifier(n_estimators=10, resample=False, random_state=0),
     MadaBoostClassifier(n_estimators=10, random_state=0),

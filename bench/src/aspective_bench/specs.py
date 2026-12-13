@@ -51,7 +51,6 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
-    ArcGVClassifier,
     RotBoostClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
@@ -64,7 +63,6 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
-    HuberAdaptiveLassoCV,
     AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
@@ -692,16 +690,6 @@ BENCHMARKS = [
               "of 3 features as in Rotation Forest.",
     ),
     Benchmark(
-        name="arc-gv",
-        candidate=("Arc-gv (depth 3)", lambda: ArcGVClassifier(
-            DecisionTreeClassifier(max_depth=DEPTH), n_estimators=N_ROUNDS, random_state=0)),
-        predecessors=dict([ADABOOST]),
-        suite="pmlb-binary",
-        metric="accuracy",
-        notes="Up to 200 rounds of depth-3 trees for both. Arc-gv is binary, as in the paper, so it runs on "
-              "the binary suite.",
-    ),
-    Benchmark(
         name="selective-nb",
         candidate=("Selective NB (5 bins)", lambda: SelectiveNaiveBayes(n_bins=5)),
         predecessors=dict([NB_5_BINS]),
@@ -748,15 +736,6 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Additive MARS fitted to each class indicator with its GCV pruning, then optimal scoring, "
               "as in the paper's FDA/MARS.",
-    ),
-    Benchmark(
-        name="huber-adaptive-lasso",
-        candidate=("Huber adaptive lasso (CV)", lambda: scaled(HuberAdaptiveLassoCV(cv=5))),
-        predecessors=dict([LASSO_CV]),
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="M = 1.345 with a concomitant scale and adaptive weights from the unpenalized Huber fit, as "
-              "in the paper; the penalty is chosen by 5-fold CV of Huber's loss.",
     ),
 ]
 

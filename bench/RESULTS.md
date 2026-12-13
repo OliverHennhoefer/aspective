@@ -26,7 +26,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [adaptive-lasso](#adaptive-lasso) | Adaptive LassoCV | LassoCV | 52 | 0 / 48 / 4 | -0.000 | <0.001 | 0 / 0 | non-inferior | PASS |
 | [aode](#aode) | AODE (5 bins) | Naive Bayes (5 bins) | 68 | 42 / 22 / 4 | +0.021 | <0.001 | 20 / 0 | superior | PASS |
 | [aode-le](#aode-le) | AODE-LE (5 bins) | AODE (5 bins) | 68 | 4 / 61 / 3 | +0.000 | <0.001 | 0 / 0 | non-inferior | PASS |
-| [arc-gv](#arc-gv) | Arc-gv (depth 3) | AdaBoost (depth 3) | 31 | 0 / 13 / 18 | -0.015 | 0.975 | 0 / 4 | inferior | **FAIL** |
 | [arc-x4](#arc-x4) | Arc-x4 (depth 3) | AdaBoost (depth 3) | 68 | 23 / 23 / 22 | +0.000 | 0.015 | 8 / 7 | non-inferior | PASS |
 | [atan](#atan) | ATAN (5 bins) | TAN (5 bins) | 68 | 4 / 64 / 0 | +0.000 | <0.001 | 0 / 0 | superior | PASS |
 | [bolasso](#bolasso) | Bolasso | LassoCV | 52 | 2 / 41 / 9 | -0.002 | <0.001 | 1 / 3 | non-inferior | PASS |
@@ -42,7 +41,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [gentle-adaboost](#gentle-adaboost) | Gentle AdaBoost (depth 3) | AdaBoost (depth 3) | 31 | 2 / 20 / 9 | -0.002 | 0.009 | 0 / 0 | non-inferior | PASS |
 | [hhcart](#hhcart) | HHCART(D) | CART (tuned leaf size) | 68 | 17 / 29 / 22 | -0.002 | 0.009 | 4 / 5 | non-inferior | PASS |
 | [hnb](#hnb) | Hidden NB (5 bins) | Naive Bayes (5 bins) | 68 | 40 / 21 / 7 | +0.020 | <0.001 | 20 / 0 | superior | PASS |
-| [huber-adaptive-lasso](#huber-adaptive-lasso) | Huber adaptive lasso (CV) | LassoCV | 52 | 2 / 34 / 16 | -0.006 | 0.137 | 0 / 7 | inferior | **FAIL** |
 | [iterated-bagging](#iterated-bagging) | Iterated bagging | Bagging (200 trees) | 52 | 7 / 38 / 7 | -0.001 | <0.001 | 0 / 2 | non-inferior | PASS |
 | [kdb](#kdb) | KDB k=2 (5 bins) | Naive Bayes (5 bins) | 68 | 37 / 12 / 19 | +0.022 | <0.001 | 23 / 2 | superior | PASS |
 | [l2boost](#l2boost) | L2Boost (CV) | LassoCV | 52 | 1 / 48 / 3 | -0.000 | <0.001 | 0 / 1 | non-inferior | PASS |
@@ -111,16 +109,15 @@ predecessors, configured like the candidate's building blocks.
 
 ### `pmlb-binary`, accuracy
 
-6 models on 31 of 31 datasets (Nemenyi critical difference 1.35).
+5 models on 31 of 31 datasets (Nemenyi critical difference 1.10).
 
 | Rank | Model | Role | Average rank | Mean accuracy | Median accuracy |
 |---|---|---|---|---|---|
-| 1 | Random forest | predecessor | 2.63 | 0.866 | 0.900 |
-| 2 | Oblique RF (ridge) | candidate | 2.81 | 0.866 | 0.906 |
-| 3 | MadaBoost (depth 3) | candidate | 3.15 | 0.863 | 0.891 |
-| 4 | AdaBoost (depth 3) | predecessor | 3.40 | 0.861 | 0.906 |
-| 5 | Gentle AdaBoost (depth 3) | candidate | 3.82 | 0.856 | 0.880 |
-| 6 | Arc-gv (depth 3) | candidate | 5.19 | 0.842 | 0.854 |
+| 1 | Random forest | predecessor | 2.48 | 0.866 | 0.900 |
+| 2 | Oblique RF (ridge) | candidate | 2.66 | 0.866 | 0.906 |
+| 3 | MadaBoost (depth 3) | candidate | 3.00 | 0.863 | 0.891 |
+| 4 | AdaBoost (depth 3) | predecessor | 3.29 | 0.861 | 0.906 |
+| 5 | Gentle AdaBoost (depth 3) | candidate | 3.56 | 0.856 | 0.880 |
 
 ### `pmlb-binary`, Brier score
 
@@ -198,45 +195,44 @@ Not ranked, because they fail on more than a tenth of the datasets: QDA (35 of 6
 
 ### `pmlb-ctr23-regression`, R²
 
-35 models on 52 of 52 datasets (Nemenyi critical difference 7.68).
+34 models on 52 of 52 datasets (Nemenyi critical difference 7.44).
 
 | Rank | Model | Role | Average rank | Mean R² | Median R² |
 |---|---|---|---|---|---|
-| 1 | M5 model tree | candidate | 11.92 | 0.658 | 0.732 |
-| 2 | P-spline boosting (CV) | candidate | 12.02 | 0.629 | 0.695 |
-| 3 | Local linear forest | candidate | 12.94 | 0.648 | 0.738 |
-| 4 | LOESS (tuned span) | candidate | 12.94 | 0.610 | 0.673 |
-| 5 | Extra trees | standard | 13.41 | 0.627 | 0.724 |
-| 6 | Gradient boosting | standard | 14.13 | 0.626 | 0.725 |
-| 7 | Random forest | reference | 14.43 | 0.641 | 0.718 |
-| 8 | Bagging (200 trees) | predecessor | 14.53 | 0.641 | 0.718 |
-| 9 | Random forest (leaf 5) | predecessor | 14.58 | 0.654 | 0.723 |
-| 10 | Iterated bagging | candidate | 14.87 | 0.635 | 0.720 |
-| 11 | Histogram gradient boosting | standard | 15.08 | 0.643 | 0.717 |
-| 12 | RVM | candidate | 15.23 | 0.606 | 0.667 |
-| 13 | MARS (additive) | candidate | 15.48 | 0.607 | 0.624 |
-| 14 | P-spline GAM | candidate | 15.54 | 0.582 | 0.666 |
-| 15 | SVR (tuned C) | predecessor | 15.90 | 0.615 | 0.644 |
-| 16 | SVR (RBF) | reference | 16.56 | 0.615 | 0.653 |
-| 17 | LassoCV | predecessor | 17.56 | 0.564 | 0.572 |
-| 18 | ElasticNetCV | predecessor | 17.98 | 0.566 | 0.565 |
-| 19 | Relaxed LassoCV | candidate | 18.75 | 0.564 | 0.569 |
-| 20 | RidgeCV | standard | 18.88 | 0.563 | 0.568 |
-| 21 | L2Boost (CV) | candidate | 19.46 | 0.562 | 0.559 |
-| 22 | Bolasso-S (0.9) | reference | 19.71 | 0.566 | 0.568 |
-| 23 | SCAD (CV) | candidate | 20.33 | 0.560 | 0.560 |
-| 24 | Twin boosting (CV) | candidate | 20.37 | 0.561 | 0.564 |
-| 25 | Linear regression | standard | 20.40 | 0.563 | 0.567 |
-| 26 | k-NN (tuned k) | predecessor | 20.55 | 0.598 | 0.658 |
-| 27 | MCP (CV) | candidate | 20.67 | 0.558 | 0.561 |
-| 28 | Adaptive LassoCV | candidate | 20.82 | 0.562 | 0.565 |
-| 29 | Adaptive elastic net (CV) | candidate | 21.29 | 0.562 | 0.565 |
-| 30 | Non-negative garrote (CV) | candidate | 21.72 | 0.561 | 0.564 |
-| 31 | Bolasso | candidate | 22.48 | 0.560 | 0.570 |
-| 32 | CART (tuned leaf size) | predecessor | 23.00 | 0.599 | 0.653 |
-| 33 | k-NN (k=5) | standard | 23.09 | 0.570 | 0.662 |
-| 34 | Huber adaptive lasso (CV) | candidate | 24.87 | 0.527 | 0.557 |
-| 35 | CART | standard | 28.51 | 0.370 | 0.528 |
+| 1 | M5 model tree | candidate | 11.73 | 0.658 | 0.732 |
+| 2 | P-spline boosting (CV) | candidate | 11.85 | 0.629 | 0.695 |
+| 3 | Local linear forest | candidate | 12.62 | 0.648 | 0.738 |
+| 4 | LOESS (tuned span) | candidate | 12.75 | 0.610 | 0.673 |
+| 5 | Extra trees | standard | 13.07 | 0.627 | 0.724 |
+| 6 | Gradient boosting | standard | 13.85 | 0.626 | 0.725 |
+| 7 | Random forest | reference | 14.09 | 0.641 | 0.718 |
+| 8 | Bagging (200 trees) | predecessor | 14.18 | 0.641 | 0.718 |
+| 9 | Random forest (leaf 5) | predecessor | 14.25 | 0.654 | 0.723 |
+| 10 | Iterated bagging | candidate | 14.52 | 0.635 | 0.720 |
+| 11 | Histogram gradient boosting | standard | 14.69 | 0.643 | 0.717 |
+| 12 | RVM | candidate | 14.94 | 0.606 | 0.667 |
+| 13 | MARS (additive) | candidate | 15.23 | 0.607 | 0.624 |
+| 14 | P-spline GAM | candidate | 15.31 | 0.582 | 0.666 |
+| 15 | SVR (tuned C) | predecessor | 15.62 | 0.615 | 0.644 |
+| 16 | SVR (RBF) | reference | 16.25 | 0.615 | 0.653 |
+| 17 | LassoCV | predecessor | 17.33 | 0.564 | 0.572 |
+| 18 | ElasticNetCV | predecessor | 17.77 | 0.566 | 0.565 |
+| 19 | Relaxed LassoCV | candidate | 18.54 | 0.564 | 0.569 |
+| 20 | RidgeCV | standard | 18.62 | 0.563 | 0.568 |
+| 21 | L2Boost (CV) | candidate | 19.21 | 0.562 | 0.559 |
+| 22 | Bolasso-S (0.9) | reference | 19.46 | 0.566 | 0.568 |
+| 23 | Twin boosting (CV) | candidate | 20.10 | 0.561 | 0.564 |
+| 24 | k-NN (tuned k) | predecessor | 20.11 | 0.598 | 0.658 |
+| 25 | SCAD (CV) | candidate | 20.12 | 0.560 | 0.560 |
+| 26 | Linear regression | standard | 20.12 | 0.563 | 0.567 |
+| 27 | MCP (CV) | candidate | 20.42 | 0.558 | 0.561 |
+| 28 | Adaptive LassoCV | candidate | 20.61 | 0.562 | 0.565 |
+| 29 | Adaptive elastic net (CV) | candidate | 21.06 | 0.562 | 0.565 |
+| 30 | Non-negative garrote (CV) | candidate | 21.43 | 0.561 | 0.564 |
+| 31 | Bolasso | candidate | 22.23 | 0.560 | 0.570 |
+| 32 | CART (tuned leaf size) | predecessor | 22.52 | 0.599 | 0.653 |
+| 33 | k-NN (k=5) | standard | 22.59 | 0.570 | 0.662 |
+| 34 | CART | standard | 27.86 | 0.370 | 0.528 |
 
 ## How reliable the gate is
 
@@ -254,9 +250,9 @@ rate without loosening the margin.
 |---|---|---|---|---|---|---|---|
 | `adbench-classical` (margin 0.01) | 46 | 4 | 1% | 5% | 26% | 57% | 83% |
 | `pmlb-binary` (margin 0.005) | 31 | 2 | 0% | 6% | 71% | 100% | 100% |
-| `pmlb-binary` (margin 0.01) | 31 | 4 | 0% | 6% | 67% | 92% | 98% |
+| `pmlb-binary` (margin 0.01) | 31 | 3 | 0% | 6% | 79% | 99% | 100% |
 | `pmlb-classification` (margin 0.01) | 68 | 35 | 0% | 5% | 48% | 77% | 90% |
-| `pmlb-ctr23-regression` (margin 0.01) | 52 | 19 | 0% | 5% | 63% | 74% | 82% |
+| `pmlb-ctr23-regression` (margin 0.01) | 52 | 18 | 0% | 5% | 65% | 78% | 84% |
 
 ## Details
 
@@ -735,54 +731,6 @@ Same 5-bin discretization and Laplace smoothing; specializations trusted from 50
 | schizo | 0.568 | **0.572** |
 | splice | **0.894** | **0.894** |
 | texture | **0.925** | 0.924 |
-
-</details>
-
-### arc-gv
-
-**Arc-gv (depth 3)** vs AdaBoost (depth 3). Suite `pmlb-binary` (the 31 binary datasets of pmlb-classification), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
-
-Up to 200 rounds of depth-3 trees for both. Arc-gv is binary, as in the paper, so it runs on the binary suite.
-
-- vs AdaBoost (depth 3): **inferior**. Median difference -0.0153, mean -0.0187 (positive favours the candidate); better on 0, within margin on 13, worse on 18 of 31 datasets; non-inferiority p = 0.975, two-sided Wilcoxon p = <0.001. Severe (beyond 5 margins): 0 wins, 4 losses, p = 0.062.
-- Average ranks over 31 datasets where every model ran: AdaBoost (depth 3) 1.11, Arc-gv (depth 3) 1.89. Nemenyi critical difference 0.35.
-- Total fit and score time relative to the candidate: AdaBoost (depth 3) 0.68x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | Arc-gv (depth 3) | AdaBoost (depth 3) |
-|---|---|---|
-| analcatdata_lawsuit | **0.983** | 0.979 |
-| biomed | 0.895 | **0.945** |
-| breast_cancer | 0.685 | **0.698** |
-| breast_cancer_wisconsin_diagnostic | 0.971 | **0.975** |
-| bupa | 0.538 | **0.554** |
-| churn | 0.924 | **0.950** |
-| congressional_voting_records | **0.946** | 0.944 |
-| credit_approval_germany | 0.714 | **0.744** |
-| glass2 | 0.828 | **0.883** |
-| haberman | 0.644 | **0.649** |
-| hepatitis | 0.781 | **0.829** |
-| hypothyroid | 0.982 | **0.982** |
-| ionosphere | 0.899 | **0.919** |
-| kr_vs_kp | **0.994** | **0.994** |
-| profb | 0.655 | **0.662** |
-| saheart | **0.648** | 0.642 |
-| sonar | 0.806 | **0.866** |
-| spambase | 0.942 | **0.949** |
-| spect | 0.807 | **0.828** |
-| spectf | 0.904 | **0.911** |
-| tic_tac_toe | 0.999 | **1.000** |
-| tokyo1 | 0.925 | **0.929** |
-| adult | 0.839 | **0.862** |
-| analcatdata_boxing2 | 0.682 | **0.716** |
-| analcatdata_creditscore | **0.980** | **0.980** |
-| appendicitis | 0.826 | **0.848** |
-| backache | 0.800 | **0.825** |
-| coil2000 | 0.918 | **0.933** |
-| molecular_biology_promoters | 0.840 | **0.906** |
-| phoneme | 0.854 | **0.865** |
-| prnn_crabs | 0.897 | **0.922** |
 
 </details>
 
@@ -1893,75 +1841,6 @@ Both use the same 5-bin quantile discretization and Laplace smoothing.
 | schizo | 0.565 | 0.544 | **0.572** |
 | splice | **0.896** | 0.884 | 0.894 |
 | texture | 0.917 | 0.756 | **0.924** |
-
-</details>
-
-### huber-adaptive-lasso
-
-**Huber adaptive lasso (CV)** vs LassoCV. Suite `pmlb-ctr23-regression` (52 real-world regression datasets (31 from PMLB, 21 from OpenML-CTR23)), 2x repeated 5-fold CV. Metric: R², higher is better; margin 0.01.
-
-M = 1.345 with a concomitant scale and adaptive weights from the unpenalized Huber fit, as in the paper; the penalty is chosen by 5-fold CV of Huber's loss.
-
-- vs LassoCV: **inferior**. Median difference -0.0063, mean -0.0365 (positive favours the candidate); better on 2, within margin on 34, worse on 16 of 52 datasets; non-inferiority p = 0.137, two-sided Wilcoxon p = <0.001. Severe (beyond 5 margins): 0 wins, 7 losses, p = 0.008.
-- Average ranks over 52 datasets where every model ran: LassoCV 1.23, Huber adaptive lasso (CV) 1.77. Nemenyi critical difference 0.27.
-- Total fit and score time relative to the candidate: LassoCV 0.082x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | Huber adaptive lasso (CV) | LassoCV |
-|---|---|---|
-| 1027_ESL | **0.856** | 0.855 |
-| 1028_SWD | 0.387 | **0.393** |
-| 1029_LEV | 0.556 | **0.558** |
-| 1030_ERA | 0.350 | **0.357** |
-| 197_cpu_act | 0.530 | **0.722** |
-| 201_pol | 0.470 | **0.475** |
-| 210_cloud | 0.837 | **0.838** |
-| 218_house_8L | 0.243 | **0.367** |
-| 225_puma8NH | 0.366 | **0.376** |
-| 230_machine_cpu | **0.806** | 0.793 |
-| 294_satellite_image | 0.693 | **0.700** |
-| 4544_GeographicalOriginalofMusic | 0.789 | **0.795** |
-| 503_wind | 0.757 | **0.758** |
-| 505_tecator | 0.967 | **0.996** |
-| 522_pm10 | **0.150** | 0.145 |
-| 529_pollen | **0.793** | **0.793** |
-| 537_houses | 0.623 | **0.631** |
-| 547_no2 | 0.480 | **0.485** |
-| 560_bodyfat | **0.970** | 0.968 |
-| 574_house_16H | 0.205 | **0.265** |
-| 665_sleuth_case2002 | **0.297** | 0.286 |
-| 666_rmftsa_ladata | 0.540 | **0.547** |
-| 690_visualizing_galaxy | 0.891 | **0.894** |
-| 695_chatfield_4 | **0.860** | 0.858 |
-| solar_flare | -0.136 | **0.128** |
-| 519_vinnie | **0.743** | **0.743** |
-| 523_analcatdata_neavote | **0.928** | 0.927 |
-| 556_analcatdata_apnea2 | -0.073 | **-0.028** |
-| 663_rabe_266 | 0.965 | **0.969** |
-| 678_visualizing_environmental | 0.333 | **0.341** |
-| 712_chscase_geyser1 | 0.753 | **0.759** |
-| openml:44956_abalone | 0.504 | **0.512** |
-| openml:44957_airfoil_self_noise | 0.501 | **0.509** |
-| openml:44959_concrete_compressive_strength | 0.580 | **0.600** |
-| openml:44962_forest_fires | -0.066 | **-0.059** |
-| openml:44963_physiochemical_protein | 0.270 | **0.284** |
-| openml:44964_superconductivity | 0.706 | **0.723** |
-| openml:44967_student_performance_por | **0.268** | 0.265 |
-| openml:44970_QSAR_fish_toxicity | 0.557 | **0.559** |
-| openml:44971_white_wine | **0.274** | 0.272 |
-| openml:44972_red_wine | 0.337 | **0.340** |
-| openml:44976_sarcos | 0.924 | **0.925** |
-| openml:44979_diamonds | 0.888 | **0.907** |
-| openml:44983_miami_housing | 0.561 | **0.691** |
-| openml:44984_cps88wages | 0.225 | **0.236** |
-| openml:44987_socmob | **0.578** | 0.577 |
-| openml:44989_kings_county | 0.658 | **0.690** |
-| openml:44990_brazilian_houses | -0.174 | **0.568** |
-| openml:44993_health_insurance | 0.346 | **0.356** |
-| openml:44994_cars | 0.899 | **0.908** |
-| openml:45012_fifa | 0.089 | **0.195** |
-| openml:45402_space_ga | **0.578** | **0.578** |
 
 </details>
 

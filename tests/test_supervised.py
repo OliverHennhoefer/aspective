@@ -18,7 +18,6 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
-    ArcGVClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -37,7 +36,6 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
-    HuberAdaptiveLassoCV,
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -1232,14 +1230,6 @@ def test_hhcart_finds_an_oblique_boundary_with_few_leaves():
     assert model.score(X, y) > 0.9
 
 
-def test_arc_gv_reaches_a_positive_minimum_margin_on_separable_data():
-    X, y = make_classification(n_samples=200, n_features=5, class_sep=2.0, flip_y=0, random_state=2)
-    model = ArcGVClassifier(n_estimators=50, random_state=0).fit(X, y)
-    assert model.min_margin_ > 0
-    with pytest.raises(ValueError, match="binary"):
-        ArcGVClassifier().fit(*load_wine(return_X_y=True))
-
-
 def test_rotboost_matches_adaboost_or_better():
     X, y = load_breast_cancer(return_X_y=True)
     model = RotBoostClassifier(n_rotations=5, n_boost=10, random_state=0)
@@ -1285,15 +1275,3 @@ def test_fda_with_linear_regression_equals_lda():
     fda = FlexibleDiscriminantAnalysis(regressor=LinearRegression()).fit(X, y)
     lda = LinearDiscriminantAnalysis().fit(X, y)
     assert np.mean(fda.predict(X) == lda.predict(X)) > 0.97
-
-
-def test_huber_adaptive_lasso_resists_outliers():
-    rng = np.random.default_rng(4)
-    X = rng.normal(size=(200, 6))
-    beta = np.array([2.0, 0.0, -1.0, 0.0, 0.0, 0.5])
-    y = X @ beta + 0.2 * rng.normal(size=200)
-    y[:20] += 30
-    model = HuberAdaptiveLassoCV().fit(X, y)
-    lasso = LassoCV(cv=5).fit(X, y)
-    assert np.abs(model.coef_ - beta).sum() < np.abs(lasso.coef_ - beta).sum()
-    assert model.scale_ > 0
