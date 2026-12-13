@@ -21,6 +21,7 @@ from aspective.ensemble import (
     OrderedBaggingClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
+    RuleFitRegressor,
 )
 from aspective.linear_model import (
     AdaptiveElasticNetCV,
@@ -83,6 +84,7 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
+    RuleFitRegressor(n_rules=50, cv=3, random_state=0),
     LogFLogisticRegression(),
     OrderedBaggingClassifier(n_estimators=10, random_state=0),
     ModelAveragedNB(),

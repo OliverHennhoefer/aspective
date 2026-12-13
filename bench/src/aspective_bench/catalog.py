@@ -126,6 +126,8 @@ ENTRIES = [
           "included", "local-linear-forest"),
     Entry("IteratedBaggingRegressor", REG, "Breiman, Machine Learning 2001", "Bagging", "included",
           "iterated-bagging"),
+    Entry("RuleFitRegressor", REG, "Friedman & Popescu, Annals of Applied Statistics 2008",
+          "Gradient boosting, lasso", "included", "rulefit"),
     Entry("M5ModelTreeRegressor", REG, "Quinlan 1992; Wang & Witten, ECML 1997", "CART", "included", "m5"),
     Entry("RelaxedLasso, RelaxedLassoCV", REG, "Meinshausen, CSDA 2007", "Lasso", "included", "relaxed-lasso"),
     Entry("AdaptiveLasso, AdaptiveLassoCV", REG, "Zou, JASA 2006", "Lasso", "included", "adaptive-lasso"),

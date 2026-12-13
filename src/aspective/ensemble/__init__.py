@@ -12,6 +12,7 @@ from ._oblique_forest import ObliqueRandomForestClassifier
 from ._ordered_bagging import OrderedBaggingClassifier
 from ._rotation_forest import RotationForestClassifier
 from ._rotboost import RotBoostClassifier
+from ._rulefit import RuleFitRegressor
 
 __all__ = [
     "ArcX4Classifier",
@@ -27,4 +28,5 @@ __all__ = [
     "OrderedBaggingClassifier",
     "RotBoostClassifier",
     "RotationForestClassifier",
+    "RuleFitRegressor",
 ]

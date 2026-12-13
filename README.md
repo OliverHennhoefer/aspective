@@ -134,6 +134,7 @@ says which variant helps when.
 | `ensemble.ForestRCClassifier` | Random forest | Breiman, Machine Learning 2001 |
 | `ensemble.OrderedBaggingClassifier` | Bagging | Martínez-Muñoz & Suárez, ICML 2006 |
 | `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
+| `ensemble.RuleFitRegressor` | Gradient boosting, lasso | Friedman & Popescu, Annals of Applied Statistics 2008 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `svm.LSSVMClassifier` | SVM | Suykens & Vandewalle, Neural Processing Letters 1999 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |

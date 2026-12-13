@@ -55,6 +55,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    RuleFitRegressor,
     OrderedBaggingClassifier,
     ModestAdaBoostClassifier,
     ForestRCClassifier,
@@ -889,6 +890,18 @@ BENCHMARKS = [
         suite="adbench-classical",
         metric="roc_auc",
         notes="Standardized inputs; static histograms with sqrt(n) bins per feature, as in the paper.",
+    ),
+    Benchmark(
+        name="rulefit",
+        candidate=("RuleFit", lambda: RuleFitRegressor(random_state=0)),
+        predecessors={"Gradient boosting": lambda: GradientBoostingRegressor(random_state=0)},
+        references=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="RuleFit at the paper's defaults: about 2000 rules from boosted trees with 4 leaves on "
+              "average, learning rate 0.01 and subsamples of min(n/2, 100 + 6 sqrt(n)); linear terms "
+              "winsorized at 2.5%; lasso penalty by 5-fold CV. Gradient boosting at scikit-learn's "
+              "defaults (100 depth-3 trees, learning rate 0.1).",
     ),
 ]
 

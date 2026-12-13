@@ -323,7 +323,8 @@ Ten more candidates. `KNCNClassifier` is significantly better than k-NN
 with the same 5 neighbours. `HubnessFuzzyKNNClassifier` is non-inferior to
 k-NN, `GainRatioWeightedNB` to naive Bayes, `ModestAdaBoostClassifier` to
 AdaBoost, `HorseshoeRegressor` to the lasso, `FastABODDetector` to LOF and
-`LSSVMClassifier` to an RBF SVM with tuned C.
+`LSSVMClassifier` to an RBF SVM with tuned C. `RuleFitRegressor` is
+significantly better than gradient boosting at scikit-learn's defaults.
 These failed at their papers' settings and were removed (code at
 `a23fca1`):
 

@@ -77,6 +77,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | k-NN regression | [`LoessRegressor`][aspective.neighbors.LoessRegressor] | Smooth signals, especially near the edges of the data where neighbour averages are biased | superior |
 | Random forest | [`LocalLinearForestRegressor`][aspective.ensemble.LocalLinearForestRegressor] | Smooth signals and extrapolation toward the edges of the data, where averaging forests are biased | non-inferior |
 | Bagging | [`IteratedBaggingRegressor`][aspective.ensemble.IteratedBaggingRegressor] | Bagged trees that are biased: later stages fit the out-of-bag residuals of earlier ones, and stop once out-of-bag error rises | non-inferior |
+| Gradient boosting | [`RuleFitRegressor`][aspective.ensemble.RuleFitRegressor] | A model you can read: a sparse set of if-then rules from boosted trees plus linear terms, selected by the lasso | superior |
 | Support vector regression | [`RelevanceVectorRegressor`][aspective.svm.RelevanceVectorRegressor] | A sparse kernel model with no `C` or `epsilon` to tune, and a predictive standard deviation for every prediction | non-inferior |
 
 ## Anomaly detection

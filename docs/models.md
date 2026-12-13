@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 73 |
+| [In aspective](#included) | 74 |
 | [Removed by the benchmark gate](#removed) | 38 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -77,6 +77,7 @@ and the committed benchmark results; do not edit by hand.
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
 | `LocalLinearForestRegressor` | regression | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 | Random forest | superior vs Random forest (leaf 5) (median R² +0.006, 52 datasets) |
 | `IteratedBaggingRegressor` | regression | Breiman, Machine Learning 2001 | Bagging | non-inferior vs Bagging (200 trees) (median R² -0.001, 52 datasets) |
+| `RuleFitRegressor` | regression | Friedman & Popescu, Annals of Applied Statistics 2008 | Gradient boosting, lasso | superior vs Gradient boosting (median R² +0.006, 52 datasets) |
 | `M5ModelTreeRegressor` | regression | Quinlan 1992; Wang & Witten, ECML 1997 | CART | superior vs CART (tuned leaf size) (median R² +0.052, 52 datasets) |
 | `RelaxedLasso, RelaxedLassoCV` | regression | Meinshausen, CSDA 2007 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `AdaptiveLasso, AdaptiveLassoCV` | regression | Zou, JASA 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |

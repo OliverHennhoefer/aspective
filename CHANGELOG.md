@@ -106,7 +106,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to LOF on the 46 anomaly datasets. `svm.LSSVMClassifier`, the
   least-squares SVM (Suykens & Vandewalle 1999) with C chosen by exact
   leave-one-out error, is non-inferior to an RBF SVM with C tuned by
-  3-fold CV on the 68 classification datasets.
+  3-fold CV on the 68 classification datasets. `ensemble.RuleFitRegressor`
+  (Friedman & Popescu, Annals of Applied Statistics 2008), a lasso over
+  rules from boosted trees and linear terms, is significantly better than
+  gradient boosting on the 52 regression datasets.
 - Ninth wave. `linear_model.LogFLogisticRegression`, logistic regression
   with log-F(1,1) priors (Greenland & Mansournia, Statistics in Medicine
   2015), has a significantly lower Brier score than maximum likelihood on

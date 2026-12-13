@@ -31,6 +31,7 @@ from aspective.ensemble import (
     OrderedBaggingClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
+    RuleFitRegressor,
 )
 from aspective.linear_model import (
     AdaptiveElasticNetCV,
@@ -1417,3 +1418,14 @@ def test_dantzig_selector_satisfies_its_constraint():
     slack = np.abs(Xc.T @ (yc - Xc @ model.coef_)).max()
     assert slack <= model.lambda_ * (1 + 1e-6) + 1e-6
     assert np.count_nonzero(np.abs(model.coef_) > 1e-8) < 30
+
+
+def test_rulefit_captures_an_interaction_the_lasso_misses():
+    rng = np.random.default_rng(7)
+    X = rng.uniform(-1, 1, size=(600, 4))
+    y = 2 * X[:, 0] + 3 * ((X[:, 1] > 0) & (X[:, 2] > 0)) + 0.1 * rng.normal(size=600)
+    model = RuleFitRegressor(n_rules=300, random_state=0)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean()
+        > cross_val_score(LassoCV(), X, y, cv=3).mean() + 0.1
+    )
