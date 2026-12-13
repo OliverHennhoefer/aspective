@@ -36,7 +36,7 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -62,6 +62,8 @@ ESTIMATORS = [
     L2BoostRegressor(max_iter=200, cv=3),
     LoessRegressor(),
     LoessRegressor(degree=2, span=0.5),
+    FuzzyKNNClassifier(),
+    FuzzyKNNClassifier(n_neighbors=1, n_init_neighbors=1, m=1.5),
     KDBClassifier(),
     KDBClassifier(k=1, n_bins=4),
     NBTreeClassifier(random_state=0),

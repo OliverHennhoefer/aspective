@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 32 |
+| [In aspective](#included) | 33 |
 | [Removed by the benchmark gate](#removed) | 17 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 3 |
@@ -42,6 +42,7 @@ and the committed benchmark results; do not edit by hand.
 | `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `CauchyLogisticRegression` | classification | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
+| `FuzzyKNNClassifier` | classification | Keller, Gray & Givens, IEEE TSMC 1985 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
 | `LocalLinearForestRegressor` | regression | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 | Random forest | superior vs Random forest (leaf 5) (median R² +0.006, 52 datasets) |
 | `M5ModelTreeRegressor` | regression | Quinlan 1992; Wang & Witten, ECML 1997 | CART | superior vs CART (tuned leaf size) (median R² +0.052, 52 datasets) |

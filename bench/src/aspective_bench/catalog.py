@@ -69,6 +69,7 @@ ENTRIES = [
           "Logistic regression", "included", "firth"),
     Entry("CauchyLogisticRegression", CLF, "Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008",
           "Logistic regression", "included", "cauchy-logistic"),
+    Entry("FuzzyKNNClassifier", CLF, "Keller, Gray & Givens, IEEE TSMC 1985", "k-NN", "included", "fuzzy-knn"),
     Entry("LoessRegressor", REG, "Cleveland & Devlin, JASA 1988", "k-NN regression", "included", "loess"),
     Entry("LocalLinearForestRegressor", REG, "Friedberg, Tibshirani, Athey & Wager, JCGS 2020", "Random forest",
           "included", "local-linear-forest"),

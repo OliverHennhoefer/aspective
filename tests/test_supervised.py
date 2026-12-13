@@ -46,7 +46,7 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -914,3 +914,31 @@ def test_nbtree_cv_from_counts_matches_refitting():
         scores = log_prior + log_cond[flat[folds == f]].sum(axis=1)
         expected += np.sum(scores.argmax(axis=1) == y[folds == f])
     assert _nb_cv_correct(flat, y, folds, 5, card.sum(), 3, card_of_value, 1.0) == expected
+
+
+# --- Fuzzy k-NN ------------------------------------------------------------------
+
+
+def test_fuzzy_knn_training_memberships_follow_the_paper():
+    # On a line: 0, 1, 2 are class a; 3, 10, 11 are class b.
+    X = np.array([[0.0], [1.0], [2.0], [3.0], [10.0], [11.0]])
+    y = np.array(["a", "a", "a", "b", "b", "b"])
+    model = FuzzyKNNClassifier(n_init_neighbors=2).fit(X, y)
+    # Sample 3 (class b) has two class-a neighbours, 2 and 1, so it keeps only
+    # the 0.51 floor in its own class.
+    np.testing.assert_allclose(model.memberships_[3], [0.49 * 2 / 2, 0.51])
+    np.testing.assert_allclose(model.memberships_[0], [1.0, 0.0])
+    np.testing.assert_allclose(model.memberships_[2], [0.51 + 0.49 / 2, 0.49 / 2])
+    np.testing.assert_allclose(model.memberships_.sum(axis=1), 1)
+
+
+def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
+    X = np.array([[0.0], [1.0], [4.0]])
+    y = np.array([0, 1, 1])
+    model = FuzzyKNNClassifier(n_neighbors=3, n_init_neighbors=1).fit(X, y)
+    x = np.array([[2.0]])
+    w = np.array([1 / 4, 1 / 1, 1 / 4])
+    expected = (w / w.sum()) @ model.memberships_
+    np.testing.assert_allclose(model.predict_proba(x)[0], expected)
+    # A point on a training sample takes that sample's memberships.
+    np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])

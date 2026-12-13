@@ -222,7 +222,8 @@ were not re-tested.
 
 The fourth wave built the shortlisted models not reached before.
 `RelevanceVectorRegressor`, `GentleAdaBoostClassifier`,
-`LogisticModelTreeClassifier` and `NBTreeClassifier` pass; logistic model
+`LogisticModelTreeClassifier`, `NBTreeClassifier` and `FuzzyKNNClassifier`
+pass; logistic model
 trees are significantly better than both tuned CART and logistic regression.
 NBTree passed on its one retry: with the 5 quantile bins of the other naive
 Bayes benchmarks it was superior to naive Bayes but inconclusive against

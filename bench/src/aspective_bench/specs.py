@@ -67,7 +67,7 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -440,6 +440,17 @@ BENCHMARKS = [
               "smoothing added). Plain naive Bayes keeps the 5 quantile bins of the other naive Bayes "
               "benchmarks; CART gets its leaf size as in the LMT benchmark. The first run, with 5 "
               "quantile bins in NBTree too, was superior to naive Bayes but inconclusive against CART.",
+    ),
+    Benchmark(
+        name="fuzzy-knn",
+        candidate=("Fuzzy k-NN (k=5)", lambda: scaled(FuzzyKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        references={"k-NN (k=5, distance-weighted)": lambda: scaled(
+            KNeighborsClassifier(n_neighbors=5, weights="distance"))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use 5 neighbours on standardized inputs, as in the DANN benchmark. Fuzzy k-NN "
+              "uses the paper's best setting: training memberships from 3 neighbours and m = 2.",
     ),
     Benchmark(
         name="gentle-adaboost",

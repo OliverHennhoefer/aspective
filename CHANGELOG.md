@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   naive Bayes classifiers in its leaves. It is significantly better than
   naive Bayes and non-inferior to tuned CART on the 68 classification
   datasets.
+- `neighbors.FuzzyKNNClassifier`, fuzzy k-NN (Keller, Gray & Givens, IEEE
+  TSMC 1985): neighbours vote with class memberships learned from their own
+  neighbourhoods, weighted by inverse squared distance. It is non-inferior
+  to k-NN with the same 5 neighbours on the 68 classification datasets and
+  gives graded class memberships.
 
 ### Fixed
 

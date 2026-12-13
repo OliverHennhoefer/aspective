@@ -98,6 +98,7 @@ says which variant helps when.
 | `naive_bayes.FlexibleNaiveBayes` | Gaussian naive Bayes | John & Langley, UAI 1995 |
 | `neighbors.DANNClassifier` | k-NN classification | Hastie & Tibshirani, IEEE TPAMI 1996 |
 | `neighbors.LoessRegressor` | k-NN regression | Cleveland & Devlin, JASA 1988 |
+| `neighbors.FuzzyKNNClassifier` | k-NN | Keller, Gray & Givens, IEEE TSMC 1985 |
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
