@@ -4,7 +4,6 @@ from sklearn.utils.estimator_checks import parametrize_with_checks
 
 from aspective.discriminant_analysis import (
     MixtureDiscriminantAnalysis,
-    PenalizedLDA,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
@@ -55,7 +54,6 @@ from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 ESTIMATORS = [
-    PenalizedLDA(),
     WAODEClassifier(),
     WAODEClassifier(n_bins=5),
     ATANClassifier(),

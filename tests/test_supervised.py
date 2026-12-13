@@ -14,7 +14,6 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.discriminant_analysis import (
     MixtureDiscriminantAnalysis,
-    PenalizedLDA,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
@@ -1102,29 +1101,3 @@ def test_locally_weighted_nb_matches_a_weighted_naive_bayes_by_hand():
             jll[c] += np.log(match + 1) - np.log(wc + 1 + len(np.unique(X[:, j])))
     expected = np.exp(jll - np.logaddexp(*jll))
     np.testing.assert_allclose(model.predict_proba(q)[0], expected)
-
-
-def test_penalized_lda_without_penalty_finds_the_diagonal_fisher_direction():
-    X, y = make_classification(n_samples=300, n_features=5, n_redundant=0, random_state=0)
-    model = PenalizedLDA(lam=0.0).fit(X, y)
-    means = np.stack([X[y == k].mean(axis=0) for k in (0, 1)])
-    var = ((X - means[y]) ** 2).sum(axis=0) / (len(y) - 2)
-    direction = (means[1] - means[0]) / var
-    b = model.discriminants_[:, 0]
-    cosine = abs(b @ direction) / np.linalg.norm(b) / np.linalg.norm(direction)
-    assert cosine > 1 - 1e-8
-
-
-def test_penalized_lda_lasso_drops_noise_features():
-    rng = np.random.default_rng(4)
-    X = rng.normal(size=(200, 50))
-    y = rng.integers(0, 3, 200)
-    X[:, 0] += 2.0 * y
-    X[:, 1] -= 1.5 * (y == 1)
-    model = PenalizedLDA(lam=0.5).fit(X, y)
-    assert model.discriminants_.shape == (50, 2)
-    assert np.flatnonzero(model.discriminants_[:, 1]).tolist() == [1]
-    assert model.score(X, y) > 0.8
-    strong = PenalizedLDA(lam=1.0).fit(X, y)
-    assert np.flatnonzero(strong.discriminants_[:, 0]).tolist() == [0]
-    assert not strong.discriminants_[:, 1].any()

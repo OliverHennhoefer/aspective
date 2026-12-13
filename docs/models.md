@@ -15,8 +15,8 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 44 |
-| [Removed by the benchmark gate](#removed) | 25 |
+| [In aspective](#included) | 43 |
+| [Removed by the benchmark gate](#removed) | 26 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -33,7 +33,6 @@ and the committed benchmark results; do not edit by hand.
 | `ATANClassifier` | classification | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 | TAN | superior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
 | `WANBIAClassifier` | classification | Zaidi, Cerquides, Carman & Webb, JMLR 2013 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.010, 68 datasets) |
 | `LocallyWeightedNBClassifier` | classification | Frank, Hall & Pfahringer, UAI 2003 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.040, 68 datasets) |
-| `PenalizedLDA` | classification | Witten & Tibshirani, JRSS-B 2011 | LDA | inferior vs LDA (median accuracy -0.012, 68 datasets) |
 | `TANClassifier` | classification | Friedman, Geiger & Goldszmidt, Machine Learning 1997 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.013, 68 datasets) |
 | `KDBClassifier` | classification | Sahami, KDD 1996 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `NBTreeClassifier` | classification | Kohavi, KDD 1996 | Naive Bayes, CART | superior vs Naive Bayes (5 bins) (median accuracy +0.036, 68 datasets); non-inferior vs CART (tuned leaf size) (median accuracy +0.002, 68 datasets) |
@@ -74,6 +73,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
+| `PenalizedLDA` | classification | Witten & Tibshirani, JRSS-B 2011 | LDA | Inferior to LDA: median accuracy −0.012, worse on 37 of 68, 10 severe losses, with the penalty and the number of discriminant vectors tuned as in the paper (−0.011 with the number fixed). Code: `27c3722`. |
 | `RealAdaBoostClassifier` | classification | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | AdaBoost | Inferior to AdaBoost (depth 3): median accuracy −0.014, worse on 37 of 68, 11 severe losses and no severe win, mostly on many-class datasets (letter 0.45 against 0.68), at the paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`. |
 | `RelevanceVectorClassifier` | classification | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVM | Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, worse on 12 of 31, 4 severe losses against 1 severe win, at the paper's settings (same RBF kernel, no C, Laplace approximation in the fast algorithm). Code: `93a6e75`. |
 | `ODINDetector` | anomaly detection | Hautamäki, Kärkkäinen & Fränti, ICPR 2004 | LOF | Inferior to LOF: median ROC AUC −0.034, worse on 28 of 46, 18 severe losses. Code: `90c0152`. |

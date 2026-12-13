@@ -43,7 +43,10 @@ ENTRIES = [
     Entry("ATANClassifier", CLF, "Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012", "TAN", "included", "atan"),
     Entry("WANBIAClassifier", CLF, "Zaidi, Cerquides, Carman & Webb, JMLR 2013", "Naive Bayes", "included", "wanbia"),
     Entry("LocallyWeightedNBClassifier", CLF, "Frank, Hall & Pfahringer, UAI 2003", "Naive Bayes", "included", "lwnb"),
-    Entry("PenalizedLDA", CLF, "Witten & Tibshirani, JRSS-B 2011", "LDA", "included", "penalized-lda"),
+    Entry("PenalizedLDA", CLF, "Witten & Tibshirani, JRSS-B 2011", "LDA", "removed",
+          note="Inferior to LDA: median accuracy −0.012, worse on 37 of 68, 10 severe losses, with the penalty "
+               "and the number of discriminant vectors tuned as in the paper (−0.011 with the number fixed). "
+               "Code: `27c3722`."),
     Entry("TANClassifier", CLF, "Friedman, Geiger & Goldszmidt, Machine Learning 1997", "Naive Bayes",
           "included", "tan"),
     Entry("KDBClassifier", CLF, "Sahami, KDD 1996", "Naive Bayes", "included", "kdb"),

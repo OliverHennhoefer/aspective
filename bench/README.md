@@ -271,6 +271,16 @@ failed at their papers' settings and were removed (code at `90c0152`):
 | `SimplifiedLOFDetector` | Schubert, Zimek & Kriegel, DMKD 2014 | inferior to LOF (median −0.007, worse on 19 of 46) |
 | `NOFDetector` | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | inferior to LOF (median −0.020, worse on 27 of 46) |
 
+Batch B: four naive Bayes variants pass on the 68 classification datasets.
+`WANBIAClassifier` and `LocallyWeightedNBClassifier` are significantly
+better than naive Bayes, `ATANClassifier` than TAN, and `WAODEClassifier`
+is non-inferior to AODE. Penalized LDA failed and was removed (code at
+`27c3722`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `PenalizedLDA` | Witten & Tibshirani, JRSS-B 2011 | inferior to LDA (median accuracy −0.012, worse on 37 of 68), also on a retry that tuned the number of discriminant vectors as the paper does |
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

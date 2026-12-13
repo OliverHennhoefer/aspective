@@ -46,7 +46,6 @@ from aspective.anomaly import (
 )
 from aspective.discriminant_analysis import (
     MixtureDiscriminantAnalysis,
-    PenalizedLDA,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
@@ -560,19 +559,6 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Both use the same 5-bin quantile discretization. 50 neighbours with linear distance "
               "weights on [0, 1]-scaled features, as in the paper.",
-    ),
-    Benchmark(
-        name="penalized-lda",
-        candidate=("Penalized LDA (tuned)", lambda: GridSearchCV(
-            PenalizedLDA(), {"lam": [1e-4, 1e-3, 1e-2, 0.1, 1.0, 10.0], "n_components": [1, 2, 4, None]},
-            cv=3)),
-        predecessors={"LDA": LinearDiscriminantAnalysis},
-        references={"LDA (Ledoit-Wolf)": lambda: LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto")},
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="The lasso penalty and the number of discriminant vectors (1, 2, 4 or all n_classes - 1) are "
-              "chosen together by inner 3-fold CV, as in the paper; the penalties are the six values the "
-              "authors' R package tries by default.",
     ),
     Benchmark(
         name="gentle-adaboost",
