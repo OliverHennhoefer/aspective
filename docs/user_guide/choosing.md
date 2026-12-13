@@ -15,11 +15,15 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Naive Bayes | [`A2DEClassifier`][aspective.naive_bayes.A2DEClassifier] | Thousands of rows or more; lower bias than AODE, at a cost that grows with the square of the number of features | superior |
 | Naive Bayes | [`TANClassifier`][aspective.naive_bayes.TANClassifier], [`KDBClassifier`][aspective.naive_bayes.KDBClassifier] | Correlated features and one readable dependency structure rather than an average of many; KDB's `k` sets how many parents each feature may have and needs more data | superior |
 | Naive Bayes | [`HiddenNaiveBayesClassifier`][aspective.naive_bayes.HiddenNaiveBayesClassifier] | Correlated features and one model with AODE's table sizes; each feature's hidden parent weights the others by conditional mutual information | superior |
+| Naive Bayes or CART | [`NBTreeClassifier`][aspective.naive_bayes.NBTreeClassifier] | Larger data where naive Bayes stops improving: a tree splits only where that helps naive Bayes, and every leaf still uses all features | superior to naive Bayes, non-inferior to CART |
 | Gaussian naive Bayes | [`FlexibleNaiveBayes`][aspective.naive_bayes.FlexibleNaiveBayes] | Continuous features that are skewed or multimodal, which a single Gaussian per class fits badly | superior |
 | k-NN | [`DANNClassifier`][aspective.neighbors.DANNClassifier] | Irrelevant or noisy directions near the class boundary that a round neighbourhood wastes neighbours on | non-inferior |
+| k-NN | [`FuzzyKNNClassifier`][aspective.neighbors.FuzzyKNNClassifier] | Overlapping classes or noisy labels: a training sample surrounded by another class counts less for its own, and the output is a graded class membership | non-inferior |
 | Random forest | [`RotationForestClassifier`][aspective.ensemble.RotationForestClassifier] | Continuous features with informative linear combinations, where axis-parallel splits need many cuts | non-inferior |
 | AdaBoost | [`LogitBoostClassifier`][aspective.ensemble.LogitBoostClassifier] | Noisy labels, or when you need class probabilities; AdaBoost's exponential loss overreacts to misclassified points | non-inferior |
+| AdaBoost | [`GentleAdaBoostClassifier`][aspective.ensemble.GentleAdaBoostClassifier] | Two classes, when you want bounded, stable boosting steps and a score that estimates half the log-odds | non-inferior |
 | AdaBoost | [`MultiBoostClassifier`][aspective.ensemble.MultiBoostClassifier] | AdaBoost's variance is the problem; MultiBoost adds wagging to cut it while keeping boosting's bias reduction | non-inferior |
+| CART or logistic regression | [`LogisticModelTreeClassifier`][aspective.tree.LogisticModelTreeClassifier] | Classes separated by different linear boundaries in different regions; one readable tree with a logistic model in each leaf | superior |
 | Logistic regression | [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] | Small samples, rare events or complete separation, where maximum likelihood is biased or diverges | non-inferior |
 | Logistic regression | [`CauchyLogisticRegression`][aspective.linear_model.CauchyLogisticRegression] | A default weakly informative prior that keeps coefficients finite under separation and stabilizes small samples | superior |
 
@@ -37,6 +41,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | CART | [`M5ModelTreeRegressor`][aspective.tree.M5ModelTreeRegressor] | Piecewise-linear trends that a constant-leaf tree approximates by a staircase | superior |
 | k-NN regression | [`LoessRegressor`][aspective.neighbors.LoessRegressor] | Smooth signals, especially near the edges of the data where neighbour averages are biased | superior |
 | Random forest | [`LocalLinearForestRegressor`][aspective.ensemble.LocalLinearForestRegressor] | Smooth signals and extrapolation toward the edges of the data, where averaging forests are biased | non-inferior |
+| Support vector regression | [`RelevanceVectorRegressor`][aspective.svm.RelevanceVectorRegressor] | A sparse kernel model with no `C` or `epsilon` to tune, and a predictive standard deviation for every prediction | non-inferior |
 
 ## Anomaly detection
 

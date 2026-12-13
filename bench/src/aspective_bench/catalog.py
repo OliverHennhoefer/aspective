@@ -42,6 +42,7 @@ ENTRIES = [
     Entry("TANClassifier", CLF, "Friedman, Geiger & Goldszmidt, Machine Learning 1997", "Naive Bayes",
           "included", "tan"),
     Entry("KDBClassifier", CLF, "Sahami, KDD 1996", "Naive Bayes", "included", "kdb"),
+    Entry("NBTreeClassifier", CLF, "Kohavi, KDD 1996", "Naive Bayes, CART", "included", "nbtree"),
     Entry("HiddenNaiveBayesClassifier", CLF, "Zhang, Jiang & Su, AAAI 2005", "Naive Bayes", "included", "hnb"),
     Entry("FlexibleNaiveBayes", CLF, "John & Langley, UAI 1995", "Gaussian naive Bayes", "included", "flexible-nb"),
     Entry("DANNClassifier", CLF, "Hastie & Tibshirani, IEEE TPAMI 1996", "k-NN", "included", "dann"),
@@ -50,10 +51,25 @@ ENTRIES = [
     Entry("LogitBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000", "AdaBoost",
           "included", "logitboost"),
     Entry("MultiBoostClassifier", CLF, "Webb, Machine Learning 2000", "AdaBoost", "included", "multiboost"),
+    Entry("GentleAdaBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000",
+          "AdaBoost", "included", "gentle-adaboost"),
+    Entry("RealAdaBoostClassifier", CLF, "Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, "
+          "Statistics and Its Interface 2009", "AdaBoost", "removed",
+          note="Inferior to AdaBoost (depth 3): median accuracy −0.014, worse on 37 of 68, 11 severe losses "
+               "and no severe win, mostly on many-class datasets (letter 0.45 against 0.68), at the "
+               "paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`."),
+    Entry("LogisticModelTreeClassifier", CLF, "Landwehr, Hall & Frank, Machine Learning 2005",
+          "CART, logistic regression", "included", "lmt"),
+    Entry("RelevanceVectorClassifier", CLF, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVM",
+          "removed",
+          note="Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, "
+               "worse on 12 of 31, 4 severe losses against 1 severe win, at the paper's settings (same "
+               "RBF kernel, no C, Laplace approximation in the fast algorithm). Code: `93a6e75`."),
     Entry("FirthLogisticRegression", CLF, "Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017",
           "Logistic regression", "included", "firth"),
     Entry("CauchyLogisticRegression", CLF, "Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008",
           "Logistic regression", "included", "cauchy-logistic"),
+    Entry("FuzzyKNNClassifier", CLF, "Keller, Gray & Givens, IEEE TSMC 1985", "k-NN", "included", "fuzzy-knn"),
     Entry("LoessRegressor", REG, "Cleveland & Devlin, JASA 1988", "k-NN regression", "included", "loess"),
     Entry("LocalLinearForestRegressor", REG, "Friedberg, Tibshirani, Athey & Wager, JCGS 2020", "Random forest",
           "included", "local-linear-forest"),
@@ -68,6 +84,8 @@ ENTRIES = [
     Entry("MARSRegressor", REG, "Friedman, Annals of Statistics 1991", "Linear regression, CART", "included", "mars"),
     Entry("PSplineGAMRegressor", REG, "Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, "
           "Statistical Science 1996", "Linear regression", "included", "pspline-gam"),
+    Entry("RelevanceVectorRegressor", REG, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVR",
+          "included", "rvm-regression"),
     Entry("RSHashDetector", AD, "Sathe & Aggarwal, ICDM 2016", "Isolation Forest", "included", "rshash"),
     Entry("LeSiNNDetector", AD, "Pang, Ting & Albrecht, ICDM Workshops 2015", "Isolation Forest", "included",
           "lesinn"),
@@ -108,20 +126,38 @@ ENTRIES = [
                "Code: `b2bf66c`."),
     Entry("LDOFDetector", AD, "Zhang, Hutter & Jin, PAKDD 2009", "k-NN distance detector", "removed",
           note="Inferior: median ROC AUC −0.121, worse on 27 of 37. Code: `b2bf66c`."),
+    Entry("Model-adjusted nearest neighbours (M5 + instances)", REG,
+          "Quinlan, ICML 1993", "M5, k-NN regression", "removed",
+          note="Inferior to M5: median R² −0.019, worse on 29 of 52, 18 severe losses against 2 severe "
+               "wins, at the paper's settings (M5 as the model, 3 neighbours, Manhattan distance on "
+               "range-scaled features); non-inferior to k-NN with tuned k. Code: `bfa2e46`."),
+    Entry("TwinSVC", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "removed",
+          note="Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on "
+               "21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the "
+               "paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`."),
+    Entry("AlternatingDecisionTreeClassifier", CLF, "Freund & Mason, ICML 1999", "AdaBoost, CART", "removed",
+          note="Inferior to AdaBoost with 200 depth-3 trees on the binary suite: median accuracy −0.011, "
+               "worse on 17 of 31, with the rounds chosen by inner CV from 10, 50 and 100 (the first run, "
+               "10 to 50 rounds, gave −0.014); non-inferior to tuned CART. Code: `a5e693a`."),
+    Entry("PIDForestDetector", AD, "Gopalan, Sharan & Wieder, NeurIPS 2019", "Isolation Forest", "removed",
+          note="Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 "
+               "points, depth 10, k = 3); the retry that scores held-out points outside the training range "
+               "by widening their edge leaf changed nothing. Code: `bace773`."),
 
     # Dropped before a benchmark ran.
     Entry("KDEOS", AD, "Schubert, Zimek & Kriegel, SDM 2014", "LOF", "dropped",
           note="The exact definition could not be checked against the paper, and the version built from "
                "secondary descriptions lost to LOF on a planted-outlier sanity check."),
+    Entry("HiCS", AD, "Keller, Müller & Böhm, ICDE 2012", "LOF, feature bagging", "dropped",
+          note="Its subspace search starts from every pair of features, with 50 statistical tests each: "
+               "1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate "
+               "that needs every dataset of the suite."),
     Entry("MM robust regression", REG, "Yohai, Annals of Statistics 1987", "Least squares", "dropped",
           note="Dropped at the design stage of the second wave, before any code or benchmark."),
     Entry("Non-negative garrote", REG, "Breiman, Technometrics 1995", "Lasso", "dropped",
           note="Dropped at the design stage of the second wave, before any code or benchmark."),
 
     # Shortlisted in the first research pass, not built yet.
-    Entry("Logistic Model Trees", CLF, "Landwehr, Hall & Frank, Machine Learning 2005",
-          "C4.5 / CART, logistic regression", "not built",
-          note="Needs a tree builder with LogitBoost carried down the tree; only Weka has it."),
     Entry("Conditional inference forests", f"{CLF}, {REG}", "Hothorn, Hornik & Zeileis, JCGS 2006",
           "CART, random forest", "not built",
           note="Large effort (permutation-test splits); its gain is unbiased variable importance, which "
@@ -129,14 +165,6 @@ ENTRIES = [
     Entry("Distributional random forests", REG, "Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022",
           "Random forest, quantile regression forest", "not built",
           note="Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS)."),
-    Entry("Twin SVM", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "not built",
-          note="Not reached yet."),
-    Entry("Relevance vector machine", f"{CLF}, {REG}", "Tipping, JMLR 2001", "SVM, SVR", "not built",
-          note="Not reached yet."),
-    Entry("PIDForest", AD, "Gopalan, Sharan & Wieder, NeurIPS 2019", "Isolation Forest", "not built",
-          note="Not reached yet."),
-    Entry("HiCS", AD, "Keller, Müller & Böhm, ICDE 2012", "LOF, feature bagging", "not built",
-          note="Not reached yet."),
 
     # Left out.
     Entry("NGBoost", f"{CLF}, {REG}", "Duan et al., ICML 2020", "Gradient boosting", "left out",

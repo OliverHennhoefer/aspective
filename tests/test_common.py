@@ -7,6 +7,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
@@ -32,10 +33,12 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.tree import M5ModelTreeRegressor
+from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
+from aspective.svm import RelevanceVectorRegressor
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 ESTIMATORS = [
     RegularizedDiscriminantAnalysis(),
@@ -59,8 +62,13 @@ ESTIMATORS = [
     L2BoostRegressor(max_iter=200, cv=3),
     LoessRegressor(),
     LoessRegressor(degree=2, span=0.5),
+    FuzzyKNNClassifier(),
+    FuzzyKNNClassifier(n_neighbors=1, n_init_neighbors=1, m=1.5),
     KDBClassifier(),
     KDBClassifier(k=1, n_bins=4),
+    NBTreeClassifier(random_state=0),
+    NBTreeClassifier(n_bins=5, random_state=0),
+    NBTreeClassifier(n_bins=None, min_samples_split=10, random_state=0),
     HiddenNaiveBayesClassifier(),
     HiddenNaiveBayesClassifier(n_bins=4),
     FlexibleNaiveBayes(),
@@ -79,6 +87,10 @@ ESTIMATORS = [
     A2DEClassifier(),
     A2DEClassifier(n_bins=4),
     PSplineGAMRegressor(),
+    RelevanceVectorRegressor(),
+    RelevanceVectorRegressor(kernel="linear"),
+    LogisticModelTreeClassifier(max_iter=50, random_state=0),
+    GentleAdaBoostClassifier(n_estimators=10, random_state=0),
 ]
 
 

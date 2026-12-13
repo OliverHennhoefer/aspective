@@ -17,6 +17,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
@@ -42,10 +43,12 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.tree import M5ModelTreeRegressor
+from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
+from aspective.svm import RelevanceVectorRegressor
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 # --- RDA ---------------------------------------------------------------------
 
@@ -731,3 +734,211 @@ def test_rotation_forest_handles_many_rows_cheaply():
     y = (X[:, 0] > 0).astype(int)
     model = RotationForestClassifier(n_estimators=1, random_state=0).fit(X, y)
     assert model.score(X, y) > 0.99
+
+
+# --- Relevance vector machine --------------------------------------------------
+
+
+def _sinc(n, seed, noise=0.1):
+    # Tipping's (2001) running example: sinc(x) on [-10, 10] with Gaussian noise.
+    rng = np.random.RandomState(seed)
+    X = rng.uniform(-10, 10, size=(n, 1))
+    return X, np.sinc(X[:, 0] / np.pi) + noise * rng.randn(n)
+
+
+def test_rvm_is_sparse_and_accurate_on_sinc():
+    X, y = _sinc(200, 0)
+    model = RelevanceVectorRegressor(gamma=0.1).fit(X, y)
+    assert len(model.relevance_) <= 15  # Tipping reports 6 to 9 of 100 for this problem
+    grid = np.linspace(-10, 10, 400)[:, None]
+    rmse = np.sqrt(np.mean((model.predict(grid) - np.sinc(grid[:, 0] / np.pi)) ** 2))
+    assert rmse < 0.05
+    assert 0.07 < model.noise_std_ < 0.13
+
+
+def test_rvm_predictive_std_is_calibrated():
+    X, y = _sinc(300, 0)
+    X_test, y_test = _sinc(2000, 1)
+    mean, std = RelevanceVectorRegressor(gamma=0.1).fit(X, y).predict(X_test, return_std=True)
+    inside = np.mean(np.abs(y_test - mean) < 1.96 * std)
+    assert 0.9 < inside < 0.99
+
+
+def test_rvm_linear_kernel_selects_the_relevant_features():
+    rng = np.random.RandomState(0)
+    X = rng.randn(200, 10)
+    y = 3 * X[:, 0] - 2 * X[:, 1] + 0.5 * rng.randn(200)
+    model = RelevanceVectorRegressor(kernel="linear").fit(X, y)
+    kept = set(model.relevance_[model.relevance_ >= 0])
+    assert {0, 1} <= kept and len(kept) <= 4
+    coef = dict(zip(model.relevance_, model.coef_ * y.std(), strict=True))
+    np.testing.assert_allclose([coef[0], coef[1]], [3, -2], atol=0.15)
+
+
+def test_rvm_ignores_duplicated_rows():
+    X, y = _sinc(100, 0)
+    single = RelevanceVectorRegressor(gamma=0.1).fit(X, y)
+    double = RelevanceVectorRegressor(gamma=0.1).fit(np.vstack([X, X]), np.r_[y, y])
+    assert len(double.relevance_) <= len(single.relevance_) + 2
+    grid = np.linspace(-10, 10, 400)[:, None]
+    rmse = np.sqrt(np.mean((double.predict(grid) - np.sinc(grid[:, 0] / np.pi)) ** 2))
+    assert rmse < 0.06
+
+
+# --- Logistic model trees ------------------------------------------------------
+
+
+def test_lmt_fits_regions_with_different_linear_boundaries():
+    # Left of x0 = 0 the classes are split by x1, right of it by x2: one tree
+    # split and two logistic leaves, which neither a logistic regression nor a
+    # small tree captures.
+    rng = np.random.RandomState(0)
+
+    def sample(n):
+        X = rng.uniform(-1, 1, size=(n, 3))
+        y = np.where(X[:, 0] < 0, X[:, 1] > 0, X[:, 2] > 0).astype(int)
+        return X, y
+
+    X, y = sample(600)
+    X_test, y_test = sample(2000)
+    lmt = LogisticModelTreeClassifier(random_state=0).fit(X, y)
+    assert lmt.score(X_test, y_test) > 0.95
+    assert lmt.n_leaves_ <= 6
+    assert lmt.score(X_test, y_test) > LogisticRegression().fit(X, y).score(X_test, y_test) + 0.2
+
+
+def test_lmt_prunes_to_a_logistic_regression_on_linear_data():
+    rng = np.random.RandomState(0)
+    X = rng.randn(500, 4)
+    y = (X @ [1.0, -1.0, 0.5, 0.0] + 0.5 * rng.randn(500) > 0).astype(int)
+    lmt = LogisticModelTreeClassifier(random_state=0).fit(X, y)
+    assert lmt.n_leaves_ <= 2
+    agree = np.mean(lmt.predict(X) == LogisticRegression().fit(X, y).predict(X))
+    assert agree > 0.95
+
+
+def test_lmt_multiclass_probabilities():
+    X, y = make_classification(n_samples=400, n_classes=4, n_informative=4, random_state=0)
+    proba = LogisticModelTreeClassifier(random_state=0).fit(X, y).predict_proba(X)
+    assert proba.shape == (400, 4)
+    np.testing.assert_allclose(proba.sum(axis=1), 1)
+
+
+# --- Gentle AdaBoost -----------------------------------------------------------
+
+
+def test_gentle_adaboost_steps_are_bounded():
+    # Each step is a weighted mean of labels in {-1, +1}, so it lies in [-1, 1].
+    X, y = make_classification(n_samples=300, random_state=0)
+    model = GentleAdaBoostClassifier(n_estimators=20, random_state=0).fit(X, y)
+    steps = np.array([tree.predict(X) for tree in model.estimators_])
+    assert np.all(np.abs(steps) <= 1 + 1e-12)
+    np.testing.assert_allclose(model.decision_function(X), steps.sum(axis=0))
+
+
+def test_gentle_adaboost_matches_adaboost_with_the_same_trees():
+    X, y = make_classification(n_samples=1500, n_features=10, n_informative=5, random_state=0)
+    gentle = GentleAdaBoostClassifier(n_estimators=200, random_state=0).fit(X[:1000], y[:1000])
+    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=3), n_estimators=200, random_state=0)
+    ada.fit(X[:1000], y[:1000])
+    assert gentle.score(X[1000:], y[1000:]) >= ada.score(X[1000:], y[1000:]) - 0.02
+
+
+def test_gentle_adaboost_rejects_multiclass():
+    X, y = make_classification(n_samples=90, n_classes=3, n_informative=3, random_state=0)
+    with pytest.raises(ValueError, match="OneVsRestClassifier"):
+        GentleAdaBoostClassifier().fit(X, y)
+
+
+# --- NBTree --------------------------------------------------------------------
+
+
+def _xor(n, seed):
+    rng = np.random.RandomState(seed)
+    X = rng.uniform(-1, 1, size=(n, 4))
+    return X, ((X[:, 0] > 0) ^ (X[:, 1] > 0)).astype(int)
+
+
+def test_nbtree_splits_where_naive_bayes_fails():
+    # XOR of two features: naive Bayes is at chance, two levels of splits fix
+    # it. Unsupervised bins are needed: each feature alone says nothing about
+    # the class, so the MDL discretization rightly makes no cut.
+    X, y = _xor(1000, 0)
+    X_test, y_test = _xor(3000, 1)
+    tree = NBTreeClassifier(n_bins=5, random_state=0).fit(X, y)
+    leaf_only = NBTreeClassifier(n_bins=5, min_samples_split=10_000).fit(X, y)
+    assert leaf_only.n_leaves_ == 1
+    assert leaf_only.score(X_test, y_test) < 0.6
+    assert tree.score(X_test, y_test) > 0.95
+    assert tree.max_depth_ >= 2
+
+
+def test_nbtree_stays_near_naive_bayes_when_its_assumption_holds():
+    rng = np.random.RandomState(0)
+    X = np.r_[rng.randn(1500, 5) + 0.5, rng.randn(1500, 5) - 0.5]
+    y = np.r_[np.ones(1500), np.zeros(1500)]
+    idx = rng.permutation(3000)
+    X, y = X[idx], y[idx]
+    tree = NBTreeClassifier(random_state=0).fit(X[:1000], y[:1000])
+    nb = NBTreeClassifier(min_samples_split=10_000).fit(X[:1000], y[:1000])
+    assert tree.n_leaves_ <= 4
+    assert tree.score(X[1000:], y[1000:]) > nb.score(X[1000:], y[1000:]) - 0.02
+
+
+def test_nbtree_mdl_discretization_cuts_only_informative_features():
+    rng = np.random.RandomState(0)
+    X = rng.uniform(0, 1, size=(600, 2))
+    y = (X[:, 0] > 0.3).astype(int)
+    model = NBTreeClassifier(random_state=0).fit(X, y)
+    assert len(model.cut_points_[0]) == 1
+    assert abs(model.cut_points_[0][0] - 0.3) < 0.01
+    assert len(model.cut_points_[1]) == 0
+    assert model.score(X, y) == 1.0
+
+
+def test_nbtree_cv_from_counts_matches_refitting():
+    from aspective.naive_bayes._nbtree import _nb_cv_correct, _nb_log_tables
+
+    rng = np.random.RandomState(0)
+    card = np.array([3, 4, 2])
+    offsets = np.r_[0, np.cumsum(card)[:-1]]
+    flat = rng.randint(card, size=(200, 3)) + offsets
+    y = rng.randint(3, size=200)
+    folds = rng.randint(5, size=200)
+    card_of_value = np.repeat(card, card).astype(float)
+    expected = 0
+    for f in range(5):
+        log_cond, log_prior = _nb_log_tables(
+            flat[folds != f], y[folds != f], card.sum(), 3, card_of_value, 1.0
+        )
+        scores = log_prior + log_cond[flat[folds == f]].sum(axis=1)
+        expected += np.sum(scores.argmax(axis=1) == y[folds == f])
+    assert _nb_cv_correct(flat, y, folds, 5, card.sum(), 3, card_of_value, 1.0) == expected
+
+
+# --- Fuzzy k-NN ------------------------------------------------------------------
+
+
+def test_fuzzy_knn_training_memberships_follow_the_paper():
+    # On a line: 0, 1, 2 are class a; 3, 10, 11 are class b.
+    X = np.array([[0.0], [1.0], [2.0], [3.0], [10.0], [11.0]])
+    y = np.array(["a", "a", "a", "b", "b", "b"])
+    model = FuzzyKNNClassifier(n_init_neighbors=2).fit(X, y)
+    # Sample 3 (class b) has two class-a neighbours, 2 and 1, so it keeps only
+    # the 0.51 floor in its own class.
+    np.testing.assert_allclose(model.memberships_[3], [0.49 * 2 / 2, 0.51])
+    np.testing.assert_allclose(model.memberships_[0], [1.0, 0.0])
+    np.testing.assert_allclose(model.memberships_[2], [0.51 + 0.49 / 2, 0.49 / 2])
+    np.testing.assert_allclose(model.memberships_.sum(axis=1), 1)
+
+
+def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
+    X = np.array([[0.0], [1.0], [4.0]])
+    y = np.array([0, 1, 1])
+    model = FuzzyKNNClassifier(n_neighbors=3, n_init_neighbors=1).fit(X, y)
+    x = np.array([[2.0]])
+    w = np.array([1 / 4, 1 / 1, 1 / 4])
+    expected = (w / w.sum()) @ model.memberships_
+    np.testing.assert_allclose(model.predict_proba(x)[0], expected)
+    # A point on a training sample takes that sample's memberships.
+    np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])

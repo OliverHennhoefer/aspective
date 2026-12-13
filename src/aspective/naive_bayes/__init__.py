@@ -3,6 +3,7 @@ from ._aode import AODEClassifier
 from ._flexible import FlexibleNaiveBayes
 from ._hnb import HiddenNaiveBayesClassifier
 from ._kdb import KDBClassifier
+from ._nbtree import NBTreeClassifier
 from ._tan import TANClassifier
 
 __all__ = [
@@ -11,5 +12,6 @@ __all__ = [
     "FlexibleNaiveBayes",
     "HiddenNaiveBayesClassifier",
     "KDBClassifier",
+    "NBTreeClassifier",
     "TANClassifier",
 ]

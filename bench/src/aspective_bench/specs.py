@@ -41,6 +41,7 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
 from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
 from aspective.ensemble import (
+    GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
@@ -63,10 +64,12 @@ from aspective.naive_bayes import (
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.tree import M5ModelTreeRegressor
+from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
+from aspective.svm import RelevanceVectorRegressor
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -120,6 +123,13 @@ def cart_regression():
 
 
 CART_TUNED = ("CART (tuned leaf size)", cart_regression)
+
+
+def svr():
+    return TransformedTargetRegressor(scaled(SVR()), transformer=StandardScaler())
+
+
+SVM_C_GRID = [0.1, 1, 10, 100]
 
 BENCHMARKS = [
     Benchmark(
@@ -385,6 +395,73 @@ BENCHMARKS = [
         metric="roc_auc",
         notes="Fully extended cuts, 200 trees of 256 points like the Isolation Forest.",
     ),
+    Benchmark(
+        name="rvm-regression",
+        candidate=("RVM", lambda: scaled(RelevanceVectorRegressor())),
+        predecessors={"SVR (tuned C)": lambda: TransformedTargetRegressor(
+            GridSearchCV(scaled(SVR()), {"svr__C": SVM_C_GRID}, cv=3), transformer=StandardScaler())},
+        references={"SVR (RBF)": svr},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Both use the RBF kernel with gamma = 1 / (n_features * Var(X)) on standardized inputs "
+              "and a standardized target. The RVM has no C or epsilon: its weight precisions and "
+              "noise level are set by the marginal likelihood (Tipping & Faul's fast algorithm); "
+              "the SVR picks C by inner 3-fold CV and keeps epsilon = 0.1.",
+    ),
+    Benchmark(
+        name="lmt",
+        candidate=("LMT", lambda: LogisticModelTreeClassifier(random_state=0)),
+        predecessors={
+            "CART (tuned leaf size)": lambda: GridSearchCV(
+                DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3),
+            "Ridge logistic (C=1)": lambda: scaled(LogisticRegression(max_iter=10_000)),
+        },
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The paper's settings: LogitBoost iterations chosen by 5-fold CV at the root (up to 500, "
+              "stopping after 50 without improvement) and reused at every node, C4.5 splits, no split "
+              "below 15 samples, and CART cost-complexity pruning chosen by 5-fold CV. CART gets its "
+              "leaf size from the same five values as the regression benchmarks.",
+    ),
+    Benchmark(
+        name="nbtree",
+        candidate=("NBTree (MDL bins)", lambda: NBTreeClassifier(random_state=0)),
+        predecessors={
+            "Naive Bayes (5 bins)": binned_nb,
+            "CART (tuned leaf size)": lambda: GridSearchCV(
+                DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3),
+        },
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The paper's settings: 5-fold CV accuracy of naive Bayes as the split utility, a split "
+              "kept only if it cuts the node's error by more than 5% (relative) with at least 30 "
+              "samples, entropy thresholds for numeric features, and features pre-discretized by "
+              "Fayyad and Irani's entropy/MDL method for the naive Bayes models in the leaves (Laplace "
+              "smoothing added). Plain naive Bayes keeps the 5 quantile bins of the other naive Bayes "
+              "benchmarks; CART gets its leaf size as in the LMT benchmark. The first run, with 5 "
+              "quantile bins in NBTree too, was superior to naive Bayes but inconclusive against CART.",
+    ),
+    Benchmark(
+        name="fuzzy-knn",
+        candidate=("Fuzzy k-NN (k=5)", lambda: scaled(FuzzyKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        references={"k-NN (k=5, distance-weighted)": lambda: scaled(
+            KNeighborsClassifier(n_neighbors=5, weights="distance"))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use 5 neighbours on standardized inputs, as in the DANN benchmark. Fuzzy k-NN "
+              "uses the paper's best setting: training memberships from 3 neighbours and m = 2.",
+    ),
+    Benchmark(
+        name="gentle-adaboost",
+        candidate=("Gentle AdaBoost (depth 3)", lambda: GentleAdaBoostClassifier(
+            n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both, no shrinkage, as in the paper. Gentle AdaBoost is "
+              "binary, as in the paper, so it runs on the binary suite.",
+    ),
 ]
 
 BY_NAME = {b.name: b for b in BENCHMARKS}
@@ -402,10 +479,6 @@ COVERED_BY = {
 # forests, like the benchmarks above); none of them affects the gate. Labels
 # and settings shared with a benchmark's baseline are reused, so those
 # scores come from the cache and the model appears once in a leaderboard.
-def svr():
-    return TransformedTargetRegressor(scaled(SVR()), transformer=StandardScaler())
-
-
 def standards(suite, metric, models):
     (first, *rest) = models.items()
     return Benchmark(name=f"standards-{suite}", candidate=first, predecessors={}, references=dict(rest),

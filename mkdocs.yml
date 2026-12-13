@@ -56,6 +56,7 @@ nav:
       - Nearest neighbours: api/neighbors.md
       - Ensembles: api/ensemble.md
       - Trees: api/tree.md
+      - Support vector machines: api/svm.md
       - Linear models: api/linear_model.md
       - Anomaly detection: api/anomaly.md
   - Contributing: contributing.md

@@ -218,6 +218,34 @@ again. `DARTClassifier` and `RandomRotationClassifier` are now inferior;
 and `LoOPDetector` stay inconclusive. The six that were clearly inferior
 were not re-tested.
 
+### Fourth wave
+
+The fourth wave built the shortlisted models not reached before.
+`RelevanceVectorRegressor`, `GentleAdaBoostClassifier`,
+`LogisticModelTreeClassifier`, `NBTreeClassifier` and `FuzzyKNNClassifier`
+pass; logistic model
+trees are significantly better than both tuned CART and logistic regression.
+NBTree passed on its one retry: with the 5 quantile bins of the other naive
+Bayes benchmarks it was superior to naive Bayes but inconclusive against
+tuned CART (median accuracy −0.001, 10 severe losses against 5 severe wins);
+with the paper's entropy/MDL discretization it is superior to naive Bayes
+and non-inferior to CART. These failed at the
+settings their papers recommend and were removed; PIDForest, Twin SVM and
+the ADTree each failed again on one retry fixed before it ran:
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `PIDForestDetector` | Gopalan, Sharan & Wieder, NeurIPS 2019 | inferior to Isolation Forest (median ROC AUC −0.022, worse on 29 of 46); the retry scored held-out points outside the training range by widening their edge leaf instead of clipping them, and changed nothing (code at `bace773`) |
+| `ModelAdjustedNeighborsRegressor` | Quinlan, ICML 1993 | inferior to M5 (median R² −0.019, worse on 29 of 52, 18 severe losses), though non-inferior to k-NN with tuned k (code at `bfa2e46`) |
+| `TwinSVC` | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | inferior to an RBF SVM with tuned C (median accuracy −0.019, worse on 21 of 31, 8 severe losses); the retry tuned c1 and c2 separately, as in the paper, instead of tying them, and changed nothing (code at `c0d0193`) |
+| `AlternatingDecisionTreeClassifier` | Freund & Mason, ICML 1999 | inferior to AdaBoost with 200 depth-3 trees (median accuracy −0.011, worse on 17 of 31), non-inferior to tuned CART; the retry allowed up to 100 rounds instead of 50 and changed nothing (code at `a5e693a`) |
+| `RealAdaBoostClassifier` | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | inferior to AdaBoost (median accuracy −0.014, worse on 37 of 68, 11 severe losses, mostly on many-class datasets) (code at `93a6e75`) |
+| `RelevanceVectorClassifier` | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | inconclusive against an RBF SVM with tuned C (median accuracy −0.005, worse on 12 of 31, 4 severe losses against 1 severe win) (code at `93a6e75`) |
+
+HiCS (Keller, Müller & Böhm, ICDE 2012) was dropped before benchmarking: its
+subspace search starts from every pair of features, 1.2 million on
+InternetAds, with 50 statistical tests each in every split.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from
