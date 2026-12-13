@@ -307,9 +307,10 @@ literature. On the 68 classification datasets, `FlexibleDiscriminantAnalysis`
 (FDA with additive MARS) is significantly better than LDA,
 `SelectiveNaiveBayes` than naive Bayes, `SelectiveKDBClassifier` than KDB
 and `RotBoostClassifier` than AdaBoost; `SuperParentTANClassifier` is
-non-inferior to TAN, `LazyEliminationAODEClassifier` to AODE and
-`HHCARTClassifier` to tuned CART. These failed at their papers' settings
-and were removed (code at `92f6a53`):
+non-inferior to TAN, `LazyEliminationAODEClassifier` to AODE,
+`HHCARTClassifier` to tuned CART and `ForestRCClassifier` to a random
+forest. These failed at their papers' settings and were removed (code at
+`92f6a53`):
 
 | Estimator | Paper | Result |
 |---|---|---|

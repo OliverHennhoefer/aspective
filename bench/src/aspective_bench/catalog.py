@@ -71,6 +71,7 @@ ENTRIES = [
           "included", "rotboost"),
     Entry("ObliqueRandomForestClassifier", CLF, "Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011",
           "Random forest", "included", "oblique-rf"),
+    Entry("ForestRCClassifier", CLF, "Breiman, Machine Learning 2001", "Random forest", "included", "forest-rc"),
     Entry("GentleAdaBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000",
           "AdaBoost", "included", "gentle-adaboost"),
     Entry("RealAdaBoostClassifier", CLF, "Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, "

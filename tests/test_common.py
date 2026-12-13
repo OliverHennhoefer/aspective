@@ -9,6 +9,7 @@ from aspective.discriminant_analysis import (
 )
 from aspective.ensemble import (
     ArcX4Classifier,
+    ForestRCClassifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
     LocalLinearForestRegressor,
@@ -72,6 +73,7 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
+    ForestRCClassifier(n_estimators=5, random_state=0),
     HHCARTClassifier(random_state=0),
     RotBoostClassifier(n_rotations=2, n_boost=3, random_state=0),
     SelectiveNaiveBayes(),

@@ -51,6 +51,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ForestRCClassifier,
     RotBoostClassifier,
     ArcX4Classifier,
     GentleAdaBoostClassifier,
@@ -736,6 +737,15 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Additive MARS fitted to each class indicator with its GCV pruning, then optimal scoring, "
               "as in the paper's FDA/MARS.",
+    ),
+    Benchmark(
+        name="forest-rc",
+        candidate=("Forest-RC", lambda: ForestRCClassifier(n_estimators=N_TREES, random_state=0)),
+        predecessors={"Random forest": lambda: RandomForestClassifier(n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both grow 200 trees to purity on bootstrap samples. Forest-RC splits on the best of F random "
+              "combinations of 3 features, F in {2, 8} chosen by out-of-bag error, as in the paper.",
     ),
 ]
 

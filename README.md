@@ -123,6 +123,7 @@ says which variant helps when.
 | `ensemble.ArcX4Classifier` | AdaBoost | Breiman, Annals of Statistics 1998 |
 | `ensemble.MadaBoostClassifier` | AdaBoost | Domingo & Watanabe, COLT 2000 |
 | `ensemble.ObliqueRandomForestClassifier` | Random forest | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 |
+| `ensemble.ForestRCClassifier` | Random forest | Breiman, Machine Learning 2001 |
 | `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |

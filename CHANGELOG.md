@@ -91,8 +91,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Recognition Letters 2008) than AdaBoost. Non-inferior:
   `naive_bayes.SuperParentTANClassifier` (Keogh & Pazzani 2002) to TAN,
   `naive_bayes.LazyEliminationAODEClassifier` (Zheng & Webb, ICML 2006) to
-  AODE, and `tree.HHCARTClassifier` (Wickramarachchi et al., CSDA 2016) to
-  tuned CART.
+  AODE, `tree.HHCARTClassifier` (Wickramarachchi et al., CSDA 2016) to
+  tuned CART, and `ensemble.ForestRCClassifier` (Breiman's Forest-RC,
+  Machine Learning 2001) to a random forest.
 
 ### Fixed
 

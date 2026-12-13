@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from sklearn.datasets import load_breast_cancer, load_wine, make_classification, make_regression
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
-from sklearn.ensemble import AdaBoostClassifier, RandomForestRegressor
+from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import Lasso, LassoCV, LinearRegression, LogisticRegression
 from sklearn.metrics import log_loss
 from sklearn.model_selection import cross_val_score
@@ -19,6 +19,7 @@ from aspective.discriminant_analysis import (
 )
 from aspective.ensemble import (
     ArcX4Classifier,
+    ForestRCClassifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
     LocalLinearForestRegressor,
@@ -1275,3 +1276,12 @@ def test_fda_with_linear_regression_equals_lda():
     fda = FlexibleDiscriminantAnalysis(regressor=LinearRegression()).fit(X, y)
     lda = LinearDiscriminantAnalysis().fit(X, y)
     assert np.mean(fda.predict(X) == lda.predict(X)) > 0.97
+
+
+def test_forest_rc_picks_the_candidate_count_by_oob_error():
+    X, y = make_classification(n_samples=300, n_features=8, random_state=0)
+    model = ForestRCClassifier(n_estimators=30, random_state=0).fit(X, y)
+    assert model.n_candidates_ in (2, 8)
+    assert 0 <= model.oob_error_ < 0.3
+    rf = RandomForestClassifier(n_estimators=30, random_state=0)
+    assert cross_val_score(model, X, y, cv=3).mean() > cross_val_score(rf, X, y, cv=3).mean() - 0.05

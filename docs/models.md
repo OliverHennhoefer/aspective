@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 58 |
+| [In aspective](#included) | 59 |
 | [Removed by the benchmark gate](#removed) | 33 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -51,6 +51,7 @@ and the committed benchmark results; do not edit by hand.
 | `MadaBoostClassifier` | classification | Domingo & Watanabe, COLT 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.001, 31 datasets) |
 | `RotBoostClassifier` | classification | Zhang & Zhang, Pattern Recognition Letters 2008 | AdaBoost, Rotation Forest | superior vs AdaBoost (depth 3) (median accuracy +0.009, 68 datasets) |
 | `ObliqueRandomForestClassifier` | classification | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 31 datasets) |
+| `ForestRCClassifier` | classification | Breiman, Machine Learning 2001 | Random forest | non-inferior vs Random forest (median accuracy +0.001, 68 datasets) |
 | `GentleAdaBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.002, 31 datasets) |
 | `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
 | `HHCARTClassifier` | classification | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 | CART | non-inferior vs CART (tuned leaf size) (median accuracy -0.002, 68 datasets) |
