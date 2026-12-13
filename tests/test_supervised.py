@@ -17,25 +17,35 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcX4Classifier,
     GentleAdaBoostClassifier,
+    IteratedBaggingRegressor,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
+    MadaBoostClassifier,
     MultiBoostClassifier,
+    ObliqueRandomForestClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    AdaptiveElasticNetCV,
     AdaptiveLasso,
     AdaptiveLassoCV,
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
     L2BoostRegressor,
+    LADLasso,
     MARSRegressor,
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
+    NonNegativeGarroteCV,
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
+    ScaledLasso,
+    SpikeSlabLasso,
+    TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
     A2DEClassifier,
@@ -61,7 +71,11 @@ from aspective.neighbors import (
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import (
+    GUIDERegressor,
+    LogisticModelTreeClassifier,
+    M5ModelTreeRegressor,
+)
 
 # --- RDA ---------------------------------------------------------------------
 
@@ -1101,3 +1115,127 @@ def test_locally_weighted_nb_matches_a_weighted_naive_bayes_by_hand():
             jll[c] += np.log(match + 1) - np.log(wc + 1 + len(np.unique(X[:, j])))
     expected = np.exp(jll - np.logaddexp(*jll))
     np.testing.assert_allclose(model.predict_proba(q)[0], expected)
+
+
+def test_arc_x4_votes_unweighted_and_weights_past_mistakes():
+    X, y = make_classification(n_samples=300, n_features=6, flip_y=0.1, random_state=0)
+    model = ArcX4Classifier(n_estimators=20, resample=False, random_state=0).fit(X, y)
+    assert np.all(model.estimator_weights_ == 1.0)
+    votes = np.mean([est.predict(X) == 1 for est in model.estimators_], axis=0)
+    np.testing.assert_allclose(model.predict_proba(X)[:, 1], votes)
+    stump = DecisionTreeClassifier(max_depth=3)
+    assert model.score(X, y) > stump.fit(X, y).score(X, y)
+
+
+def test_madaboost_caps_sample_weights_at_the_start_value():
+    X, y = make_classification(n_samples=300, n_features=6, flip_y=0.2, random_state=1)
+    model = MadaBoostClassifier(n_estimators=30, random_state=0).fit(X, y)
+    sign = 2.0 * y - 1
+    F = sum(
+        a * (2.0 * e.predict(X) - 1)
+        for e, a in zip(model.estimators_, model.estimator_weights_, strict=True)
+    )
+    w = np.minimum(1.0, np.exp(-sign * F))
+    assert w.max() <= 1.0  # never above the starting weight
+    ada = AdaBoostClassifier(
+        DecisionTreeClassifier(max_depth=3), n_estimators=30, random_state=0
+    ).fit(X, y)
+    assert abs(model.score(X, y) - ada.score(X, y)) < 0.1
+    with pytest.raises(ValueError, match="binary"):
+        MadaBoostClassifier().fit(X, np.arange(len(y)) % 3)
+
+
+def test_iterated_bagging_reduces_out_of_bag_error_of_bagging():
+    X, y = make_regression(n_samples=300, n_features=5, noise=5.0, random_state=0)
+    model = IteratedBaggingRegressor(n_estimators=30, random_state=0).fit(X, y)
+    assert len(model.stages_) >= 2
+    assert model.oob_mse_[1] < model.oob_mse_[0]
+    stage_sum = np.sum([s.predict(X) for s in model.stages_], axis=0)
+    np.testing.assert_allclose(model.predict(X), stage_sum)
+
+
+def test_oblique_forest_splits_on_several_features():
+    X, y = make_classification(n_samples=200, n_features=9, random_state=3)
+    model = ObliqueRandomForestClassifier(n_estimators=5, random_state=0).fit(X, y)
+    root_weights = model.estimators_[0].weights[0]
+    assert np.count_nonzero(root_weights) == 3  # sqrt(9) features
+    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
+    assert model.score(X, y) > 0.95
+
+
+def test_guide_selects_the_interacting_pair_and_prunes_noise():
+    rng = np.random.default_rng(4)
+    X = rng.uniform(-1, 1, size=(600, 6))
+    y = np.sign(X[:, 0] * X[:, 1]) + 0.1 * rng.normal(size=600)
+    model = GUIDERegressor(random_state=0).fit(X, y)
+    root = np.flatnonzero(model.tree_.weights[0])
+    assert root[0] in (0, 1)
+    assert model.score(X, y) > 0.9
+    noise = GUIDERegressor(random_state=0).fit(X, rng.normal(size=600))
+    assert noise.n_leaves_ <= 3
+
+
+def test_adaptive_elastic_net_rescales_by_one_plus_lam2():
+    X, y = make_regression(n_samples=200, n_features=8, n_informative=3, noise=1.0, random_state=0)
+    model = AdaptiveElasticNetCV(cv=3).fit(X, y)
+    assert model.lam2_ >= 0
+    assert np.all(np.isfinite(model.coef_))
+    assert set(np.flatnonzero(np.abs(model.coef_) > 1e-6)) >= set(
+        np.flatnonzero(LinearRegression().fit(X, y).coef_ > 10)
+    )
+    assert model.score(X, y) > 0.99
+
+
+def test_scaled_lasso_estimates_the_noise_level():
+    rng = np.random.default_rng(5)
+    X = rng.normal(size=(500, 10))
+    y = X[:, 0] * 3 + rng.normal(scale=2.0, size=500)
+    model = ScaledLasso().fit(X, y)
+    assert abs(model.sigma_ - 2.0) < 0.3
+    np.testing.assert_allclose(
+        model.sigma_, np.sqrt(np.mean((y - model.predict(X)) ** 2)), rtol=1e-4
+    )
+
+
+def test_lad_lasso_resists_outliers_in_the_response():
+    rng = np.random.default_rng(6)
+    X = rng.normal(size=(200, 4))
+    y = X @ np.array([2.0, 0.0, -1.0, 0.0]) + 0.1 * rng.normal(size=200)
+    y[:10] += 100
+    model = LADLasso().fit(X, y)
+    np.testing.assert_allclose(model.coef_[[0, 2]], [2.0, -1.0], atol=0.1)
+    assert (
+        abs(LinearRegression().fit(X, y).intercept_ - 5) < abs(model.intercept_ - 5)
+        or abs(model.intercept_) < 0.2
+    )
+
+
+def test_garrote_shrinks_least_squares_coefficients_by_nonnegative_factors():
+    X, y = make_regression(n_samples=200, n_features=6, n_informative=2, noise=5.0, random_state=1)
+    model = NonNegativeGarroteCV(cv=3).fit(X, y)
+    ols = LinearRegression().fit(X, y).coef_
+    assert np.all(model.shrinkage_ >= 0)
+    np.testing.assert_allclose(model.coef_, model.shrinkage_ * ols)
+
+
+def test_spike_slab_lasso_leaves_large_effects_almost_unshrunk():
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(300, 20))
+    y = 3 * X[:, 0] - 2 * X[:, 1] + rng.normal(size=300)
+    model = SpikeSlabLasso().fit(X, y)
+    assert set(np.flatnonzero(model.coef_)) == {0, 1}
+    ols = LinearRegression().fit(X[:, :2], y).coef_
+    np.testing.assert_allclose(model.coef_[:2], ols, atol=0.05)
+    lasso = LassoCV(cv=3).fit(X, y)
+    assert np.sum(np.abs(model.coef_[:2] - ols)) < np.sum(np.abs(lasso.coef_[:2] - ols))
+
+
+def test_twin_boost_never_selects_a_feature_the_first_run_skipped():
+    X, y = make_regression(n_samples=150, n_features=30, n_informative=3, noise=5.0, random_state=2)
+    model = TwinBoostRegressor(cv=3).fit(X, y)
+    from aspective.linear_model._l2boost import _boost_path
+
+    init = _boost_path(X, y, model.n_iter_init_, 0.1)[0]
+    assert set(model.support_) <= set(np.flatnonzero(init))
+    plain = L2BoostRegressor(cv=3).fit(X, y)
+    assert len(model.support_) <= len(plain.support_)

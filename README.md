@@ -114,6 +114,10 @@ says which variant helps when.
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.MultiBoostClassifier` | AdaBoost | Webb, Machine Learning 2000 |
 | `ensemble.LocalLinearForestRegressor` | Random forest | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 |
+| `ensemble.ArcX4Classifier` | AdaBoost | Breiman, Annals of Statistics 1998 |
+| `ensemble.MadaBoostClassifier` | AdaBoost | Domingo & Watanabe, COLT 2000 |
+| `ensemble.ObliqueRandomForestClassifier` | Random forest | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 |
+| `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |
 | `tree.M5ModelTreeRegressor` | Regression tree (CART) | Quinlan 1992; Wang & Witten, ECML 1997 |
@@ -126,6 +130,9 @@ says which variant helps when.
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |
 | `linear_model.PSplineGAMRegressor` | Linear regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 |
+| `linear_model.AdaptiveElasticNetCV` | Elastic net | Zou & Zhang, Annals of Statistics 2009 |
+| `linear_model.NonNegativeGarroteCV` | Lasso | Breiman, Technometrics 1995 |
+| `linear_model.TwinBoostRegressor` | L2 boosting | Bühlmann & Hothorn, Statistics and Computing 2010 |
 | `anomaly.RSHashDetector` | Isolation Forest, subspace detectors | Sathe & Aggarwal, ICDM 2016 |
 | `anomaly.LeSiNNDetector` | Isolation Forest, k-NN detector | Pang, Ting & Albrecht, ICDM Workshops 2015 |
 | `anomaly.ExtendedIsolationForestDetector` | Isolation Forest | Hariri, Carrasco Kind & Brunner, IEEE TKDE 2021 |

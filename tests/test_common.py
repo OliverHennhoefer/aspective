@@ -7,25 +7,35 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcX4Classifier,
     GentleAdaBoostClassifier,
+    IteratedBaggingRegressor,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
+    MadaBoostClassifier,
     MultiBoostClassifier,
+    ObliqueRandomForestClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    AdaptiveElasticNetCV,
     AdaptiveLasso,
     AdaptiveLassoCV,
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
     L2BoostRegressor,
+    LADLasso,
     MARSRegressor,
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
+    NonNegativeGarroteCV,
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
+    ScaledLasso,
+    SpikeSlabLasso,
+    TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
     A2DEClassifier,
@@ -51,9 +61,26 @@ from aspective.neighbors import (
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import (
+    GUIDERegressor,
+    LogisticModelTreeClassifier,
+    M5ModelTreeRegressor,
+)
 
 ESTIMATORS = [
+    ArcX4Classifier(n_estimators=10, random_state=0),
+    ArcX4Classifier(n_estimators=10, resample=False, random_state=0),
+    MadaBoostClassifier(n_estimators=10, random_state=0),
+    IteratedBaggingRegressor(n_estimators=10, max_stages=3, random_state=0),
+    ObliqueRandomForestClassifier(n_estimators=5, random_state=0),
+    GUIDERegressor(cv=3, random_state=0),
+    GUIDERegressor(cv=0, interactions=False),
+    AdaptiveElasticNetCV(cv=3),
+    ScaledLasso(),
+    LADLasso(),
+    NonNegativeGarroteCV(cv=3),
+    SpikeSlabLasso(n_ladder=10),
+    TwinBoostRegressor(max_iter=100, cv=3),
     WAODEClassifier(),
     WAODEClassifier(n_bins=5),
     ATANClassifier(),

@@ -19,6 +19,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
 from sklearn.ensemble import (
     AdaBoostClassifier,
+    BaggingRegressor,
     ExtraTreesClassifier,
     ExtraTreesRegressor,
     GradientBoostingClassifier,
@@ -29,7 +30,7 @@ from sklearn.ensemble import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
-from sklearn.linear_model import LassoCV, LinearRegression, LogisticRegression, RidgeCV
+from sklearn.linear_model import ElasticNetCV, LassoCV, LinearRegression, LogisticRegression, RidgeCV
 from sklearn.model_selection import GridSearchCV
 from sklearn.naive_bayes import CategoricalNB, GaussianNB
 from sklearn.neighbors import KernelDensity, KNeighborsClassifier, KNeighborsRegressor, LocalOutlierFactor
@@ -49,22 +50,32 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcX4Classifier,
     GentleAdaBoostClassifier,
+    IteratedBaggingRegressor,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
+    MadaBoostClassifier,
     MultiBoostClassifier,
+    ObliqueRandomForestClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
     CauchyLogisticRegression,
     FirthLogisticRegression,
     L2BoostRegressor,
+    LADLasso,
     MARSRegressor,
     NonconvexPenaltyRegressionCV,
+    NonNegativeGarroteCV,
     PSplineGAMRegressor,
     RelaxedLassoCV,
+    ScaledLasso,
+    SpikeSlabLasso,
+    TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
     A2DEClassifier,
@@ -90,7 +101,7 @@ from aspective.neighbors import (
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import GUIDERegressor, LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -561,6 +572,114 @@ BENCHMARKS = [
               "weights on [0, 1]-scaled features, as in the paper.",
     ),
     Benchmark(
+        name="arc-x4",
+        candidate=("Arc-x4 (depth 3)", lambda: ArcX4Classifier(
+            DecisionTreeClassifier(max_depth=DEPTH), n_estimators=N_ROUNDS, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="200 depth-3 trees for both. Arc-x4 resamples with probabilities 1 + m^4 and votes "
+              "unweighted, as in the paper.",
+    ),
+    Benchmark(
+        name="madaboost",
+        candidate=("MadaBoost (depth 3)", lambda: MadaBoostClassifier(
+            DecisionTreeClassifier(max_depth=DEPTH), n_estimators=N_ROUNDS, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both. MadaBoost is binary, as in the paper, so it runs "
+              "on the binary suite.",
+    ),
+    Benchmark(
+        name="iterated-bagging",
+        candidate=("Iterated bagging", lambda: IteratedBaggingRegressor(n_estimators=50, random_state=0)),
+        predecessors={"Bagging (200 trees)": lambda: BaggingRegressor(
+            DecisionTreeRegressor(), n_estimators=N_TREES, random_state=0)},
+        references={"Random forest": lambda: RandomForestRegressor(n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Unpruned regression trees. Iterated bagging grows 50 trees per stage and stops when "
+              "the out-of-bag error rises 10% above its minimum, as in the paper.",
+    ),
+    Benchmark(
+        name="oblique-rf",
+        candidate=("Oblique RF (ridge)", lambda: ObliqueRandomForestClassifier(n_estimators=N_TREES,
+                                                                              random_state=0)),
+        predecessors={"Random forest": lambda: RandomForestClassifier(n_estimators=N_TREES,
+                                                                       random_state=0)},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Both grow 200 trees to purity with sqrt(p) features per split. The oblique forest "
+              "splits on a ridge regression of the class on those features, penalty chosen by GCV, as "
+              "in the paper; the paper studies two classes, so it runs on the binary suite.",
+    ),
+    Benchmark(
+        name="guide",
+        candidate=("GUIDE", lambda: GUIDERegressor(random_state=0)),
+        predecessors=dict([CART_TUNED]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Piecewise constant GUIDE with curvature and interaction tests, pruned by 10-fold CV "
+              "cost complexity with the 0.5-SE rule. CART picks its minimum leaf size from five values "
+              "by inner 3-fold CV, as in the M5 benchmark.",
+    ),
+    Benchmark(
+        name="adaptive-enet",
+        candidate=("Adaptive elastic net (CV)", lambda: scaled(AdaptiveElasticNetCV(cv=5))),
+        predecessors={"ElasticNetCV": lambda: scaled(ElasticNetCV(
+            l1_ratio=[0.1, 0.5, 0.7, 0.9, 0.95, 0.99, 1.0], cv=5, max_iter=10_000))},
+        references={"Adaptive LassoCV": lambda: scaled(AdaptiveLassoCV(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Both pick the elastic net mixing and penalty by 5-fold CV from the same seven mixings; "
+              "the adaptive elastic net then keeps that ridge penalty, picks gamma in {0.5, 1, 2} and the "
+              "weighted L1 penalty by 5-fold CV, and rescales by (1 + lam2), as in the paper.",
+    ),
+    Benchmark(
+        name="scaled-lasso",
+        candidate=("Scaled lasso", lambda: scaled(ScaledLasso())),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The scaled lasso uses the universal penalty sqrt(2 log(p) / n) and no CV, as in the paper.",
+    ),
+    Benchmark(
+        name="lad-lasso",
+        candidate=("LAD-lasso", lambda: scaled(LADLasso())),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Penalties log(n) / (n |b_LAD|) from the unpenalized LAD fit, the paper's BIC-type choice; "
+              "no CV.",
+    ),
+    Benchmark(
+        name="garrote",
+        candidate=("Non-negative garrote (CV)", lambda: scaled(NonNegativeGarroteCV(cv=5))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Least-squares initial estimates, as in the paper; the garrote budget is chosen by 5-fold CV.",
+    ),
+    Benchmark(
+        name="spike-slab-lasso",
+        candidate=("Spike-and-slab lasso", lambda: scaled(SpikeSlabLasso())),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The R package SSLASSO's defaults: slab rate 1, spike rates on a ladder of 100 values up "
+              "to n, Beta(1, p) prior on theta; the noise variance is re-estimated. No CV.",
+    ),
+    Benchmark(
+        name="twin-boost",
+        candidate=("Twin boosting (CV)", lambda: scaled(TwinBoostRegressor(cv=5))),
+        predecessors={"L2Boost (CV)": lambda: scaled(L2BoostRegressor(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Componentwise linear least squares, learning rate 0.1, up to 2000 steps; both runs of twin "
+              "boosting stopped by 5-fold CV, one after the other, as in the paper.",
+    ),
+    Benchmark(
         name="gentle-adaboost",
         candidate=("Gentle AdaBoost (depth 3)", lambda: GentleAdaBoostClassifier(
             n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
@@ -571,6 +690,7 @@ BENCHMARKS = [
               "binary, as in the paper, so it runs on the binary suite.",
     ),
 ]
+
 
 BY_NAME = {b.name: b for b in BENCHMARKS}
 

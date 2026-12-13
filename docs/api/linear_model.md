@@ -27,3 +27,9 @@ regression.
 ::: aspective.linear_model.MARSRegressor
 
 ::: aspective.linear_model.PSplineGAMRegressor
+
+::: aspective.linear_model.AdaptiveElasticNetCV
+
+::: aspective.linear_model.NonNegativeGarroteCV
+
+::: aspective.linear_model.TwinBoostRegressor

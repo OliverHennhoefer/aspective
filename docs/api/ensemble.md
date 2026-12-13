@@ -11,3 +11,11 @@ Tree ensembles and boosting variants.
 ::: aspective.ensemble.MultiBoostClassifier
 
 ::: aspective.ensemble.LocalLinearForestRegressor
+
+::: aspective.ensemble.ArcX4Classifier
+
+::: aspective.ensemble.MadaBoostClassifier
+
+::: aspective.ensemble.ObliqueRandomForestClassifier
+
+::: aspective.ensemble.IteratedBaggingRegressor

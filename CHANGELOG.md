@@ -66,6 +66,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `naive_bayes.ATANClassifier` (Jiang et al. 2012) is significantly better
   than TAN; `naive_bayes.WAODEClassifier` (Jiang & Zhang 2006) is
   non-inferior to AODE.
+- Three ensembles: `ensemble.ArcX4Classifier` (Breiman, Annals of
+  Statistics 1998) and `ensemble.MadaBoostClassifier` (Domingo & Watanabe,
+  COLT 2000) are non-inferior to AdaBoost with depth-3 trees;
+  `ensemble.ObliqueRandomForestClassifier` (Menze et al., ECML PKDD 2011)
+  with ridge splits is non-inferior to a random forest on the 31 binary
+  datasets; `ensemble.IteratedBaggingRegressor` (Breiman, Machine Learning
+  2001) is non-inferior to bagging on the 52 regression datasets.
+- Three sparse linear models on the 52 regression datasets:
+  `linear_model.AdaptiveElasticNetCV` (Zou & Zhang, Annals of Statistics
+  2009) is non-inferior to the elastic net, `linear_model.NonNegativeGarroteCV`
+  (Breiman, Technometrics 1995) to the lasso, and
+  `linear_model.TwinBoostRegressor` (Bühlmann & Hothorn, Statistics and
+  Computing 2010) to L2 boosting.
 
 ### Fixed
 

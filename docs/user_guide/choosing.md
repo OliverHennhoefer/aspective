@@ -29,9 +29,12 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | k-NN | [`AdaptiveKNNClassifier`][aspective.neighbors.AdaptiveKNNClassifier] | Noisy labels or varying class density: distances are scaled by each sample's distance to the other class | non-inferior |
 | k-NN | [`OptimallyWeightedNNClassifier`][aspective.neighbors.OptimallyWeightedNNClassifier] | The same neighbourhood as k-NN with the asymptotically optimal vote weights | non-inferior |
 | Random forest | [`RotationForestClassifier`][aspective.ensemble.RotationForestClassifier] | Continuous features with informative linear combinations, where axis-parallel splits need many cuts | non-inferior |
+| Random forest (binary) | [`ObliqueRandomForestClassifier`][aspective.ensemble.ObliqueRandomForestClassifier] | Correlated features whose combinations separate the classes: each split is a ridge regression on the node's random feature subset, not a single feature | non-inferior |
 | AdaBoost | [`LogitBoostClassifier`][aspective.ensemble.LogitBoostClassifier] | Noisy labels, or when you need class probabilities; AdaBoost's exponential loss overreacts to misclassified points | non-inferior |
 | AdaBoost | [`GentleAdaBoostClassifier`][aspective.ensemble.GentleAdaBoostClassifier] | Two classes, when you want bounded, stable boosting steps and a score that estimates half the log-odds | non-inferior |
 | AdaBoost | [`MultiBoostClassifier`][aspective.ensemble.MultiBoostClassifier] | AdaBoost's variance is the problem; MultiBoost adds wagging to cut it while keeping boosting's bias reduction | non-inferior |
+| AdaBoost | [`ArcX4Classifier`][aspective.ensemble.ArcX4Classifier] | A simpler reweighting: resample with probability growing in each point's past mistakes and take an unweighted vote | non-inferior |
+| AdaBoost (binary) | [`MadaBoostClassifier`][aspective.ensemble.MadaBoostClassifier] | Label noise: sample weights are capped at their starting value, so mislabeled points cannot take over | non-inferior |
 | CART or logistic regression | [`LogisticModelTreeClassifier`][aspective.tree.LogisticModelTreeClassifier] | Classes separated by different linear boundaries in different regions; one readable tree with a logistic model in each leaf | superior |
 | Logistic regression | [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] | Small samples, rare events or complete separation, where maximum likelihood is biased or diverges | non-inferior |
 | Logistic regression | [`CauchyLogisticRegression`][aspective.linear_model.CauchyLogisticRegression] | A default weakly informative prior that keeps coefficients finite under separation and stabilizes small samples | superior |
@@ -42,14 +45,18 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 |---|---|---|---|
 | Lasso | [`RelaxedLasso`][aspective.linear_model.RelaxedLasso], [`RelaxedLassoCV`][aspective.linear_model.RelaxedLassoCV] | You need a sparse model whose selected coefficients are not over-shrunk | non-inferior |
 | Lasso | [`AdaptiveLasso`][aspective.linear_model.AdaptiveLasso], [`AdaptiveLassoCV`][aspective.linear_model.AdaptiveLassoCV] | Consistent variable selection with less shrinkage of large effects (the oracle property) | non-inferior |
+| Elastic net | [`AdaptiveElasticNetCV`][aspective.linear_model.AdaptiveElasticNetCV] | Correlated features and a sparse truth: the elastic net's grouping with the adaptive lasso's oracle weights | non-inferior |
+| Lasso | [`NonNegativeGarroteCV`][aspective.linear_model.NonNegativeGarroteCV] | Shrink least-squares coefficients toward zero without changing their signs, when n is well above p | non-inferior |
 | Lasso | [`NonconvexPenaltyRegression`][aspective.linear_model.NonconvexPenaltyRegression], [`NonconvexPenaltyRegressionCV`][aspective.linear_model.NonconvexPenaltyRegressionCV] | MCP or SCAD: nearly unbiased estimates of large coefficients and fewer noise variables | non-inferior |
 | Lasso | [`Bolasso`][aspective.linear_model.Bolasso] | Variable selection that holds up under correlated features, by keeping only variables chosen on every bootstrap replicate | non-inferior |
 | Lasso | [`L2BoostRegressor`][aspective.linear_model.L2BoostRegressor] | Smoother coefficient paths than the lasso when features are strongly correlated | non-inferior |
+| L2 boosting | [`TwinBoostRegressor`][aspective.linear_model.TwinBoostRegressor] | Sparse signals: a second boosting run, steered by the first, selects fewer noise features | non-inferior |
 | Linear regression or CART | [`MARSRegressor`][aspective.linear_model.MARSRegressor] | Nonlinear effects and interactions, with a model you can still read term by term | superior |
 | Linear regression | [`PSplineGAMRegressor`][aspective.linear_model.PSplineGAMRegressor] | Smooth nonlinear effects, one readable curve per feature | non-inferior |
 | CART | [`M5ModelTreeRegressor`][aspective.tree.M5ModelTreeRegressor] | Piecewise-linear trends that a constant-leaf tree approximates by a staircase | superior |
 | k-NN regression | [`LoessRegressor`][aspective.neighbors.LoessRegressor] | Smooth signals, especially near the edges of the data where neighbour averages are biased | superior |
 | Random forest | [`LocalLinearForestRegressor`][aspective.ensemble.LocalLinearForestRegressor] | Smooth signals and extrapolation toward the edges of the data, where averaging forests are biased | non-inferior |
+| Bagging | [`IteratedBaggingRegressor`][aspective.ensemble.IteratedBaggingRegressor] | Bagged trees that are biased: later stages fit the out-of-bag residuals of earlier ones, and stop once out-of-bag error rises | non-inferior |
 | Support vector regression | [`RelevanceVectorRegressor`][aspective.svm.RelevanceVectorRegressor] | A sparse kernel model with no `C` or `epsilon` to tune, and a predictive standard deviation for every prediction | non-inferior |
 
 ## Anomaly detection

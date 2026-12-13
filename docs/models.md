@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 43 |
+| [In aspective](#included) | 50 |
 | [Removed by the benchmark gate](#removed) | 26 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -42,6 +42,9 @@ and the committed benchmark results; do not edit by hand.
 | `RotationForestClassifier` | classification | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 68 datasets) |
 | `LogitBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | superior vs AdaBoost (depth 3) (median accuracy +0.002, 68 datasets) |
 | `MultiBoostClassifier` | classification | Webb, Machine Learning 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.003, 68 datasets) |
+| `ArcX4Classifier` | classification | Breiman, Annals of Statistics 1998 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.000, 68 datasets) |
+| `MadaBoostClassifier` | classification | Domingo & Watanabe, COLT 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.001, 31 datasets) |
+| `ObliqueRandomForestClassifier` | classification | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 31 datasets) |
 | `GentleAdaBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.002, 31 datasets) |
 | `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
@@ -55,6 +58,7 @@ and the committed benchmark results; do not edit by hand.
 | `RBDADetector` | anomaly detection | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 | LOF | non-inferior vs LOF (median ROC AUC +0.002, 46 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
 | `LocalLinearForestRegressor` | regression | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 | Random forest | superior vs Random forest (leaf 5) (median R² +0.006, 52 datasets) |
+| `IteratedBaggingRegressor` | regression | Breiman, Machine Learning 2001 | Bagging | non-inferior vs Bagging (200 trees) (median R² -0.001, 52 datasets) |
 | `M5ModelTreeRegressor` | regression | Quinlan 1992; Wang & Witten, ECML 1997 | CART | superior vs CART (tuned leaf size) (median R² +0.052, 52 datasets) |
 | `RelaxedLasso, RelaxedLassoCV` | regression | Meinshausen, CSDA 2007 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `AdaptiveLasso, AdaptiveLassoCV` | regression | Zou, JASA 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
@@ -62,6 +66,9 @@ and the committed benchmark results; do not edit by hand.
 | `NonconvexPenaltyRegressionCV (SCAD)` | regression | Fan & Li, JASA 2001 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `Bolasso` | regression | Bach, ICML 2008 | Lasso | non-inferior vs LassoCV (median R² -0.002, 52 datasets) |
 | `L2BoostRegressor` | regression | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
+| `TwinBoostRegressor` | regression | Bühlmann & Hothorn, Statistics and Computing 2010 | L2 boosting | non-inferior vs L2Boost (CV) (median R² -0.000, 52 datasets) |
+| `AdaptiveElasticNetCV` | regression | Zou & Zhang, Annals of Statistics 2009 | Elastic net | non-inferior vs ElasticNetCV (median R² -0.000, 52 datasets) |
+| `NonNegativeGarroteCV` | regression | Breiman, Technometrics 1995 | Lasso | non-inferior vs LassoCV (median R² -0.001, 52 datasets) |
 | `MARSRegressor` | regression | Friedman, Annals of Statistics 1991 | Linear regression, CART | superior vs LassoCV (median R² +0.026, 52 datasets); superior vs CART (tuned leaf size) (median R² +0.025, 52 datasets) |
 | `PSplineGAMRegressor` | regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 | Linear regression | superior vs LassoCV (median R² +0.011, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
@@ -104,10 +111,10 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
+| `LPBoost` | classification | Demiriz, Bennett & Shawe-Taylor, Machine Learning 2002 | AdaBoost | Dropped in the sixth wave before its benchmark: each column-generation step solves a linear program over all training points, about 1–2 s per step at 200 rounds on a 2,700-row set, too slow for the 68-dataset suite. |
 | `KDEOS` | anomaly detection | Schubert, Zimek & Kriegel, SDM 2014 | LOF | The exact definition could not be checked against the paper, and the version built from secondary descriptions lost to LOF on a planted-outlier sanity check. |
 | `HiCS` | anomaly detection | Keller, Müller & Böhm, ICDE 2012 | LOF, feature bagging | Its subspace search starts from every pair of features, with 50 statistical tests each: 1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate that needs every dataset of the suite. |
 | `MM robust regression` | regression | Yohai, Annals of Statistics 1987 | Least squares | Dropped at the design stage of the second wave, before any code or benchmark. |
-| `Non-negative garrote` | regression | Breiman, Technometrics 1995 | Lasso | Dropped at the design stage of the second wave, before any code or benchmark. |
 
 ## Shortlisted, not built yet {#not-built}
 

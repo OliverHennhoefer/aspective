@@ -59,6 +59,10 @@ ENTRIES = [
     Entry("LogitBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000", "AdaBoost",
           "included", "logitboost"),
     Entry("MultiBoostClassifier", CLF, "Webb, Machine Learning 2000", "AdaBoost", "included", "multiboost"),
+    Entry("ArcX4Classifier", CLF, "Breiman, Annals of Statistics 1998", "AdaBoost", "included", "arc-x4"),
+    Entry("MadaBoostClassifier", CLF, "Domingo & Watanabe, COLT 2000", "AdaBoost", "included", "madaboost"),
+    Entry("ObliqueRandomForestClassifier", CLF, "Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011",
+          "Random forest", "included", "oblique-rf"),
     Entry("GentleAdaBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000",
           "AdaBoost", "included", "gentle-adaboost"),
     Entry("RealAdaBoostClassifier", CLF, "Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, "
@@ -96,6 +100,8 @@ ENTRIES = [
     Entry("LoessRegressor", REG, "Cleveland & Devlin, JASA 1988", "k-NN regression", "included", "loess"),
     Entry("LocalLinearForestRegressor", REG, "Friedberg, Tibshirani, Athey & Wager, JCGS 2020", "Random forest",
           "included", "local-linear-forest"),
+    Entry("IteratedBaggingRegressor", REG, "Breiman, Machine Learning 2001", "Bagging", "included",
+          "iterated-bagging"),
     Entry("M5ModelTreeRegressor", REG, "Quinlan 1992; Wang & Witten, ECML 1997", "CART", "included", "m5"),
     Entry("RelaxedLasso, RelaxedLassoCV", REG, "Meinshausen, CSDA 2007", "Lasso", "included", "relaxed-lasso"),
     Entry("AdaptiveLasso, AdaptiveLassoCV", REG, "Zou, JASA 2006", "Lasso", "included", "adaptive-lasso"),
@@ -104,6 +110,11 @@ ENTRIES = [
     Entry("Bolasso", REG, "Bach, ICML 2008", "Lasso", "included", "bolasso"),
     Entry("L2BoostRegressor", REG, "Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006", "Lasso",
           "included", "l2boost"),
+    Entry("TwinBoostRegressor", REG, "Bühlmann & Hothorn, Statistics and Computing 2010", "L2 boosting",
+          "included", "twin-boost"),
+    Entry("AdaptiveElasticNetCV", REG, "Zou & Zhang, Annals of Statistics 2009", "Elastic net", "included",
+          "adaptive-enet"),
+    Entry("NonNegativeGarroteCV", REG, "Breiman, Technometrics 1995", "Lasso", "included", "garrote"),
     Entry("MARSRegressor", REG, "Friedman, Annals of Statistics 1991", "Linear regression, CART", "included", "mars"),
     Entry("PSplineGAMRegressor", REG, "Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, "
           "Statistical Science 1996", "Linear regression", "included", "pspline-gam"),
@@ -168,6 +179,10 @@ ENTRIES = [
                "by widening their edge leaf changed nothing. Code: `bace773`."),
 
     # Dropped before a benchmark ran.
+    Entry("LPBoost", CLF, "Demiriz, Bennett & Shawe-Taylor, Machine Learning 2002", "AdaBoost", "dropped",
+          note="Dropped in the sixth wave before its benchmark: each column-generation step solves a linear "
+               "program over all training points, about 1–2 s per step at 200 rounds on a 2,700-row set, "
+               "too slow for the 68-dataset suite."),
     Entry("KDEOS", AD, "Schubert, Zimek & Kriegel, SDM 2014", "LOF", "dropped",
           note="The exact definition could not be checked against the paper, and the version built from "
                "secondary descriptions lost to LOF on a planted-outlier sanity check."),
@@ -176,8 +191,6 @@ ENTRIES = [
                "1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate "
                "that needs every dataset of the suite."),
     Entry("MM robust regression", REG, "Yohai, Annals of Statistics 1987", "Least squares", "dropped",
-          note="Dropped at the design stage of the second wave, before any code or benchmark."),
-    Entry("Non-negative garrote", REG, "Breiman, Technometrics 1995", "Lasso", "dropped",
           note="Dropped at the design stage of the second wave, before any code or benchmark."),
 
     # Shortlisted in the first research pass, not built yet.

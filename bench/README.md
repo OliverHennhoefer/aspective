@@ -281,6 +281,15 @@ is non-inferior to AODE. Penalized LDA failed and was removed (code at
 |---|---|---|
 | `PenalizedLDA` | Witten & Tibshirani, JRSS-B 2011 | inferior to LDA (median accuracy −0.012, worse on 37 of 68), also on a retry that tuned the number of discriminant vectors as the paper does |
 
+Batch C, ensembles and trees: `ArcX4Classifier` and `MadaBoostClassifier`
+are non-inferior to AdaBoost with depth-3 trees on the 31 binary datasets,
+`ObliqueRandomForestClassifier` to a random forest there, and
+`IteratedBaggingRegressor` to bagging on the 52 regression datasets.
+LPBoost was dropped before its benchmark: its linear programs were too slow
+for the suite. Batch D, linear models: `AdaptiveElasticNetCV` is
+non-inferior to the elastic net, `NonNegativeGarroteCV` to the lasso and
+`TwinBoostRegressor` to L2 boosting.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from
