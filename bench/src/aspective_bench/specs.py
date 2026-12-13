@@ -41,9 +41,11 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
 from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
 from aspective.ensemble import (
+    GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
+    RealAdaBoostClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
@@ -66,8 +68,8 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import M5ModelTreeRegressor
+from aspective.svm import RelevanceVectorClassifier, RelevanceVectorRegressor
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -405,6 +407,53 @@ BENCHMARKS = [
               "and a standardized target. The RVM has no C or epsilon: its weight precisions and "
               "noise level are set by the marginal likelihood (Tipping & Faul's fast algorithm); "
               "the SVR picks C by inner 3-fold CV and keeps epsilon = 0.1.",
+    ),
+    Benchmark(
+        name="rvm-classification",
+        candidate=("RVM", lambda: scaled(RelevanceVectorClassifier())),
+        predecessors={"SVM (tuned C)": lambda: GridSearchCV(scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
+        references={"SVM (RBF)": lambda: scaled(SVC())},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Both use the RBF kernel with gamma = 1 / (n_features * Var(X)) on standardized inputs. "
+              "The RVM has no C: its weight precisions are set by the marginal likelihood under a "
+              "Laplace approximation (Tipping & Faul's fast algorithm); the SVM picks C by inner "
+              "3-fold CV. The RVM is binary, as in the paper, so it runs on the binary suite.",
+    ),
+    Benchmark(
+        name="lmt",
+        candidate=("LMT", lambda: LogisticModelTreeClassifier(random_state=0)),
+        predecessors={
+            "CART (tuned leaf size)": lambda: GridSearchCV(
+                DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3),
+            "Ridge logistic (C=1)": lambda: scaled(LogisticRegression(max_iter=10_000)),
+        },
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The paper's settings: LogitBoost iterations chosen by 5-fold CV at the root (up to 500, "
+              "stopping after 50 without improvement) and reused at every node, C4.5 splits, no split "
+              "below 15 samples, and CART cost-complexity pruning chosen by 5-fold CV. CART gets its "
+              "leaf size from the same five values as the regression benchmarks.",
+    ),
+    Benchmark(
+        name="gentle-adaboost",
+        candidate=("Gentle AdaBoost (depth 3)", lambda: GentleAdaBoostClassifier(
+            n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both, no shrinkage, as in the paper. Gentle AdaBoost is "
+              "binary, as in the paper, so it runs on the binary suite.",
+    ),
+    Benchmark(
+        name="real-adaboost",
+        candidate=("Real AdaBoost (depth 3)", lambda: RealAdaBoostClassifier(
+            n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both, no shrinkage; SAMME.R against the discrete SAMME "
+              "that scikit-learn keeps.",
     ),
 ]
 

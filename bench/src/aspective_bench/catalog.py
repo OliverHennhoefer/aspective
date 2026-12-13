@@ -50,6 +50,14 @@ ENTRIES = [
     Entry("LogitBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000", "AdaBoost",
           "included", "logitboost"),
     Entry("MultiBoostClassifier", CLF, "Webb, Machine Learning 2000", "AdaBoost", "included", "multiboost"),
+    Entry("GentleAdaBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000",
+          "AdaBoost", "included", "gentle-adaboost"),
+    Entry("RealAdaBoostClassifier", CLF, "Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, "
+          "Statistics and Its Interface 2009", "AdaBoost", "included", "real-adaboost"),
+    Entry("LogisticModelTreeClassifier", CLF, "Landwehr, Hall & Frank, Machine Learning 2005",
+          "CART, logistic regression", "included", "lmt"),
+    Entry("RelevanceVectorClassifier", CLF, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVM",
+          "included", "rvm-classification"),
     Entry("FirthLogisticRegression", CLF, "Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017",
           "Logistic regression", "included", "firth"),
     Entry("CauchyLogisticRegression", CLF, "Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008",
@@ -129,9 +137,6 @@ ENTRIES = [
           note="Dropped at the design stage of the second wave, before any code or benchmark."),
 
     # Shortlisted in the first research pass, not built yet.
-    Entry("Logistic Model Trees", CLF, "Landwehr, Hall & Frank, Machine Learning 2005",
-          "C4.5 / CART, logistic regression", "not built",
-          note="Needs a tree builder with LogitBoost carried down the tree; only Weka has it."),
     Entry("Conditional inference forests", f"{CLF}, {REG}", "Hothorn, Hornik & Zeileis, JCGS 2006",
           "CART, random forest", "not built",
           note="Large effort (permutation-test splits); its gain is unbiased variable importance, which "
@@ -141,9 +146,6 @@ ENTRIES = [
           note="Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS)."),
     Entry("Twin SVM", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "not built",
           note="Not reached yet."),
-    Entry("Relevance vector machine classification", CLF, "Tipping, JMLR 2001", "SVM", "not built",
-          note="The regression RVM is in aspective. Classification needs a Laplace approximation inside "
-               "every update of the fast algorithm; not reached yet."),
 
     # Left out.
     Entry("NGBoost", f"{CLF}, {REG}", "Duan et al., ICML 2020", "Gradient boosting", "left out",

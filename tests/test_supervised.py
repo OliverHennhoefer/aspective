@@ -17,9 +17,11 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    GentleAdaBoostClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
+    RealAdaBoostClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
@@ -45,8 +47,8 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import M5ModelTreeRegressor
+from aspective.svm import RelevanceVectorClassifier, RelevanceVectorRegressor
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 # --- RDA ---------------------------------------------------------------------
 
@@ -781,3 +783,150 @@ def test_rvm_ignores_duplicated_rows():
     grid = np.linspace(-10, 10, 400)[:, None]
     rmse = np.sqrt(np.mean((double.predict(grid) - np.sinc(grid[:, 0] / np.pi)) ** 2))
     assert rmse < 0.06
+
+
+def _ripley_like(n, seed):
+    # Two classes, each a mixture of two Gaussians, as in Tipping's synthetic example.
+    rng = np.random.RandomState(seed)
+    centres = np.array([[-0.7, 0.3], [0.3, 0.3], [-0.3, 0.7], [0.4, 0.7]])
+    labels = np.array([0, 0, 1, 1])
+    k = rng.randint(4, size=n)
+    return centres[k] + 0.2 * rng.randn(n, 2), labels[k]
+
+
+def test_rvc_is_sparse_and_matches_an_svm():
+    from sklearn.svm import SVC
+
+    X, y = _ripley_like(250, 0)
+    X_test, y_test = _ripley_like(2000, 1)
+    rvc = RelevanceVectorClassifier(gamma=2.0).fit(X, y)
+    svc = SVC(gamma=2.0).fit(X, y)
+    assert (
+        len(rvc.relevance_) <= 15
+    )  # Tipping reports 4 relevance vectors against 38 support vectors
+    assert len(rvc.relevance_) < len(svc.support_) / 3
+    assert rvc.score(X_test, y_test) > svc.score(X_test, y_test) - 0.02
+
+
+def test_rvc_probabilities_are_calibrated():
+    X, y = _ripley_like(400, 0)
+    X_test, y_test = _ripley_like(4000, 1)
+    proba = RelevanceVectorClassifier(gamma=2.0).fit(X, y).predict_proba(X_test)[:, 1]
+    for lo, hi in [(0.1, 0.3), (0.3, 0.7), (0.7, 0.9)]:
+        inside = (proba > lo) & (proba < hi)
+        assert lo - 0.1 < y_test[inside].mean() < hi + 0.1
+
+
+def test_rvc_linear_kernel_keeps_noise_features_negligible():
+    rng = np.random.RandomState(0)
+    X = rng.randn(400, 8)
+    y = (2 * X[:, 0] - X[:, 1] + 0.5 * rng.randn(400) > 0).astype(int)
+    model = RelevanceVectorClassifier(kernel="linear").fit(X, y)
+    coef = dict(zip(model.relevance_, model.coef_, strict=True))
+    assert 0 in coef and 1 in coef
+    noise = [abs(c) for j, c in coef.items() if j >= 2]
+    assert max(noise, default=0) < 0.1 * abs(coef[0])
+
+
+def test_rvc_rejects_multiclass():
+    X, y = make_classification(n_samples=90, n_classes=3, n_informative=3, random_state=0)
+    with pytest.raises(ValueError, match="OneVsRestClassifier"):
+        RelevanceVectorClassifier().fit(X, y)
+
+
+# --- Logistic model trees ------------------------------------------------------
+
+
+def test_lmt_fits_regions_with_different_linear_boundaries():
+    # Left of x0 = 0 the classes are split by x1, right of it by x2: one tree
+    # split and two logistic leaves, which neither a logistic regression nor a
+    # small tree captures.
+    rng = np.random.RandomState(0)
+
+    def sample(n):
+        X = rng.uniform(-1, 1, size=(n, 3))
+        y = np.where(X[:, 0] < 0, X[:, 1] > 0, X[:, 2] > 0).astype(int)
+        return X, y
+
+    X, y = sample(600)
+    X_test, y_test = sample(2000)
+    lmt = LogisticModelTreeClassifier(random_state=0).fit(X, y)
+    assert lmt.score(X_test, y_test) > 0.95
+    assert lmt.n_leaves_ <= 6
+    assert lmt.score(X_test, y_test) > LogisticRegression().fit(X, y).score(X_test, y_test) + 0.2
+
+
+def test_lmt_prunes_to_a_logistic_regression_on_linear_data():
+    rng = np.random.RandomState(0)
+    X = rng.randn(500, 4)
+    y = (X @ [1.0, -1.0, 0.5, 0.0] + 0.5 * rng.randn(500) > 0).astype(int)
+    lmt = LogisticModelTreeClassifier(random_state=0).fit(X, y)
+    assert lmt.n_leaves_ <= 2
+    agree = np.mean(lmt.predict(X) == LogisticRegression().fit(X, y).predict(X))
+    assert agree > 0.95
+
+
+def test_lmt_multiclass_probabilities():
+    X, y = make_classification(n_samples=400, n_classes=4, n_informative=4, random_state=0)
+    proba = LogisticModelTreeClassifier(random_state=0).fit(X, y).predict_proba(X)
+    assert proba.shape == (400, 4)
+    np.testing.assert_allclose(proba.sum(axis=1), 1)
+
+
+# --- Gentle AdaBoost -----------------------------------------------------------
+
+
+def test_gentle_adaboost_steps_are_bounded():
+    # Each step is a weighted mean of labels in {-1, +1}, so it lies in [-1, 1].
+    X, y = make_classification(n_samples=300, random_state=0)
+    model = GentleAdaBoostClassifier(n_estimators=20, random_state=0).fit(X, y)
+    steps = np.array([tree.predict(X) for tree in model.estimators_])
+    assert np.all(np.abs(steps) <= 1 + 1e-12)
+    np.testing.assert_allclose(model.decision_function(X), steps.sum(axis=0))
+
+
+def test_gentle_adaboost_matches_adaboost_with_the_same_trees():
+    X, y = make_classification(n_samples=1500, n_features=10, n_informative=5, random_state=0)
+    gentle = GentleAdaBoostClassifier(n_estimators=200, random_state=0).fit(X[:1000], y[:1000])
+    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=3), n_estimators=200, random_state=0)
+    ada.fit(X[:1000], y[:1000])
+    assert gentle.score(X[1000:], y[1000:]) >= ada.score(X[1000:], y[1000:]) - 0.02
+
+
+def test_gentle_adaboost_rejects_multiclass():
+    X, y = make_classification(n_samples=90, n_classes=3, n_informative=3, random_state=0)
+    with pytest.raises(ValueError, match="OneVsRestClassifier"):
+        GentleAdaBoostClassifier().fit(X, y)
+
+
+# --- Real AdaBoost ------------------------------------------------------------
+
+
+def test_real_adaboost_binary_score_is_the_sum_of_log_ratios():
+    X, y = make_classification(n_samples=300, random_state=0)
+    model = RealAdaBoostClassifier(n_estimators=10, random_state=0).fit(X, y)
+    eps = np.finfo(float).eps
+    expected = sum(
+        np.log(np.clip(p[:, 1], eps, None)) - np.log(np.clip(p[:, 0], eps, None))
+        for p in (tree.predict_proba(X) for tree in model.estimators_)
+    )
+    np.testing.assert_allclose(model.decision_function(X), expected)
+
+
+def test_real_adaboost_beats_discrete_adaboost_with_stumps_on_many_classes():
+    X, y = make_classification(
+        n_samples=2000,
+        n_features=10,
+        n_informative=6,
+        n_classes=5,
+        n_clusters_per_class=1,
+        random_state=0,
+    )
+    real = RealAdaBoostClassifier(n_estimators=100, max_depth=1, random_state=0).fit(
+        X[:1000], y[:1000]
+    )
+    discrete = AdaBoostClassifier(
+        DecisionTreeClassifier(max_depth=1), n_estimators=100, random_state=0
+    )
+    discrete.fit(X[:1000], y[:1000])
+    assert real.score(X[1000:], y[1000:]) > discrete.score(X[1000:], y[1000:])

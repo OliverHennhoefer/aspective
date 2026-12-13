@@ -19,7 +19,11 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | k-NN | [`DANNClassifier`][aspective.neighbors.DANNClassifier] | Irrelevant or noisy directions near the class boundary that a round neighbourhood wastes neighbours on | non-inferior |
 | Random forest | [`RotationForestClassifier`][aspective.ensemble.RotationForestClassifier] | Continuous features with informative linear combinations, where axis-parallel splits need many cuts | non-inferior |
 | AdaBoost | [`LogitBoostClassifier`][aspective.ensemble.LogitBoostClassifier] | Noisy labels, or when you need class probabilities; AdaBoost's exponential loss overreacts to misclassified points | non-inferior |
+| AdaBoost | [`GentleAdaBoostClassifier`][aspective.ensemble.GentleAdaBoostClassifier] | Two classes, when you want bounded, stable boosting steps and a score that estimates half the log-odds | non-inferior |
+| AdaBoost | [`RealAdaBoostClassifier`][aspective.ensemble.RealAdaBoostClassifier] | The trees' class probabilities carry more than their hard votes: small trees; scikit-learn dropped this SAMME.R variant in 1.6 | inferior |
 | AdaBoost | [`MultiBoostClassifier`][aspective.ensemble.MultiBoostClassifier] | AdaBoost's variance is the problem; MultiBoost adds wagging to cut it while keeping boosting's bias reduction | non-inferior |
+| SVM | [`RelevanceVectorClassifier`][aspective.svm.RelevanceVectorClassifier] | A sparse kernel classifier with no `C` to tune, and class probabilities from the model itself | inconclusive |
+| CART or logistic regression | [`LogisticModelTreeClassifier`][aspective.tree.LogisticModelTreeClassifier] | Classes separated by different linear boundaries in different regions; one readable tree with a logistic model in each leaf | superior |
 | Logistic regression | [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] | Small samples, rare events or complete separation, where maximum likelihood is biased or diverges | non-inferior |
 | Logistic regression | [`CauchyLogisticRegression`][aspective.linear_model.CauchyLogisticRegression] | A default weakly informative prior that keeps coefficients finite under separation and stabilizes small samples | superior |
 

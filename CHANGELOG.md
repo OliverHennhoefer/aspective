@@ -32,6 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   algorithm. It is non-inferior to an RBF SVR with tuned C on the 52
   regression datasets, with no C or epsilon to tune, and gives a predictive
   standard deviation.
+- `ensemble.GentleAdaBoostClassifier`, Gentle AdaBoost (Friedman, Hastie
+  and Tibshirani, Annals of Statistics 2000), whose bounded Newton steps
+  are non-inferior to AdaBoost on the 31 binary datasets.
+- `tree.LogisticModelTreeClassifier`, logistic model trees (Landwehr, Hall
+  and Frank, Machine Learning 2005): one pruned tree with a LogitBoost
+  logistic model in each leaf. It is significantly better than both tuned
+  CART and logistic regression on the 68 classification datasets.
 
 ### Fixed
 

@@ -15,10 +15,10 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 29 |
+| [In aspective](#included) | 33 |
 | [Removed by the benchmark gate](#removed) | 14 |
 | [Dropped before benchmarking](#dropped) | 4 |
-| [Shortlisted, not built yet](#not-built) | 5 |
+| [Shortlisted, not built yet](#not-built) | 3 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
 ## In aspective {#included}
@@ -37,6 +37,10 @@ and the committed benchmark results; do not edit by hand.
 | `RotationForestClassifier` | classification | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 68 datasets) |
 | `LogitBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | superior vs AdaBoost (depth 3) (median accuracy +0.002, 68 datasets) |
 | `MultiBoostClassifier` | classification | Webb, Machine Learning 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.003, 68 datasets) |
+| `GentleAdaBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.002, 31 datasets) |
+| `RealAdaBoostClassifier` | classification | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | AdaBoost | inferior vs AdaBoost (depth 3) (median accuracy -0.014, 68 datasets) |
+| `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
+| `RelevanceVectorClassifier` | classification | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVM | inconclusive vs SVM (tuned C) (median accuracy -0.005, 31 datasets) |
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `CauchyLogisticRegression` | classification | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
@@ -87,11 +91,9 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
-| `Logistic Model Trees` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | C4.5 / CART, logistic regression | Needs a tree builder with LogitBoost carried down the tree; only Weka has it. |
 | `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Large effort (permutation-test splits); its gain is unbiased variable importance, which the accuracy-based gate cannot measure. |
 | `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS). |
 | `Twin SVM` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Not reached yet. |
-| `Relevance vector machine classification` | classification | Tipping, JMLR 2001 | SVM | The regression RVM is in aspective. Classification needs a Laplace approximation inside every update of the fast algorithm; not reached yet. |
 
 ## Left out: a maintained home exists, or out of scope {#left-out}
 
