@@ -69,7 +69,7 @@ from aspective.naive_bayes import (
 )
 from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import AlternatingDecisionTreeClassifier, LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -451,6 +451,23 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Both use 5 neighbours on standardized inputs, as in the DANN benchmark. Fuzzy k-NN "
               "uses the paper's best setting: training memberships from 3 neighbours and m = 2.",
+    ),
+    Benchmark(
+        name="adtree",
+        candidate=("ADTree (tuned rounds)", lambda: GridSearchCV(
+            AlternatingDecisionTreeClassifier(), {"n_estimators": [10, 50, 100]}, cv=3)),
+        predecessors={
+            "AdaBoost (depth 3)": ADABOOST[1],
+            "CART (tuned leaf size)": lambda: GridSearchCV(
+                DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3),
+        },
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="The ADTree picks its number of boosting rounds (splitter nodes) by inner 3-fold CV "
+              "from 10, 50 and 100, with the +1 smoothing of the prediction values. It is binary, as "
+              "in the paper, so it runs on the binary suite against boosted depth-3 trees (200 "
+              "rounds) and a single CART tree, the two models it combines. The first run, choosing from "
+              "10, 20 and 50 rounds, was inferior to AdaBoost (median accuracy -0.014).",
     ),
     Benchmark(
         name="gentle-adaboost",

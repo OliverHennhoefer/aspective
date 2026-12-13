@@ -48,7 +48,11 @@ from aspective.naive_bayes import (
 )
 from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import (
+    AlternatingDecisionTreeClassifier,
+    LogisticModelTreeClassifier,
+    M5ModelTreeRegressor,
+)
 
 # --- RDA ---------------------------------------------------------------------
 
@@ -942,3 +946,60 @@ def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
     np.testing.assert_allclose(model.predict_proba(x)[0], expected)
     # A point on a training sample takes that sample's memberships.
     np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])
+
+
+# --- Alternating decision trees ----------------------------------------------------
+
+
+def test_adtree_first_round_minimizes_the_boosting_bound():
+    X, y = make_classification(
+        n_samples=80, n_features=3, n_informative=2, n_redundant=0, random_state=0
+    )
+    model = AlternatingDecisionTreeClassifier(n_estimators=1).fit(X, y)
+    target = 2.0 * y - 1
+    a0 = 0.5 * np.log((np.sum(y == 1) + 1) / (np.sum(y == 0) + 1))
+    assert model.root_value_ == pytest.approx(a0)
+    w = np.exp(-target * a0)
+    best = np.inf
+    for j in range(3):
+        values = np.unique(X[:, j])
+        for t in (values[1:] + values[:-1]) / 2:
+            z = 0.0
+            for side in (X[:, j] <= t, X[:, j] > t):
+                z += 2 * np.sqrt(w[side & (y == 1)].sum() * w[side & (y == 0)].sum())
+            best = min(best, z)
+    _, j, t, a_le, a_gt = model.rules_[0]
+    le = X[:, j] <= t
+    z = sum(2 * np.sqrt(w[s & (y == 1)].sum() * w[s & (y == 0)].sum()) for s in (le, ~le))
+    assert z == pytest.approx(best)
+    assert a_le == pytest.approx(
+        0.5 * np.log((w[le & (y == 1)].sum() + 1) / (w[le & (y == 0)].sum() + 1))
+    )
+    np.testing.assert_allclose(model.decision_function(X), a0 + np.where(le, a_le, a_gt))
+
+
+def test_adtree_nests_splitters_where_stumps_cannot_help():
+    # XOR: no splitter under the root alone separates the classes, so the tree
+    # must hang splitters under the prediction nodes of earlier ones.
+    rng = np.random.RandomState(0)
+    X = rng.uniform(-1, 1, size=(600, 3))
+    y = ((X[:, 0] > 0) ^ (X[:, 1] > 0)).astype(int)
+    X_test = rng.uniform(-1, 1, size=(2000, 3))
+    y_test = ((X_test[:, 0] > 0) ^ (X_test[:, 1] > 0)).astype(int)
+    model = AlternatingDecisionTreeClassifier(n_estimators=20).fit(X, y)
+    assert any(rule[0] != 0 for rule in model.rules_)
+    assert model.score(X_test, y_test) > 0.95
+
+
+def test_adtree_probabilities_follow_the_score():
+    X, y = make_classification(n_samples=200, random_state=0)
+    model = AlternatingDecisionTreeClassifier().fit(X, y)
+    proba = model.predict_proba(X)
+    np.testing.assert_allclose(proba[:, 1], 1 / (1 + np.exp(-2 * model.decision_function(X))))
+    np.testing.assert_array_equal(model.predict(X), (proba[:, 1] > 0.5).astype(int))
+
+
+def test_adtree_rejects_multiclass():
+    X, y = make_classification(n_samples=90, n_classes=3, n_informative=3, random_state=0)
+    with pytest.raises(ValueError, match="OneVsRestClassifier"):
+        AlternatingDecisionTreeClassifier().fit(X, y)

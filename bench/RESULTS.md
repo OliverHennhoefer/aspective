@@ -22,6 +22,8 @@ recomputed from the per-dataset scores every time the gate is checked.
 |---|---|---|---|---|---|---|---|---|---|
 | [a2de](#a2de) | A2DE (5 bins) | Naive Bayes (5 bins) | 68 | 42 / 18 / 8 | +0.022 | <0.001 | 22 / 0 | superior | PASS |
 | [adaptive-lasso](#adaptive-lasso) | Adaptive LassoCV | LassoCV | 52 | 0 / 48 / 4 | -0.000 | <0.001 | 0 / 0 | non-inferior | PASS |
+| [adtree](#adtree) | ADTree (tuned rounds) | AdaBoost (depth 3) | 31 | 4 / 10 / 17 | -0.011 | 0.783 | 3 / 6 | inferior | **FAIL** |
+| [adtree](#adtree) | ADTree (tuned rounds) | CART (tuned leaf size) | 31 | 12 / 13 / 6 | +0.002 | <0.001 | 1 / 0 | non-inferior | **FAIL** |
 | [aode](#aode) | AODE (5 bins) | Naive Bayes (5 bins) | 68 | 42 / 22 / 4 | +0.021 | <0.001 | 20 / 0 | superior | PASS |
 | [bolasso](#bolasso) | Bolasso | LassoCV | 52 | 2 / 41 / 9 | -0.002 | <0.001 | 1 / 3 | non-inferior | PASS |
 | [cauchy-logistic](#cauchy-logistic) | Cauchy prior | ML logistic | 31 | 11 / 20 / 0 | +0.000 | <0.001 | 4 / 0 | superior | PASS |
@@ -80,6 +82,17 @@ predecessors, configured like the candidate's building blocks.
 | 5 | KDE (Scott) | standard | 4.05 | 0.728 | 0.745 |
 | 6 | One-class SVM | standard | 4.77 | 0.734 | 0.728 |
 | 7 | LOF | reference | 4.93 | 0.668 | 0.651 |
+
+### `pmlb-binary`, accuracy
+
+4 models on 31 of 31 datasets (Nemenyi critical difference 0.84).
+
+| Rank | Model | Role | Average rank | Mean accuracy | Median accuracy |
+|---|---|---|---|---|---|
+| 1 | AdaBoost (depth 3) | predecessor | 1.92 | 0.861 | 0.906 |
+| 2 | Gentle AdaBoost (depth 3) | candidate | 2.19 | 0.856 | 0.880 |
+| 3 | ADTree (tuned rounds) | candidate | 2.81 | 0.844 | 0.862 |
+| 4 | CART (tuned leaf size) | predecessor | 3.08 | 0.836 | 0.858 |
 
 ### `pmlb-binary`, Brier score
 
@@ -188,7 +201,7 @@ rate without loosening the margin.
 |---|---|---|---|---|---|---|---|
 | `adbench-classical` (margin 0.01) | 46 | 3 | 1% | 6% | 28% | 59% | 83% |
 | `pmlb-binary` (margin 0.005) | 31 | 2 | 0% | 6% | 71% | 100% | 100% |
-| `pmlb-binary` (margin 0.01) | 31 | 1 | 0% | 6% | 68% | 96% | 100% |
+| `pmlb-binary` (margin 0.01) | 31 | 3 | 0% | 5% | 41% | 78% | 90% |
 | `pmlb-classification` (margin 0.01) | 68 | 18 | 1% | 6% | 41% | 67% | 86% |
 | `pmlb-ctr23-regression` (margin 0.01) | 52 | 13 | 1% | 6% | 55% | 69% | 79% |
 
@@ -345,6 +358,55 @@ gamma in {0.5, 1, 2} and alpha chosen by 5-fold CV; ridge initial estimator.
 | openml:44994_cars | **0.907** | **0.908** |
 | openml:45012_fifa | **0.195** | **0.195** |
 | openml:45402_space_ga | 0.575 | **0.578** |
+
+</details>
+
+### adtree
+
+**ADTree (tuned rounds)** vs AdaBoost (depth 3), CART (tuned leaf size). Suite `pmlb-binary` (the 31 binary datasets of pmlb-classification), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
+
+The ADTree picks its number of boosting rounds (splitter nodes) by inner 3-fold CV from 10, 50 and 100, with the +1 smoothing of the prediction values. It is binary, as in the paper, so it runs on the binary suite against boosted depth-3 trees (200 rounds) and a single CART tree, the two models it combines. The first run, choosing from 10, 20 and 50 rounds, was inferior to AdaBoost (median accuracy -0.014).
+
+- vs AdaBoost (depth 3): **inferior**. Median difference -0.0111, mean -0.0164 (positive favours the candidate); better on 4, within margin on 10, worse on 17 of 31 datasets; non-inferiority p = 0.783, two-sided Wilcoxon p = 0.012. Severe (beyond 5 margins): 3 wins, 6 losses, p = 0.254.
+- vs CART (tuned leaf size): **non-inferior**. Median difference +0.0023, mean +0.0081 (positive favours the candidate); better on 12, within margin on 13, worse on 6 of 31 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.104. Severe (beyond 5 margins): 1 wins, 0 losses, p = 1.000.
+- Average ranks over 31 datasets where every model ran: AdaBoost (depth 3) 1.52, ADTree (tuned rounds) 2.10, CART (tuned leaf size) 2.39. Nemenyi critical difference 0.60, Friedman p = 0.002.
+- Total fit and score time relative to the candidate: AdaBoost (depth 3) 0.085x, CART (tuned leaf size) 0.0068x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | ADTree (tuned rounds) | AdaBoost (depth 3) | CART (tuned leaf size) |
+|---|---|---|---|
+| analcatdata_lawsuit | **0.987** | 0.979 | 0.974 |
+| biomed | 0.874 | **0.945** | 0.859 |
+| breast_cancer | 0.731 | 0.698 | **0.738** |
+| breast_cancer_wisconsin_diagnostic | 0.956 | **0.975** | 0.916 |
+| bupa | 0.543 | 0.554 | **0.580** |
+| churn | 0.948 | **0.950** | 0.943 |
+| congressional_voting_records | 0.941 | **0.944** | 0.939 |
+| credit_approval_germany | 0.712 | **0.744** | 0.728 |
+| glass2 | 0.803 | **0.883** | 0.763 |
+| haberman | 0.711 | 0.649 | **0.722** |
+| hepatitis | 0.777 | **0.829** | 0.777 |
+| hypothyroid | 0.980 | **0.982** | 0.975 |
+| ionosphere | 0.907 | **0.919** | 0.895 |
+| kr_vs_kp | **0.994** | **0.994** | **0.994** |
+| profb | 0.651 | **0.662** | 0.653 |
+| saheart | 0.695 | 0.642 | **0.708** |
+| sonar | 0.745 | **0.866** | 0.697 |
+| spambase | 0.940 | **0.949** | 0.912 |
+| spect | 0.798 | **0.828** | 0.783 |
+| spectf | 0.878 | **0.911** | 0.870 |
+| tic_tac_toe | 0.968 | **1.000** | 0.870 |
+| tokyo1 | 0.910 | **0.929** | 0.912 |
+| adult | **0.862** | 0.862 | 0.844 |
+| analcatdata_boxing2 | **0.775** | 0.716 | 0.734 |
+| analcatdata_creditscore | **0.980** | **0.980** | **0.980** |
+| appendicitis | 0.797 | **0.848** | 0.844 |
+| backache | 0.806 | 0.825 | **0.850** |
+| coil2000 | **0.940** | 0.933 | 0.939 |
+| molecular_biology_promoters | 0.816 | **0.906** | 0.778 |
+| phoneme | 0.857 | **0.865** | 0.858 |
+| prnn_crabs | 0.895 | **0.922** | 0.895 |
 
 </details>
 
