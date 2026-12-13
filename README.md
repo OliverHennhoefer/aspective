@@ -100,10 +100,8 @@ says which variant helps when.
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
-| `ensemble.RealAdaBoostClassifier` | AdaBoost | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 |
 | `ensemble.MultiBoostClassifier` | AdaBoost | Webb, Machine Learning 2000 |
 | `ensemble.LocalLinearForestRegressor` | Random forest | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 |
-| `svm.RelevanceVectorClassifier` | SVM | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |
 | `tree.M5ModelTreeRegressor` | Regression tree (CART) | Quinlan 1992; Wang & Witten, ECML 1997 |

@@ -1,6 +1,6 @@
 {
  "name": "lmt",
- "fingerprint": "3e26720058dcfa60",
+ "fingerprint": "2e9215818f11f5c0",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

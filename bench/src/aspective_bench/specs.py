@@ -45,7 +45,6 @@ from aspective.ensemble import (
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
-    RealAdaBoostClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
@@ -68,7 +67,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorClassifier, RelevanceVectorRegressor
+from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
@@ -409,18 +408,6 @@ BENCHMARKS = [
               "the SVR picks C by inner 3-fold CV and keeps epsilon = 0.1.",
     ),
     Benchmark(
-        name="rvm-classification",
-        candidate=("RVM", lambda: scaled(RelevanceVectorClassifier())),
-        predecessors={"SVM (tuned C)": lambda: GridSearchCV(scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
-        references={"SVM (RBF)": lambda: scaled(SVC())},
-        suite="pmlb-binary",
-        metric="accuracy",
-        notes="Both use the RBF kernel with gamma = 1 / (n_features * Var(X)) on standardized inputs. "
-              "The RVM has no C: its weight precisions are set by the marginal likelihood under a "
-              "Laplace approximation (Tipping & Faul's fast algorithm); the SVM picks C by inner "
-              "3-fold CV. The RVM is binary, as in the paper, so it runs on the binary suite.",
-    ),
-    Benchmark(
         name="lmt",
         candidate=("LMT", lambda: LogisticModelTreeClassifier(random_state=0)),
         predecessors={
@@ -444,16 +431,6 @@ BENCHMARKS = [
         metric="accuracy",
         notes="200 rounds of depth-3 trees for both, no shrinkage, as in the paper. Gentle AdaBoost is "
               "binary, as in the paper, so it runs on the binary suite.",
-    ),
-    Benchmark(
-        name="real-adaboost",
-        candidate=("Real AdaBoost (depth 3)", lambda: RealAdaBoostClassifier(
-            n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
-        predecessors=dict([ADABOOST]),
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="200 rounds of depth-3 trees for both, no shrinkage; SAMME.R against the discrete SAMME "
-              "that scikit-learn keeps.",
     ),
 ]
 

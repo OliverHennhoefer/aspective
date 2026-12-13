@@ -11,7 +11,6 @@ from aspective.ensemble import (
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MultiBoostClassifier,
-    RealAdaBoostClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
@@ -37,7 +36,7 @@ from aspective.naive_bayes import (
     TANClassifier,
 )
 from aspective.neighbors import DANNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorClassifier, RelevanceVectorRegressor
+from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 ESTIMATORS = [
@@ -84,11 +83,8 @@ ESTIMATORS = [
     PSplineGAMRegressor(),
     RelevanceVectorRegressor(),
     RelevanceVectorRegressor(kernel="linear"),
-    RelevanceVectorClassifier(),
-    RelevanceVectorClassifier(kernel="linear"),
     LogisticModelTreeClassifier(max_iter=50, random_state=0),
     GentleAdaBoostClassifier(n_estimators=10, random_state=0),
-    RealAdaBoostClassifier(n_estimators=10, random_state=0),
 ]
 
 

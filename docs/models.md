@@ -15,8 +15,8 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 33 |
-| [Removed by the benchmark gate](#removed) | 14 |
+| [In aspective](#included) | 31 |
+| [Removed by the benchmark gate](#removed) | 16 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 3 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -38,9 +38,7 @@ and the committed benchmark results; do not edit by hand.
 | `LogitBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | superior vs AdaBoost (depth 3) (median accuracy +0.002, 68 datasets) |
 | `MultiBoostClassifier` | classification | Webb, Machine Learning 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.003, 68 datasets) |
 | `GentleAdaBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.002, 31 datasets) |
-| `RealAdaBoostClassifier` | classification | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | AdaBoost | inferior vs AdaBoost (depth 3) (median accuracy -0.014, 68 datasets) |
 | `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
-| `RelevanceVectorClassifier` | classification | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVM | inconclusive vs SVM (tuned C) (median accuracy -0.005, 31 datasets) |
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `CauchyLogisticRegression` | classification | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
@@ -63,6 +61,8 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
+| `RealAdaBoostClassifier` | classification | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | AdaBoost | Inferior to AdaBoost (depth 3): median accuracy −0.014, worse on 37 of 68, 11 severe losses and no severe win, mostly on many-class datasets (letter 0.45 against 0.68), at the paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`. |
+| `RelevanceVectorClassifier` | classification | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVM | Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, worse on 12 of 31, 4 severe losses against 1 severe win, at the paper's settings (same RBF kernel, no C, Laplace approximation in the fast algorithm). Code: `93a6e75`. |
 | `RandomRotationClassifier` | classification | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior on the larger suites: median accuracy −0.006, 11 severe losses against 1 severe win (earlier inconclusive with min-max and rank scaling). Code: `2fecda7`. |
 | `RandomRotationRegressor` | regression | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior: median R² −0.023, worse on 15 of 25 datasets. Code: `2fecda7`. |
 | `IDKDetector (Isolation Distributional Kernel)` | anomaly detection | Ting, Xu, Washio & Zhou, KDD 2020 | Gaussian KDE, one-class SVM | Inconclusive on the larger suites vs Gaussian KDE (median ROC AUC −0.012) and one-class SVM (−0.003); the hypersphere kernel was inconclusive or worse at ψ = 16, 64, 256. Code: `2fecda7`. |

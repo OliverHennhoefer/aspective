@@ -53,11 +53,17 @@ ENTRIES = [
     Entry("GentleAdaBoostClassifier", CLF, "Friedman, Hastie & Tibshirani, Annals of Statistics 2000",
           "AdaBoost", "included", "gentle-adaboost"),
     Entry("RealAdaBoostClassifier", CLF, "Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, "
-          "Statistics and Its Interface 2009", "AdaBoost", "included", "real-adaboost"),
+          "Statistics and Its Interface 2009", "AdaBoost", "removed",
+          note="Inferior to AdaBoost (depth 3): median accuracy −0.014, worse on 37 of 68, 11 severe losses "
+               "and no severe win, mostly on many-class datasets (letter 0.45 against 0.68), at the "
+               "paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`."),
     Entry("LogisticModelTreeClassifier", CLF, "Landwehr, Hall & Frank, Machine Learning 2005",
           "CART, logistic regression", "included", "lmt"),
     Entry("RelevanceVectorClassifier", CLF, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVM",
-          "included", "rvm-classification"),
+          "removed",
+          note="Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, "
+               "worse on 12 of 31, 4 severe losses against 1 severe win, at the paper's settings (same "
+               "RBF kernel, no C, Laplace approximation in the fast algorithm). Code: `93a6e75`."),
     Entry("FirthLogisticRegression", CLF, "Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017",
           "Logistic regression", "included", "firth"),
     Entry("CauchyLogisticRegression", CLF, "Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008",
