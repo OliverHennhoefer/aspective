@@ -230,8 +230,8 @@ Bayes benchmarks it was superior to naive Bayes but inconclusive against
 tuned CART (median accuracy −0.001, 10 severe losses against 5 severe wins);
 with the paper's entropy/MDL discretization it is superior to naive Bayes
 and non-inferior to CART. These failed at the
-settings their papers recommend and were removed (PIDForest after one retry
-or Twin SVM after one retry fixed before it ran):
+settings their papers recommend and were removed; PIDForest and Twin SVM
+each failed again on one retry fixed before it ran:
 
 | Estimator | Paper | Result |
 |---|---|---|
