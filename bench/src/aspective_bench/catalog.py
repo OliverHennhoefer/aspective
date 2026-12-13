@@ -131,6 +131,10 @@ ENTRIES = [
           note="Inferior to M5: median R² −0.019, worse on 29 of 52, 18 severe losses against 2 severe "
                "wins, at the paper's settings (M5 as the model, 3 neighbours, Manhattan distance on "
                "range-scaled features); non-inferior to k-NN with tuned k. Code: `bfa2e46`."),
+    Entry("TwinSVC", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "removed",
+          note="Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on "
+               "21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the "
+               "paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`."),
     Entry("PIDForestDetector", AD, "Gopalan, Sharan & Wieder, NeurIPS 2019", "Isolation Forest", "removed",
           note="Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 "
                "points, depth 10, k = 3); the retry that scores held-out points outside the training range "
@@ -157,8 +161,6 @@ ENTRIES = [
     Entry("Distributional random forests", REG, "Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022",
           "Random forest, quantile regression forest", "not built",
           note="Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS)."),
-    Entry("Twin SVM", CLF, "Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007", "SVM", "not built",
-          note="Not reached yet."),
 
     # Left out.
     Entry("NGBoost", f"{CLF}, {REG}", "Duan et al., ICML 2020", "Gradient boosting", "left out",

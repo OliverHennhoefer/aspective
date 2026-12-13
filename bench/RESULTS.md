@@ -57,7 +57,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [rvm-regression](#rvm-regression) | RVM | SVR (tuned C) | 52 | 16 / 21 / 15 | +0.001 | 0.008 | 4 / 4 | non-inferior | PASS |
 | [scad](#scad) | SCAD (CV) | LassoCV | 52 | 0 / 48 / 4 | -0.000 | <0.001 | 0 / 2 | non-inferior | PASS |
 | [tan](#tan) | TAN (5 bins) | Naive Bayes (5 bins) | 68 | 36 / 19 / 13 | +0.013 | <0.001 | 19 / 1 | superior | PASS |
-| [twin-svm](#twin-svm) | Twin SVM (tuned C1, C2) | SVM (tuned C) | 31 | 2 / 8 / 21 | -0.018 | 0.992 | 0 / 8 | inferior | **FAIL** |
 
 ## Leaderboards
 
@@ -81,18 +80,6 @@ predecessors, configured like the candidate's building blocks.
 | 5 | KDE (Scott) | standard | 4.05 | 0.728 | 0.745 |
 | 6 | One-class SVM | standard | 4.77 | 0.734 | 0.728 |
 | 7 | LOF | reference | 4.93 | 0.668 | 0.651 |
-
-### `pmlb-binary`, accuracy
-
-5 models on 31 of 31 datasets (Nemenyi critical difference 1.10).
-
-| Rank | Model | Role | Average rank | Mean accuracy | Median accuracy |
-|---|---|---|---|---|---|
-| 1 | AdaBoost (depth 3) | predecessor | 2.58 | 0.861 | 0.906 |
-| 2 | SVM (tuned C) | predecessor | 2.60 | 0.861 | 0.880 |
-| 3 | Gentle AdaBoost (depth 3) | candidate | 2.81 | 0.856 | 0.880 |
-| 4 | SVM (RBF) | reference | 2.94 | 0.851 | 0.846 |
-| 5 | Twin SVM (tuned C1, C2) | candidate | 4.08 | 0.835 | 0.850 |
 
 ### `pmlb-binary`, Brier score
 
@@ -201,7 +188,7 @@ rate without loosening the margin.
 |---|---|---|---|---|---|---|---|
 | `adbench-classical` (margin 0.01) | 46 | 3 | 1% | 6% | 28% | 59% | 83% |
 | `pmlb-binary` (margin 0.005) | 31 | 2 | 0% | 6% | 71% | 100% | 100% |
-| `pmlb-binary` (margin 0.01) | 31 | 2 | 0% | 5% | 50% | 80% | 92% |
+| `pmlb-binary` (margin 0.01) | 31 | 1 | 0% | 6% | 68% | 96% | 100% |
 | `pmlb-classification` (margin 0.01) | 68 | 18 | 1% | 6% | 41% | 67% | 86% |
 | `pmlb-ctr23-regression` (margin 0.01) | 52 | 13 | 1% | 6% | 55% | 69% | 79% |
 
@@ -2640,54 +2627,6 @@ Both use the same 5-bin quantile discretization and Laplace smoothing.
 | schizo | 0.557 | 0.544 | **0.572** |
 | splice | 0.884 | 0.884 | **0.894** |
 | texture | 0.923 | 0.756 | **0.924** |
-
-</details>
-
-### twin-svm
-
-**Twin SVM (tuned C1, C2)** vs SVM (tuned C) (references: SVM (RBF)). Suite `pmlb-binary` (the 31 binary datasets of pmlb-classification), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
-
-Both use the RBF kernel with gamma = 1 / (n_features * Var(X)) and pick C by inner 3-fold CV from the same values; the twin SVM tunes c1 and c2 separately over them, as the paper does. The twin SVM is binary, as in the paper, so it runs on the binary suite. Its kernel basis is a random 80% of the training rows, at most 1000, as the paper's rectangular kernel.
-
-- vs SVM (tuned C): **inferior**. Median difference -0.0185, mean -0.0258 (positive favours the candidate); better on 2, within margin on 8, worse on 21 of 31 datasets; non-inferiority p = 0.992, two-sided Wilcoxon p = <0.001. Severe (beyond 5 margins): 0 wins, 8 losses, p = 0.004.
-- Average ranks over 31 datasets where every model ran: SVM (tuned C) 1.60, SVM (RBF) 1.87, Twin SVM (tuned C1, C2) 2.53. Nemenyi critical difference 0.60, Friedman p = <0.001.
-- Total fit and score time relative to the candidate: SVM (tuned C) 0.0082x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | Twin SVM (tuned C1, C2) | SVM (tuned C) | SVM (RBF) |
-|---|---|---|---|
-| analcatdata_lawsuit | **0.962** | 0.930 | 0.958 |
-| biomed | 0.868 | **0.900** | 0.890 |
-| breast_cancer | 0.656 | 0.752 | **0.757** |
-| breast_cancer_wisconsin_diagnostic | 0.958 | 0.972 | **0.974** |
-| bupa | 0.574 | **0.613** | **0.613** |
-| churn | 0.875 | **0.932** | 0.921 |
-| congressional_voting_records | 0.937 | 0.953 | **0.954** |
-| credit_approval_germany | 0.729 | **0.767** | **0.767** |
-| glass2 | **0.834** | 0.785 | 0.779 |
-| haberman | 0.698 | 0.724 | **0.747** |
-| hepatitis | 0.832 | 0.832 | **0.842** |
-| hypothyroid | 0.968 | **0.969** | 0.953 |
-| ionosphere | 0.927 | **0.946** | 0.943 |
-| kr_vs_kp | **0.989** | **0.989** | 0.984 |
-| profb | 0.618 | 0.671 | **0.683** |
-| saheart | 0.652 | 0.707 | **0.714** |
-| sonar | 0.837 | **0.880** | 0.834 |
-| spambase | **0.937** | 0.932 | 0.933 |
-| spect | 0.803 | 0.816 | **0.830** |
-| spectf | 0.894 | **0.895** | 0.820 |
-| tic_tac_toe | 0.993 | **0.997** | 0.890 |
-| tokyo1 | 0.912 | 0.924 | **0.925** |
-| adult | 0.831 | 0.844 | **0.846** |
-| analcatdata_boxing2 | 0.640 | **0.704** | 0.700 |
-| analcatdata_creditscore | 0.850 | **0.880** | 0.800 |
-| appendicitis | 0.834 | **0.886** | **0.886** |
-| backache | 0.814 | **0.858** | **0.858** |
-| coil2000 | 0.881 | **0.940** | **0.940** |
-| molecular_biology_promoters | 0.740 | 0.835 | **0.840** |
-| phoneme | 0.867 | **0.869** | 0.843 |
-| prnn_crabs | 0.990 | **0.998** | 0.963 |
 
 </details>
 

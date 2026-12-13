@@ -16,9 +16,9 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 33 |
-| [Removed by the benchmark gate](#removed) | 17 |
+| [Removed by the benchmark gate](#removed) | 18 |
 | [Dropped before benchmarking](#dropped) | 4 |
-| [Shortlisted, not built yet](#not-built) | 3 |
+| [Shortlisted, not built yet](#not-built) | 2 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
 ## In aspective {#included}
@@ -79,6 +79,7 @@ and the committed benchmark results; do not edit by hand.
 | `AntiHubDetector (AntiHub2)` | anomaly detection | Radovanović, Nanopoulos & Ivanović, IEEE TKDE 2015 | k-NN distance detector | Inferior: median ROC AUC −0.078, worse on 28 of 37; built for very high-dimensional data. Code: `b2bf66c`. |
 | `LDOFDetector` | anomaly detection | Zhang, Hutter & Jin, PAKDD 2009 | k-NN distance detector | Inferior: median ROC AUC −0.121, worse on 27 of 37. Code: `b2bf66c`. |
 | `Model-adjusted nearest neighbours (M5 + instances)` | regression | Quinlan, ICML 1993 | M5, k-NN regression | Inferior to M5: median R² −0.019, worse on 29 of 52, 18 severe losses against 2 severe wins, at the paper's settings (M5 as the model, 3 neighbours, Manhattan distance on range-scaled features); non-inferior to k-NN with tuned k. Code: `bfa2e46`. |
+| `TwinSVC` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on 21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`. |
 | `PIDForestDetector` | anomaly detection | Gopalan, Sharan & Wieder, NeurIPS 2019 | Isolation Forest | Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 points, depth 10, k = 3); the retry that scores held-out points outside the training range by widening their edge leaf changed nothing. Code: `bace773`. |
 
 ## Dropped before benchmarking {#dropped}
@@ -96,7 +97,6 @@ and the committed benchmark results; do not edit by hand.
 |---|---|---|---|---|
 | `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Large effort (permutation-test splits); its gain is unbiased variable importance, which the accuracy-based gate cannot measure. |
 | `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS). |
-| `Twin SVM` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Not reached yet. |
 
 ## Left out: a maintained home exists, or out of scope {#left-out}
 
