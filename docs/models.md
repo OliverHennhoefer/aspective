@@ -16,7 +16,7 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 65 |
-| [Removed by the benchmark gate](#removed) | 33 |
+| [Removed by the benchmark gate](#removed) | 35 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -102,6 +102,8 @@ and the committed benchmark results; do not edit by hand.
 | `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | Inconclusive against LOF: median ROC AUC +0.002, 21 better and 18 worse of 46, 9 severe losses against 12 severe wins. Code: `90c0152`. |
 | `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | Inferior to LOF: median ROC AUC −0.007, worse on 19 of 46. Code: `90c0152`. |
 | `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | Inferior to LOF: median ROC AUC −0.020, worse on 27 of 46, 16 severe losses. Code: `90c0152`. |
+| `COFDetector` | anomaly detection | Tang, Chen, Fu & Cheung, PAKDD 2002 | LOF | Inferior to LOF: median ROC AUC −0.014, worse on 27 of 46, 10 severe losses, with 20 neighbours for both. Code: `a23fca1`. |
+| `StabilitySelectionRegressor` | regression | Meinshausen & Bühlmann, JRSS-B 2010 | Lasso | Inferior to the lasso with CV: median R² −0.224, worse on 46 of 52, at the paper's settings (threshold 0.6, E[V] = 1, weakness 0.5) with an OLS refit. It controls false selections and keeps only a few variables, which costs much prediction accuracy. Code: `a23fca1`. |
 | `ArcGVClassifier` | classification | Breiman, Neural Computation 1999 | AdaBoost | Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found does not improve test error. Code: `92f6a53`. |
 | `HuberAdaptiveLassoCV` | regression | Lambert-Lacroix & Zwald, Electronic Journal of Statistics 2011 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 16 of 52, 7 severe losses, with Huber's M = 1.345, a concomitant scale and the penalty chosen by 5-fold CV. Code: `92f6a53`. |
 | `ProjectionPursuitRegressor` | regression | Friedman & Stuetzle, JASA 1981 | P-spline GAM | Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather than the paper's supersmoother. Code: `2ebc37e`. |

@@ -13,7 +13,6 @@ from ._sparse_variants import (
     AdaptiveElasticNetCV,
     NonNegativeGarroteCV,
 )
-from ._stability import StabilitySelectionRegressor
 
 __all__ = [
     "AdaptiveElasticNetCV",
@@ -32,6 +31,5 @@ __all__ = [
     "PSplineGAMRegressor",
     "RelaxedLasso",
     "RelaxedLassoCV",
-    "StabilitySelectionRegressor",
     "TwinBoostRegressor",
 ]

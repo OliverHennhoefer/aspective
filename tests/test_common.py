@@ -38,7 +38,6 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
-    StabilitySelectionRegressor,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -83,7 +82,6 @@ ESTIMATORS = [
     HubnessFuzzyKNNClassifier(),
     ModestAdaBoostClassifier(n_estimators=10, random_state=0),
     GainRatioWeightedNB(),
-    StabilitySelectionRegressor(n_subsamples=10, random_state=0),
     HorseshoeRegressor(n_samples=50, n_burnin=10, random_state=0),
     ForestRCClassifier(n_estimators=5, random_state=0),
     HHCARTClassifier(random_state=0),

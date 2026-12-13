@@ -149,6 +149,13 @@ ENTRIES = [
           "Isolation Forest", "included", "extended-iforest"),
 
     # Removed by the gate. The code is in the git history at the commit named.
+    Entry("COFDetector", AD, "Tang, Chen, Fu & Cheung, PAKDD 2002", "LOF", "removed",
+          note="Inferior to LOF: median ROC AUC −0.014, worse on 27 of 46, 10 severe losses, with 20 "
+               "neighbours for both. Code: `a23fca1`."),
+    Entry("StabilitySelectionRegressor", REG, "Meinshausen & Bühlmann, JRSS-B 2010", "Lasso", "removed",
+          note="Inferior to the lasso with CV: median R² −0.224, worse on 46 of 52, at the paper's settings "
+               "(threshold 0.6, E[V] = 1, weakness 0.5) with an OLS refit. It controls false selections "
+               "and keeps only a few variables, which costs much prediction accuracy. Code: `a23fca1`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "

@@ -323,6 +323,13 @@ Ten more candidates. `KNCNClassifier` is significantly better than k-NN
 with the same 5 neighbours. `HubnessFuzzyKNNClassifier` is non-inferior to
 k-NN, `GainRatioWeightedNB` to naive Bayes, `ModestAdaBoostClassifier` to
 AdaBoost, `HorseshoeRegressor` to the lasso and `FastABODDetector` to LOF.
+These failed at their papers' settings and were removed (code at
+`a23fca1`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `COFDetector` | Tang, Chen, Fu & Cheung, PAKDD 2002 | inferior to LOF (median ROC AUC −0.014, worse on 27 of 46) |
+| `StabilitySelectionRegressor` | Meinshausen & Bühlmann, JRSS-B 2010 | inferior to the lasso (median R² −0.224, worse on 46 of 52); it selects for error control, not prediction |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

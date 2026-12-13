@@ -7,7 +7,6 @@ from sklearn.ensemble import IsolationForest
 from sklearn.metrics import roc_auc_score
 
 from aspective.anomaly import (
-    COFDetector,
     ExtendedIsolationForestDetector,
     FastABODDetector,
     LeSiNNDetector,
@@ -21,7 +20,6 @@ DETECTORS = [
     LeSiNNDetector(random_state=0),
     ExtendedIsolationForestDetector(n_estimators=50, random_state=0),
     RBDADetector(),
-    COFDetector(),
     FastABODDetector(),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
@@ -30,7 +28,6 @@ LEAVE_ONE_OUT = (
     RSHashDetector,
     LeSiNNDetector,
     RBDADetector,
-    COFDetector,
     FastABODDetector,
 )
 
@@ -170,14 +167,6 @@ def test_rbda_scores_are_mean_ranks_in_the_neighbours_lists():
         # Rank of i in p's list: 1 + points strictly closer to p than i is.
         expected.append(np.mean([1 + np.sum(D[p] < D[p, i] - 1e-12) for p in neighbours]))
     np.testing.assert_allclose(model.decision_scores_, expected)
-
-
-def test_cof_scores_a_point_off_a_line_above_points_on_it():
-    t = np.linspace(0, 10, 200)
-    line = np.column_stack([t, 0.5 * t])
-    off = np.array([[5.0, 4.0]])
-    model = COFDetector(n_neighbors=10).fit(np.vstack([line, off]))
-    assert model.decision_scores_[-1] > np.percentile(model.decision_scores_[:-1], 99)
 
 
 def test_fastabod_detects_planted_outliers(planted):

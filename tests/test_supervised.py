@@ -48,7 +48,6 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
-    StabilitySelectionRegressor,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -1338,15 +1337,6 @@ def test_gain_ratio_nb_weights_informative_features_up():
     model = GainRatioWeightedNB().fit(X, y)
     assert model.weights_[0] > 1 > model.weights_[1]
     assert model.weights_.mean() == pytest.approx(1.0)
-
-
-def test_stability_selection_keeps_strong_variables_only():
-    rng = np.random.default_rng(5)
-    X = rng.normal(size=(300, 50))
-    y = 3 * X[:, 0] - 2 * X[:, 1] + rng.normal(size=300)
-    model = StabilitySelectionRegressor(random_state=0).fit(X, y)
-    assert set(model.support_.tolist()) == {0, 1}
-    np.testing.assert_allclose(model.coef_[[0, 1]], [3, -2], atol=0.3)
 
 
 def test_horseshoe_shrinks_noise_and_keeps_large_effects():

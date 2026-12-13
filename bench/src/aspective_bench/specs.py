@@ -40,7 +40,6 @@ from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
-    COFDetector,
     FastABODDetector,
     ExtendedIsolationForestDetector,
     LeSiNNDetector,
@@ -68,7 +67,6 @@ from aspective.ensemble import (
 )
 from aspective.linear_model import (
     HorseshoeRegressor,
-    StabilitySelectionRegressor,
     AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
@@ -792,29 +790,12 @@ BENCHMARKS = [
         notes="Both use the same 5-bin quantile discretization and Laplace smoothing.",
     ),
     Benchmark(
-        name="stability-selection",
-        candidate=("Stability selection + OLS", lambda: scaled(StabilitySelectionRegressor(random_state=0))),
-        predecessors=dict([LASSO_CV]),
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="100 random halves, randomized lasso with weakness 0.5, threshold 0.6 and E[V] = 1, "
-              "the paper's recommended settings; the selected variables are refitted by OLS.",
-    ),
-    Benchmark(
         name="horseshoe",
         candidate=("Horseshoe (posterior mean)", lambda: scaled(HorseshoeRegressor(random_state=0))),
         predecessors=dict([LASSO_CV]),
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="Standardized inputs. 500 burn-in and 1000 kept Gibbs draws; no tuning.",
-    ),
-    Benchmark(
-        name="cof",
-        candidate=("COF (k=20)", lambda: scaled(COFDetector())),
-        predecessors=dict([LOF]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="Standardized inputs; 20 neighbours for both.",
     ),
     Benchmark(
         name="fastabod",
