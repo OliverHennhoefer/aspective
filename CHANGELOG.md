@@ -107,6 +107,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   least-squares SVM (Suykens & Vandewalle 1999) with C chosen by exact
   leave-one-out error, is non-inferior to an RBF SVM with C tuned by
   3-fold CV on the 68 classification datasets.
+- Ninth wave. `linear_model.LogFLogisticRegression`, logistic regression
+  with log-F(1,1) priors (Greenland & Mansournia, Statistics in Medicine
+  2015), has a significantly lower Brier score than maximum likelihood on
+  the 31 binary datasets. Two simple detectors are significantly better
+  than LOF on the 46 anomaly datasets: `anomaly.KNNDistanceDetector`, the
+  distance to the k-th nearest neighbour (Ramaswamy, Rastogi & Shim, SIGMOD
+  2000), and `anomaly.HBOSDetector`, histogram-based outlier scores
+  (Goldstein & Dengel 2012). Non-inferior to their baselines:
+  `naive_bayes.ModelAveragedNB`, exact model averaging over selective naive
+  Bayes models (Dash & Cooper, ICML 2002), to naive Bayes;
+  `ensemble.OrderedBaggingClassifier` (Martínez-Muñoz & Suárez, ICML 2006),
+  which keeps 40 of 200 bagged trees, to the full bagging ensemble; and
+  `linear_model.DantzigSelectorCV` (Candès & Tao 2007) and
+  `linear_model.BayesianLassoRegressor` (Park & Casella, JASA 2008) to the
+  lasso on the 52 regression datasets.
 
 ### Fixed
 

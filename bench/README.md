@@ -332,6 +332,15 @@ These failed at their papers' settings and were removed (code at
 | `COFDetector` | Tang, Chen, Fu & Cheung, PAKDD 2002 | inferior to LOF (median ROC AUC −0.014, worse on 27 of 46) |
 | `StabilitySelectionRegressor` | Meinshausen & Bühlmann, JRSS-B 2010 | inferior to the lasso (median R² −0.224, worse on 46 of 52); it selects for error control, not prediction |
 
+### Ninth wave
+
+Ten more candidates. `LogFLogisticRegression` is significantly better than
+maximum-likelihood logistic regression (Brier score), and
+`KNNDistanceDetector` and `HBOSDetector` are significantly better than LOF.
+`ModelAveragedNB` is non-inferior to naive Bayes, `OrderedBaggingClassifier`
+to bagging with five times as many trees, and `DantzigSelectorCV` and
+`BayesianLassoRegressor` to the lasso.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

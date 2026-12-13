@@ -19,6 +19,7 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
 from sklearn.ensemble import (
     AdaBoostClassifier,
+    BaggingClassifier,
     BaggingRegressor,
     ExtraTreesClassifier,
     ExtraTreesRegressor,
@@ -40,6 +41,9 @@ from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
+    CBLOFDetector,
+    HBOSDetector,
+    KNNDistanceDetector,
     FastABODDetector,
     ExtendedIsolationForestDetector,
     LeSiNNDetector,
@@ -47,11 +51,13 @@ from aspective.anomaly import (
     RSHashDetector,
 )
 from aspective.discriminant_analysis import (
+    DiagonalLDA,
     FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    OrderedBaggingClassifier,
     ModestAdaBoostClassifier,
     ForestRCClassifier,
     RotBoostClassifier,
@@ -66,6 +72,9 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    BayesianLassoRegressor,
+    DantzigSelectorCV,
+    LogFLogisticRegression,
     HorseshoeRegressor,
     AdaptiveElasticNetCV,
     AdaptiveLassoCV,
@@ -82,6 +91,7 @@ from aspective.linear_model import (
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    ModelAveragedNB,
     GainRatioWeightedNB,
     LazyEliminationAODEClassifier,
     SelectiveKDBClassifier,
@@ -100,6 +110,7 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
+    GLVQClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     AdaptiveKNNClassifier,
@@ -816,6 +827,98 @@ BENCHMARKS = [
               "The SVM picks C from 0.1 to 100 by inner 3-fold CV; the LS-SVM picks its C from 11 "
               "values between 0.01 and 1000 by exact leave-one-out error. Multiclass: one versus one "
               "for the SVM, one versus rest for the LS-SVM.",
+    ),
+    Benchmark(
+        name="diagonal-lda",
+        candidate=("Diagonal LDA", lambda: scaled(DiagonalLDA())),
+        predecessors={"LDA": LinearDiscriminantAnalysis},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both estimate class priors from the data; diagonal LDA keeps only the pooled "
+              "within-class variances. LDA at scikit-learn's defaults (SVD solver).",
+    ),
+    Benchmark(
+        name="logf-logistic",
+        candidate=("log-F(1,1) logistic", lambda: scaled(LogFLogisticRegression())),
+        predecessors=dict([ML_LOGISTIC]),
+        references={"Firth": firth()},
+        suite="pmlb-binary",
+        metric="brier",
+        notes="Features standardized for every model; log-F(1,1) priors on every coefficient "
+              "but the intercept, the paper's default.",
+    ),
+    Benchmark(
+        name="ordered-bagging",
+        candidate=("Ordered bagging (40 of 200)", lambda: OrderedBaggingClassifier(
+            n_estimators=N_TREES, keep_fraction=0.2, random_state=0)),
+        predecessors={"Bagging (200 trees)": lambda: BaggingClassifier(
+            DecisionTreeClassifier(), n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The same pool of 200 bagged unpruned trees; orientation ordering on the training "
+              "data keeps the first 20%, as in the paper.",
+    ),
+    Benchmark(
+        name="glvq",
+        candidate=("GLVQ (5 prototypes per class)", lambda: scaled(GLVQClassifier(random_state=0))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs. GLVQ starts from 5 k-means prototypes per class and minimizes "
+              "the sigmoid cost with L-BFGS.",
+    ),
+    Benchmark(
+        name="model-averaged-nb",
+        candidate=("Model-averaged NB (5 bins)", lambda: ModelAveragedNB(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        references={"Selective NB (5 bins)": lambda: SelectiveNaiveBayes(n_bins=5)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing; uniform "
+              "Dirichlet priors and a prior link probability of 0.5, as in the paper.",
+    ),
+    Benchmark(
+        name="bayesian-lasso",
+        candidate=("Bayesian lasso (posterior mean)", lambda: scaled(BayesianLassoRegressor(random_state=0))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs. 500 burn-in and 1000 kept Gibbs draws; Gamma(1, 1.78) "
+              "hyperprior on lambda^2, the paper's.",
+    ),
+    Benchmark(
+        name="dantzig-selector",
+        candidate=("Dantzig selector (CV)", lambda: scaled(DantzigSelectorCV(cv=5))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs; both pick their bound by 5-fold CV over a geometric grid.",
+    ),
+    Benchmark(
+        name="knn-outlier",
+        candidate=("k-th NN distance (k=5)", lambda: scaled(KNNDistanceDetector(n_neighbors=5))),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; distance to the 5th neighbour as the score, PyOD's default k; "
+              "LOF with its default 20.",
+    ),
+    Benchmark(
+        name="hbos",
+        candidate=("HBOS", lambda: scaled(HBOSDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; static histograms with sqrt(n) bins per feature, as in the paper.",
+    ),
+    Benchmark(
+        name="cblof",
+        candidate=("CBLOF", lambda: scaled(CBLOFDetector(random_state=0))),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; k-means with 8 clusters, PyOD's default (the paper clusters with "
+              "Squeezer); alpha = 0.9 and beta = 5, the paper's values.",
     ),
 ]
 

@@ -24,4 +24,6 @@ Tree ensembles and boosting variants.
 
 ::: aspective.ensemble.ForestRCClassifier
 
+::: aspective.ensemble.OrderedBaggingClassifier
+
 ::: aspective.ensemble.ModestAdaBoostClassifier

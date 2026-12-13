@@ -23,6 +23,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Naive Bayes | [`WANBIAClassifier`][aspective.naive_bayes.WANBIAClassifier] | Redundant or irrelevant features: one weight per feature, fitted to the conditional likelihood, stops correlated features from being counted several times | superior |
 | Naive Bayes | [`LocallyWeightedNBClassifier`][aspective.naive_bayes.LocallyWeightedNBClassifier] | Larger data where the dependence between features changes across the feature space: a naive Bayes model is fitted to each query's 50 nearest neighbours | superior |
 | Naive Bayes | [`GainRatioWeightedNB`][aspective.naive_bayes.GainRatioWeightedNB] | Features that differ much in relevance: each is weighted by its gain ratio, in closed form | non-inferior |
+| Naive Bayes | [`ModelAveragedNB`][aspective.naive_bayes.ModelAveragedNB] | Irrelevant features without a search: the exact average over all 2^p feature subsets, in closed form at the cost of one naive Bayes | non-inferior |
 | Naive Bayes | [`SelectiveNaiveBayes`][aspective.naive_bayes.SelectiveNaiveBayes] | Redundant or irrelevant features: forward selection keeps only the features that improve accuracy | superior |
 | Naive Bayes | [`HiddenNaiveBayesClassifier`][aspective.naive_bayes.HiddenNaiveBayesClassifier] | Correlated features and one model with AODE's table sizes; each feature's hidden parent weights the others by conditional mutual information | superior |
 | Naive Bayes or CART | [`NBTreeClassifier`][aspective.naive_bayes.NBTreeClassifier] | Larger data where naive Bayes stops improving: a tree splits only where that helps naive Bayes, and every leaf still uses all features | superior to naive Bayes, non-inferior to CART |
@@ -39,6 +40,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Random forest | [`RotationForestClassifier`][aspective.ensemble.RotationForestClassifier] | Continuous features with informative linear combinations, where axis-parallel splits need many cuts | non-inferior |
 | Random forest (binary) | [`ObliqueRandomForestClassifier`][aspective.ensemble.ObliqueRandomForestClassifier] | Correlated features whose combinations separate the classes: each split is a ridge regression on the node's random feature subset, not a single feature | non-inferior |
 | Random forest | [`ForestRCClassifier`][aspective.ensemble.ForestRCClassifier] | Few informative features, each weak alone: splits on random linear combinations of three features give the forest more diverse trees | non-inferior |
+| Bagging | [`OrderedBaggingClassifier`][aspective.ensemble.OrderedBaggingClassifier] | A smaller, faster bagging ensemble: the fifth of a 200-tree pool whose trees best complement each other on the training data | non-inferior |
 | AdaBoost | [`LogitBoostClassifier`][aspective.ensemble.LogitBoostClassifier] | Noisy labels, or when you need class probabilities; AdaBoost's exponential loss overreacts to misclassified points | non-inferior |
 | AdaBoost | [`GentleAdaBoostClassifier`][aspective.ensemble.GentleAdaBoostClassifier] | Two classes, when you want bounded, stable boosting steps and a score that estimates half the log-odds | non-inferior |
 | AdaBoost (binary) | [`ModestAdaBoostClassifier`][aspective.ensemble.ModestAdaBoostClassifier] | Noisy labels: each tree's leaf votes are discounted where the ensemble already classifies well, so late rounds make small corrections | non-inferior |
@@ -50,6 +52,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | CART | [`HHCARTClassifier`][aspective.tree.HHCARTClassifier] | Class boundaries along feature combinations: each split is axis-parallel after a Householder reflection onto a class's main direction | non-inferior |
 | Logistic regression | [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] | Small samples, rare events or complete separation, where maximum likelihood is biased or diverges | non-inferior |
 | Logistic regression | [`CauchyLogisticRegression`][aspective.linear_model.CauchyLogisticRegression] | A default weakly informative prior that keeps coefficients finite under separation and stabilizes small samples | superior |
+| Logistic regression | [`LogFLogisticRegression`][aspective.linear_model.LogFLogisticRegression] | Sparse data or separation with the intercept left unpenalized: log-F(1,1) priors, fitted as maximum likelihood on one pseudo-record per coefficient | superior |
 | SVM (RBF) | [`LSSVMClassifier`][aspective.svm.LSSVMClassifier] | Small and medium data where C should be chosen exactly: one linear solve per C and closed-form leave-one-out error, instead of refits | non-inferior |
 
 ## Regression
@@ -63,6 +66,8 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Lasso | [`NonconvexPenaltyRegression`][aspective.linear_model.NonconvexPenaltyRegression], [`NonconvexPenaltyRegressionCV`][aspective.linear_model.NonconvexPenaltyRegressionCV] | MCP or SCAD: nearly unbiased estimates of large coefficients and fewer noise variables | non-inferior |
 | Lasso | [`Bolasso`][aspective.linear_model.Bolasso] | Variable selection that holds up under correlated features, by keeping only variables chosen on every bootstrap replicate | non-inferior |
 | Lasso | [`HorseshoeRegressor`][aspective.linear_model.HorseshoeRegressor] | A few large effects among many negligible ones and no penalty to tune: the horseshoe prior shrinks noise to zero and leaves large effects nearly untouched | non-inferior |
+| Lasso | [`BayesianLassoRegressor`][aspective.linear_model.BayesianLassoRegressor] | The lasso's Laplace prior with no penalty to tune: the posterior is sampled by Gibbs and the penalty gets a hyperprior | non-inferior |
+| Lasso | [`DantzigSelectorCV`][aspective.linear_model.DantzigSelectorCV] | Many features relative to samples: the smallest l1 norm whose residual is nearly uncorrelated with every feature, a linear program | non-inferior |
 | Lasso | [`L2BoostRegressor`][aspective.linear_model.L2BoostRegressor] | Smoother coefficient paths than the lasso when features are strongly correlated | non-inferior |
 | L2 boosting | [`TwinBoostRegressor`][aspective.linear_model.TwinBoostRegressor] | Sparse signals: a second boosting run, steered by the first, selects fewer noise features | non-inferior |
 | Linear regression or CART | [`MARSRegressor`][aspective.linear_model.MARSRegressor] | Nonlinear effects and interactions, with a model you can still read term by term | superior |
@@ -82,4 +87,6 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Isolation Forest or the k-NN detector | [`LeSiNNDetector`][aspective.anomaly.LeSiNNDetector] | Large data or clustered outliers that mask each other; tiny random subsamples make it fast and robust | non-inferior |
 | LOF | [`RBDADetector`][aspective.anomaly.RBDADetector] | Clusters of different density next to each other: ranks among the neighbours' lists replace distances | non-inferior |
 | LOF | [`FastABODDetector`][aspective.anomaly.FastABODDetector] | Many features, where distances lose contrast: angles to the nearest neighbours vary little for an outlier | non-inferior |
+| LOF | [`KNNDistanceDetector`][aspective.anomaly.KNNDistanceDetector] | A simple, strong default for global outliers: the score is the distance to the k-th nearest neighbour | superior |
+| LOF | [`HBOSDetector`][aspective.anomaly.HBOSDetector] | Large data where speed matters: one histogram per feature, so fitting and scoring take linear time; features are treated as independent | superior |
 | Isolation Forest or subspace detectors | [`RSHashDetector`][aspective.anomaly.RSHashDetector] | Outliers that show up only in some feature subsets; linear time with randomized subspace grids | non-inferior |

@@ -9,6 +9,7 @@ from ._logitboost import LogitBoostClassifier
 from ._modestboost import ModestAdaBoostClassifier
 from ._multiboost import MultiBoostClassifier
 from ._oblique_forest import ObliqueRandomForestClassifier
+from ._ordered_bagging import OrderedBaggingClassifier
 from ._rotation_forest import RotationForestClassifier
 from ._rotboost import RotBoostClassifier
 
@@ -23,6 +24,7 @@ __all__ = [
     "ModestAdaBoostClassifier",
     "MultiBoostClassifier",
     "ObliqueRandomForestClassifier",
+    "OrderedBaggingClassifier",
     "RotBoostClassifier",
     "RotationForestClassifier",
 ]

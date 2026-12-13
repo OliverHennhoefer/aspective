@@ -15,4 +15,8 @@ ensembles and thresholding.
 
 ::: aspective.anomaly.FastABODDetector
 
+::: aspective.anomaly.KNNDistanceDetector
+
+::: aspective.anomaly.HBOSDetector
+
 ::: aspective.anomaly.ExtendedIsolationForestDetector

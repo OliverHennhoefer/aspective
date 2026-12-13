@@ -1,10 +1,13 @@
 from ._adaptive_lasso import AdaptiveLasso, AdaptiveLassoCV
+from ._bayesian_lasso import BayesianLassoRegressor
 from ._bolasso import Bolasso
 from ._boosting_variants import PSplineBoostRegressor, TwinBoostRegressor
 from ._cauchy_logistic import CauchyLogisticRegression
+from ._dantzig import DantzigSelectorCV
 from ._firth import FirthLogisticRegression
 from ._horseshoe import HorseshoeRegressor
 from ._l2boost import L2BoostRegressor
+from ._logf_logistic import LogFLogisticRegression
 from ._mars import MARSRegressor
 from ._nonconvex import NonconvexPenaltyRegression, NonconvexPenaltyRegressionCV
 from ._pspline_gam import PSplineGAMRegressor
@@ -18,11 +21,14 @@ __all__ = [
     "AdaptiveElasticNetCV",
     "AdaptiveLasso",
     "AdaptiveLassoCV",
+    "BayesianLassoRegressor",
     "Bolasso",
     "CauchyLogisticRegression",
+    "DantzigSelectorCV",
     "FirthLogisticRegression",
     "HorseshoeRegressor",
     "L2BoostRegressor",
+    "LogFLogisticRegression",
     "MARSRegressor",
     "NonNegativeGarroteCV",
     "NonconvexPenaltyRegression",

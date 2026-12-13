@@ -40,3 +40,5 @@ keeps them continuous.
 ::: aspective.naive_bayes.LazyEliminationAODEClassifier
 
 ::: aspective.naive_bayes.GainRatioWeightedNB
+
+::: aspective.naive_bayes.ModelAveragedNB

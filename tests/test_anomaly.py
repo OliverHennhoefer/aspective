@@ -7,8 +7,11 @@ from sklearn.ensemble import IsolationForest
 from sklearn.metrics import roc_auc_score
 
 from aspective.anomaly import (
+    CBLOFDetector,
     ExtendedIsolationForestDetector,
     FastABODDetector,
+    HBOSDetector,
+    KNNDistanceDetector,
     LeSiNNDetector,
     RBDADetector,
     RSHashDetector,
@@ -21,6 +24,9 @@ DETECTORS = [
     ExtendedIsolationForestDetector(n_estimators=50, random_state=0),
     RBDADetector(),
     FastABODDetector(),
+    KNNDistanceDetector(),
+    HBOSDetector(),
+    CBLOFDetector(random_state=0),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
 # so decision_function on the training data differs from decision_scores_.
@@ -29,6 +35,7 @@ LEAVE_ONE_OUT = (
     LeSiNNDetector,
     RBDADetector,
     FastABODDetector,
+    KNNDistanceDetector,
 )
 
 
@@ -63,7 +70,11 @@ def test_pyod_contract(detector, planted):
     np.testing.assert_allclose(proba.sum(axis=1), 1.0)
 
 
-@pytest.mark.parametrize("detector", DETECTORS, ids=repr)
+# CBLOF weights scores by cluster size, so outliers that k-means puts in small clusters
+# score low; it has its own test below.
+@pytest.mark.parametrize(
+    "detector", [d for d in DETECTORS if not isinstance(d, CBLOFDetector)], ids=repr
+)
 def test_detects_planted_outliers(detector, planted):
     X, y = planted
     model = clone(detector).fit(X)
@@ -175,3 +186,18 @@ def test_fastabod_detects_planted_outliers(planted):
     assert roc_auc_score(y, model.decision_scores_) > 0.9
     # The score is the negated angle-based outlier factor: inliers see neighbours in all directions.
     assert model.decision_scores_[y == 0].mean() < model.decision_scores_[y == 1].mean()
+
+
+def test_cblof_detects_a_small_outlying_cluster():
+    rng = np.random.RandomState(0)
+    centres = np.array([[0, 0], [8, 0], [0, 8]])
+    inliers = np.vstack([c + rng.randn(150, 2) for c in centres])
+    outliers = np.array([5.0, 5.0]) + 0.3 * rng.randn(10, 2)
+    X = np.vstack([inliers, outliers])
+    y = np.r_[np.zeros(len(inliers)), np.ones(len(outliers))]
+    plain = CBLOFDetector(n_clusters=4, use_weights=False, random_state=0).fit(X)
+    assert roc_auc_score(y, plain.decision_scores_) > 0.95
+    # The paper's score multiplies the same distances by the size of the point's cluster.
+    weighted = CBLOFDetector(n_clusters=4, random_state=0).fit(X)
+    sizes = weighted.cluster_sizes_[weighted._kmeans.labels_]
+    np.testing.assert_allclose(weighted.decision_scores_, sizes * plain.decision_scores_)

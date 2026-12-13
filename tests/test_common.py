@@ -3,6 +3,7 @@
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
 from aspective.discriminant_analysis import (
+    DiagonalLDA,
     FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
@@ -18,6 +19,7 @@ from aspective.ensemble import (
     ModestAdaBoostClassifier,
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
+    OrderedBaggingClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
 )
@@ -25,11 +27,14 @@ from aspective.linear_model import (
     AdaptiveElasticNetCV,
     AdaptiveLasso,
     AdaptiveLassoCV,
+    BayesianLassoRegressor,
     Bolasso,
     CauchyLogisticRegression,
+    DantzigSelectorCV,
     FirthLogisticRegression,
     HorseshoeRegressor,
     L2BoostRegressor,
+    LogFLogisticRegression,
     MARSRegressor,
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
@@ -50,6 +55,7 @@ from aspective.naive_bayes import (
     KDBClassifier,
     LazyEliminationAODEClassifier,
     LocallyWeightedNBClassifier,
+    ModelAveragedNB,
     NBTreeClassifier,
     SelectiveKDBClassifier,
     SelectiveNaiveBayes,
@@ -63,6 +69,7 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     FuzzyKNNClassifier,
+    GLVQClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     LocalMeanKNNClassifier,
@@ -78,6 +85,13 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
+    DiagonalLDA(),
+    LogFLogisticRegression(),
+    OrderedBaggingClassifier(n_estimators=10, random_state=0),
+    GLVQClassifier(n_prototypes_per_class=2, random_state=0),
+    ModelAveragedNB(),
+    BayesianLassoRegressor(n_samples=50, n_burnin=10, random_state=0),
+    DantzigSelectorCV(n_lambdas=5, cv=3),
     LSSVMClassifier(),
     KNCNClassifier(),
     HubnessFuzzyKNNClassifier(),

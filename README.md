@@ -101,6 +101,7 @@ says which variant helps when.
 | `naive_bayes.SelectiveKDBClassifier` | KDB | Martínez, Webb, Chen & Zaidi, JMLR 2016 |
 | `naive_bayes.LazyEliminationAODEClassifier` | AODE | Zheng & Webb, ICML 2006 |
 | `naive_bayes.GainRatioWeightedNB` | Naive Bayes | Zhang & Sheng, ICDM 2004 |
+| `naive_bayes.ModelAveragedNB` | Naive Bayes | Dash & Cooper, ICML 2002 |
 | `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
@@ -118,6 +119,8 @@ says which variant helps when.
 | `neighbors.HubnessFuzzyKNNClassifier` | k-NN | Tomašev, Radovanović, Mladenić & Ivanović, IJMLC 2014 |
 | `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
 | `anomaly.FastABODDetector` | LOF | Kriegel, Schubert & Zimek, KDD 2008 |
+| `anomaly.KNNDistanceDetector` | LOF | Ramaswamy, Rastogi & Shim, SIGMOD 2000 |
+| `anomaly.HBOSDetector` | LOF | Goldstein & Dengel, KI 2012 |
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
 | `ensemble.RotBoostClassifier` | AdaBoost, Rotation Forest | Zhang & Zhang, Pattern Recognition Letters 2008 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
@@ -129,6 +132,7 @@ says which variant helps when.
 | `ensemble.MadaBoostClassifier` | AdaBoost | Domingo & Watanabe, COLT 2000 |
 | `ensemble.ObliqueRandomForestClassifier` | Random forest | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 |
 | `ensemble.ForestRCClassifier` | Random forest | Breiman, Machine Learning 2001 |
+| `ensemble.OrderedBaggingClassifier` | Bagging | Martínez-Muñoz & Suárez, ICML 2006 |
 | `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `svm.LSSVMClassifier` | SVM | Suykens & Vandewalle, Neural Processing Letters 1999 |
@@ -137,11 +141,14 @@ says which variant helps when.
 | `tree.HHCARTClassifier` | CART | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 |
 | `linear_model.FirthLogisticRegression` | Logistic regression | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 (FLIC/FLAC) |
 | `linear_model.CauchyLogisticRegression` | Logistic regression | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 |
+| `linear_model.LogFLogisticRegression` | Logistic regression | Greenland & Mansournia, Statistics in Medicine 2015 |
 | `linear_model.RelaxedLasso`, `RelaxedLassoCV` | Lasso | Meinshausen, CSDA 2007 |
 | `linear_model.AdaptiveLasso`, `AdaptiveLassoCV` | Lasso | Zou, JASA 2006 |
 | `linear_model.NonconvexPenaltyRegression`, `NonconvexPenaltyRegressionCV` (MCP, SCAD) | Lasso | Zhang, Annals of Statistics 2010; Fan & Li, JASA 2001 |
 | `linear_model.Bolasso` | Lasso (variable selection) | Bach, ICML 2008 |
 | `linear_model.HorseshoeRegressor` | Lasso | Carvalho, Polson & Scott, Biometrika 2010 |
+| `linear_model.BayesianLassoRegressor` | Lasso | Park & Casella, JASA 2008 |
+| `linear_model.DantzigSelectorCV` | Lasso | Candès & Tao, Annals of Statistics 2007 |
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |
 | `linear_model.PSplineGAMRegressor` | Linear regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 |
