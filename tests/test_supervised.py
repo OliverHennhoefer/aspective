@@ -46,7 +46,7 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor
+from aspective.neighbors import DANNClassifier, LoessRegressor, ModelAdjustedNeighborsRegressor
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -914,3 +914,53 @@ def test_nbtree_cv_from_counts_matches_refitting():
         scores = log_prior + log_cond[flat[folds == f]].sum(axis=1)
         expected += np.sum(scores.argmax(axis=1) == y[folds == f])
     assert _nb_cv_correct(flat, y, folds, 5, card.sum(), 3, card_of_value, 1.0) == expected
+
+
+# --- Model-adjusted neighbours ---------------------------------------------------
+
+
+def test_model_adjusted_neighbors_shifts_each_neighbour_by_the_model():
+    from sklearn.linear_model import LinearRegression
+
+    rng = np.random.RandomState(0)
+    X = rng.uniform(0, 10, size=(200, 2))
+    y = 3 * X[:, 0] + np.sin(X[:, 1]) + 0.1 * rng.randn(200)
+    X_new = rng.uniform(0, 10, size=(20, 2))
+    model = ModelAdjustedNeighborsRegressor(LinearRegression()).fit(X, y)
+    lin = LinearRegression().fit(X, y)
+    scaled = (X - X.min(axis=0)) / np.ptp(X, axis=0)
+    scaled_new = (X_new - X.min(axis=0)) / np.ptp(X, axis=0)
+    dist = np.abs(scaled_new[:, None, :] - scaled[None, :, :]).sum(axis=2)
+    nearest = np.argsort(dist, axis=1)[:, :3]
+    adjusted = y[nearest] - (lin.predict(X)[nearest] - lin.predict(X_new)[:, None])
+    np.testing.assert_allclose(model.predict(X_new), adjusted.mean(axis=1))
+
+
+def test_model_adjusted_neighbors_beats_both_parts_on_trend_plus_detail():
+    from sklearn.linear_model import LinearRegression
+    from sklearn.neighbors import KNeighborsRegressor
+
+    rng = np.random.RandomState(0)
+
+    def sample(n):
+        X = rng.uniform(0, 1, size=(n, 2))
+        return X, 10 * X[:, 0] + np.sin(12 * X[:, 1]) + 0.1 * rng.randn(n)
+
+    X, y = sample(400)
+    X_test, y_test = sample(2000)
+    composite = ModelAdjustedNeighborsRegressor(LinearRegression()).fit(X, y)
+    linear = LinearRegression().fit(X, y)
+    knn = KNeighborsRegressor(3, p=1).fit(X, y)
+    def mse(model):
+        return np.mean((model.predict(X_test) - y_test) ** 2)
+
+    # The model removes the trend k-NN smears across neighbours; the
+    # neighbours restore the sine the linear model misses.
+    assert mse(composite) < 0.1 * mse(linear)
+    assert mse(composite) < 0.75 * mse(knn)
+
+
+def test_model_adjusted_neighbors_defaults_to_m5():
+    X, y = make_regression(n_samples=100, n_features=3, random_state=0)
+    model = ModelAdjustedNeighborsRegressor().fit(X, y)
+    assert isinstance(model.estimator_, M5ModelTreeRegressor)
