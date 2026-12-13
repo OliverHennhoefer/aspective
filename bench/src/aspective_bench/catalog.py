@@ -118,6 +118,8 @@ ENTRIES = [
     Entry("MARSRegressor", REG, "Friedman, Annals of Statistics 1991", "Linear regression, CART", "included", "mars"),
     Entry("PSplineGAMRegressor", REG, "Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, "
           "Statistical Science 1996", "Linear regression", "included", "pspline-gam"),
+    Entry("PSplineBoostRegressor", REG, "Schmid & Hothorn, CSDA 2008", "P-spline GAM", "included",
+          "pspline-boost"),
     Entry("RelevanceVectorRegressor", REG, "Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003", "SVR",
           "included", "rvm-regression"),
     Entry("RSHashDetector", AD, "Sathe & Aggarwal, ICDM 2016", "Isolation Forest", "included", "rshash"),

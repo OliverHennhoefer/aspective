@@ -33,3 +33,5 @@ regression.
 ::: aspective.linear_model.NonNegativeGarroteCV
 
 ::: aspective.linear_model.TwinBoostRegressor
+
+::: aspective.linear_model.PSplineBoostRegressor

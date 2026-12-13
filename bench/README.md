@@ -287,8 +287,9 @@ are non-inferior to AdaBoost with depth-3 trees on the 31 binary datasets,
 `IteratedBaggingRegressor` to bagging on the 52 regression datasets.
 LPBoost and OC1 were dropped as too slow for the suite: LPBoost's linear
 programs before its benchmark, OC1's randomized hill climbing during it. Batch D, linear models: `AdaptiveElasticNetCV` is
-non-inferior to the elastic net, `NonNegativeGarroteCV` to the lasso and
-`TwinBoostRegressor` to L2 boosting. These failed at their papers' settings
+non-inferior to the elastic net, `NonNegativeGarroteCV` to the lasso,
+`TwinBoostRegressor` to L2 boosting and `PSplineBoostRegressor` to the
+P-spline GAM. These failed at their papers' settings
 and were removed (code at `ea6e213`):
 
 | Estimator | Paper | Result |

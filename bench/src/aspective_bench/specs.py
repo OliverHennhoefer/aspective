@@ -61,6 +61,8 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    PSplineBoostRegressor,
+    ProjectionPursuitRegressor,
     AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
@@ -649,6 +651,27 @@ BENCHMARKS = [
         metric="accuracy",
         notes="200 rounds of depth-3 trees for both, no shrinkage, as in the paper. Gentle AdaBoost is "
               "binary, as in the paper, so it runs on the binary suite.",
+    ),
+    Benchmark(
+        name="pspline-boost",
+        candidate=("P-spline boosting (CV)", lambda: scaled(PSplineBoostRegressor(cv=5))),
+        predecessors={"P-spline GAM": PSplineGAMRegressor},
+        references={"L2Boost (CV)": lambda: scaled(L2BoostRegressor(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="mboost's bbs defaults: cubic P-splines with 20 interior knots and 4 degrees of freedom, "
+              "learning rate 0.1; the number of steps (up to 1000) by 5-fold CV.",
+    ),
+    Benchmark(
+        name="ppr",
+        candidate=("Projection pursuit (tuned terms)", lambda: GridSearchCV(
+            ProjectionPursuitRegressor(random_state=0), {"n_terms": [1, 2, 3, 5]}, cv=3)),
+        predecessors={"P-spline GAM": PSplineGAMRegressor},
+        references=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The number of ridge functions is chosen from 1, 2, 3 or 5 by inner 3-fold CV; each "
+              "smoother is a cubic P-spline with its penalty chosen by GCV.",
     ),
 ]
 

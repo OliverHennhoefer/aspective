@@ -79,6 +79,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (Breiman, Technometrics 1995) to the lasso, and
   `linear_model.TwinBoostRegressor` (Bühlmann & Hothorn, Statistics and
   Computing 2010) to L2 boosting.
+- `linear_model.PSplineBoostRegressor`, component-wise P-spline boosting
+  (Schmid & Hothorn, CSDA 2008), non-inferior to the P-spline GAM on the 52
+  regression datasets.
 
 ### Fixed
 

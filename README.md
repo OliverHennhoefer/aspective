@@ -133,6 +133,7 @@ says which variant helps when.
 | `linear_model.AdaptiveElasticNetCV` | Elastic net | Zou & Zhang, Annals of Statistics 2009 |
 | `linear_model.NonNegativeGarroteCV` | Lasso | Breiman, Technometrics 1995 |
 | `linear_model.TwinBoostRegressor` | L2 boosting | Bühlmann & Hothorn, Statistics and Computing 2010 |
+| `linear_model.PSplineBoostRegressor` | P-spline GAM | Schmid & Hothorn, CSDA 2008 |
 | `anomaly.RSHashDetector` | Isolation Forest, subspace detectors | Sathe & Aggarwal, ICDM 2016 |
 | `anomaly.LeSiNNDetector` | Isolation Forest, k-NN detector | Pang, Ting & Albrecht, ICDM Workshops 2015 |
 | `anomaly.ExtendedIsolationForestDetector` | Isolation Forest | Hariri, Carrasco Kind & Brunner, IEEE TKDE 2021 |

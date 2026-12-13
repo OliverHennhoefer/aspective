@@ -53,6 +53,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | L2 boosting | [`TwinBoostRegressor`][aspective.linear_model.TwinBoostRegressor] | Sparse signals: a second boosting run, steered by the first, selects fewer noise features | non-inferior |
 | Linear regression or CART | [`MARSRegressor`][aspective.linear_model.MARSRegressor] | Nonlinear effects and interactions, with a model you can still read term by term | superior |
 | Linear regression | [`PSplineGAMRegressor`][aspective.linear_model.PSplineGAMRegressor] | Smooth nonlinear effects, one readable curve per feature | non-inferior |
+| P-spline GAM | [`PSplineBoostRegressor`][aspective.linear_model.PSplineBoostRegressor] | Many features of which only some matter: component-wise boosting selects and smooths them at once | non-inferior |
 | CART | [`M5ModelTreeRegressor`][aspective.tree.M5ModelTreeRegressor] | Piecewise-linear trends that a constant-leaf tree approximates by a staircase | superior |
 | k-NN regression | [`LoessRegressor`][aspective.neighbors.LoessRegressor] | Smooth signals, especially near the edges of the data where neighbour averages are biased | superior |
 | Random forest | [`LocalLinearForestRegressor`][aspective.ensemble.LocalLinearForestRegressor] | Smooth signals and extrapolation toward the edges of the data, where averaging forests are biased | non-inferior |
