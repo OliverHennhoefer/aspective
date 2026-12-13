@@ -67,7 +67,7 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, LoessRegressor, ModelAdjustedNeighborsRegressor
+from aspective.neighbors import DANNClassifier, LoessRegressor
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -440,16 +440,6 @@ BENCHMARKS = [
               "smoothing added). Plain naive Bayes keeps the 5 quantile bins of the other naive Bayes "
               "benchmarks; CART gets its leaf size as in the LMT benchmark. The first run, with 5 "
               "quantile bins in NBTree too, was superior to naive Bayes but inconclusive against CART.",
-    ),
-    Benchmark(
-        name="model-adjusted-knn",
-        candidate=("M5 + 3 instances", ModelAdjustedNeighborsRegressor),
-        predecessors={"M5 model tree": M5ModelTreeRegressor, "k-NN (tuned k)": knn_regression},
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="The paper's settings: M5 with its defaults as the model, 3 neighbours by Manhattan "
-              "distance on range-scaled features, adjusted targets averaged. k-NN picks k from five "
-              "values by inner 3-fold CV on standardized features.",
     ),
     Benchmark(
         name="gentle-adaboost",

@@ -235,6 +235,7 @@ fixed before it ran):
 | Estimator | Paper | Result |
 |---|---|---|
 | `PIDForestDetector` | Gopalan, Sharan & Wieder, NeurIPS 2019 | inferior to Isolation Forest (median ROC AUC −0.022, worse on 29 of 46); the retry scored held-out points outside the training range by widening their edge leaf instead of clipping them, and changed nothing (code at `bace773`) |
+| `ModelAdjustedNeighborsRegressor` | Quinlan, ICML 1993 | inferior to M5 (median R² −0.019, worse on 29 of 52, 18 severe losses), though non-inferior to k-NN with tuned k (code at `bfa2e46`) |
 | `RealAdaBoostClassifier` | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | inferior to AdaBoost (median accuracy −0.014, worse on 37 of 68, 11 severe losses, mostly on many-class datasets) (code at `93a6e75`) |
 | `RelevanceVectorClassifier` | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | inconclusive against an RBF SVM with tuned C (median accuracy −0.005, worse on 12 of 31, 4 severe losses against 1 severe win) (code at `93a6e75`) |
 

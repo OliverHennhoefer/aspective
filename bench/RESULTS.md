@@ -44,8 +44,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [mars](#mars) | MARS (additive) | CART (tuned leaf size) | 52 | 31 / 8 / 13 | +0.025 | 0.001 | 16 / 7 | superior | PASS |
 | [mcp](#mcp) | MCP (CV) | LassoCV | 52 | 0 / 47 / 5 | -0.000 | <0.001 | 0 / 1 | non-inferior | PASS |
 | [mda](#mda) | MDA (tuned) | LDA | 68 | 24 / 36 / 8 | +0.002 | <0.001 | 9 / 1 | superior | PASS |
-| [model-adjusted-knn](#model-adjusted-knn) | M5 + 3 instances | M5 model tree | 52 | 11 / 12 / 29 | -0.019 | 0.977 | 2 / 18 | inferior | **FAIL** |
-| [model-adjusted-knn](#model-adjusted-knn) | M5 + 3 instances | k-NN (tuned k) | 52 | 29 / 6 / 17 | +0.015 | 0.033 | 15 / 12 | non-inferior | **FAIL** |
 | [multiboost](#multiboost) | MultiBoost (depth 3) | AdaBoost (depth 3) | 68 | 20 / 34 / 14 | +0.003 | <0.001 | 3 / 2 | non-inferior | PASS |
 | [nbtree](#nbtree) | NBTree (MDL bins) | Naive Bayes (5 bins) | 68 | 49 / 13 / 6 | +0.036 | <0.001 | 31 / 2 | superior | PASS |
 | [nbtree](#nbtree) | NBTree (MDL bins) | CART (tuned leaf size) | 68 | 23 / 26 / 19 | +0.002 | 0.007 | 6 / 9 | non-inferior | PASS |
@@ -139,38 +137,37 @@ Not ranked, because they fail on more than a tenth of the datasets: QDA (35 of 6
 
 ### `pmlb-ctr23-regression`, R²
 
-28 models on 52 of 52 datasets (Nemenyi critical difference 5.99).
+27 models on 52 of 52 datasets (Nemenyi critical difference 5.75).
 
 | Rank | Model | Role | Average rank | Mean R² | Median R² |
 |---|---|---|---|---|---|
-| 1 | M5 model tree | candidate | 9.62 | 0.658 | 0.732 |
-| 2 | Local linear forest | candidate | 10.02 | 0.648 | 0.738 |
-| 3 | Extra trees | standard | 10.53 | 0.627 | 0.724 |
-| 4 | LOESS (tuned span) | candidate | 10.67 | 0.610 | 0.673 |
-| 5 | Gradient boosting | standard | 11.27 | 0.626 | 0.725 |
-| 6 | Random forest (leaf 5) | predecessor | 11.35 | 0.654 | 0.723 |
-| 7 | Random forest | standard | 11.60 | 0.641 | 0.718 |
-| 8 | Histogram gradient boosting | standard | 11.88 | 0.643 | 0.717 |
-| 9 | RVM | candidate | 12.37 | 0.606 | 0.667 |
-| 10 | MARS (additive) | candidate | 12.65 | 0.607 | 0.624 |
-| 11 | P-spline GAM | candidate | 12.78 | 0.582 | 0.666 |
-| 12 | SVR (tuned C) | predecessor | 12.88 | 0.615 | 0.644 |
-| 13 | SVR (RBF) | reference | 13.48 | 0.615 | 0.653 |
-| 14 | LassoCV | predecessor | 14.49 | 0.564 | 0.572 |
-| 15 | M5 + 3 instances | candidate | 14.90 | 0.575 | 0.701 |
-| 16 | Relaxed LassoCV | candidate | 15.38 | 0.564 | 0.569 |
-| 17 | RidgeCV | standard | 15.46 | 0.563 | 0.568 |
-| 18 | L2Boost (CV) | candidate | 16.02 | 0.562 | 0.559 |
-| 19 | Bolasso-S (0.9) | reference | 16.05 | 0.566 | 0.568 |
-| 20 | SCAD (CV) | candidate | 16.52 | 0.560 | 0.560 |
-| 21 | Linear regression | standard | 16.61 | 0.563 | 0.567 |
-| 22 | k-NN (tuned k) | predecessor | 16.66 | 0.598 | 0.658 |
-| 23 | MCP (CV) | candidate | 16.79 | 0.558 | 0.561 |
-| 24 | Adaptive LassoCV | candidate | 17.17 | 0.562 | 0.565 |
-| 25 | Bolasso | candidate | 18.25 | 0.560 | 0.570 |
-| 26 | CART (tuned leaf size) | predecessor | 18.63 | 0.599 | 0.653 |
-| 27 | k-NN (k=5) | standard | 18.78 | 0.570 | 0.662 |
-| 28 | CART | standard | 23.18 | 0.370 | 0.528 |
+| 1 | M5 model tree | candidate | 9.26 | 0.658 | 0.732 |
+| 2 | Local linear forest | candidate | 9.81 | 0.648 | 0.738 |
+| 3 | LOESS (tuned span) | candidate | 10.23 | 0.610 | 0.673 |
+| 4 | Extra trees | standard | 10.30 | 0.627 | 0.724 |
+| 5 | Gradient boosting | standard | 10.92 | 0.626 | 0.725 |
+| 6 | Random forest (leaf 5) | predecessor | 11.06 | 0.654 | 0.723 |
+| 7 | Random forest | standard | 11.33 | 0.641 | 0.718 |
+| 8 | Histogram gradient boosting | standard | 11.58 | 0.643 | 0.717 |
+| 9 | RVM | candidate | 11.94 | 0.606 | 0.667 |
+| 10 | MARS (additive) | candidate | 12.15 | 0.607 | 0.624 |
+| 11 | P-spline GAM | candidate | 12.28 | 0.582 | 0.666 |
+| 12 | SVR (tuned C) | predecessor | 12.48 | 0.615 | 0.644 |
+| 13 | SVR (RBF) | reference | 13.06 | 0.615 | 0.653 |
+| 14 | LassoCV | predecessor | 13.95 | 0.564 | 0.572 |
+| 15 | Relaxed LassoCV | candidate | 14.86 | 0.564 | 0.569 |
+| 16 | RidgeCV | standard | 14.90 | 0.563 | 0.568 |
+| 17 | L2Boost (CV) | candidate | 15.48 | 0.562 | 0.559 |
+| 18 | Bolasso-S (0.9) | reference | 15.51 | 0.566 | 0.568 |
+| 19 | SCAD (CV) | candidate | 15.96 | 0.560 | 0.560 |
+| 20 | k-NN (tuned k) | predecessor | 16.03 | 0.598 | 0.658 |
+| 21 | Linear regression | standard | 16.05 | 0.563 | 0.567 |
+| 22 | MCP (CV) | candidate | 16.25 | 0.558 | 0.561 |
+| 23 | Adaptive LassoCV | candidate | 16.62 | 0.562 | 0.565 |
+| 24 | Bolasso | candidate | 17.71 | 0.560 | 0.570 |
+| 25 | CART (tuned leaf size) | predecessor | 17.94 | 0.599 | 0.653 |
+| 26 | k-NN (k=5) | standard | 18.09 | 0.570 | 0.662 |
+| 27 | CART | standard | 22.26 | 0.370 | 0.528 |
 
 ## How reliable the gate is
 
@@ -190,7 +187,7 @@ rate without loosening the margin.
 | `pmlb-binary` (margin 0.005) | 31 | 2 | 0% | 6% | 71% | 100% | 100% |
 | `pmlb-binary` (margin 0.01) | 31 | 1 | 0% | 6% | 68% | 96% | 100% |
 | `pmlb-classification` (margin 0.01) | 68 | 17 | 1% | 5% | 39% | 67% | 84% |
-| `pmlb-ctr23-regression` (margin 0.01) | 52 | 15 | 1% | 6% | 51% | 62% | 74% |
+| `pmlb-ctr23-regression` (margin 0.01) | 52 | 13 | 1% | 6% | 55% | 69% | 79% |
 
 ## Details
 
@@ -1780,76 +1777,6 @@ MDA picks the number of subclasses per class by inner 3-fold CV from 1 to 5, as 
 | schizo | **0.568** | **0.568** | 0.465 |
 | splice | **0.866** | 0.810 | n/a |
 | texture | **0.998** | 0.995 | n/a |
-
-</details>
-
-### model-adjusted-knn
-
-**M5 + 3 instances** vs M5 model tree, k-NN (tuned k). Suite `pmlb-ctr23-regression` (52 real-world regression datasets (31 from PMLB, 21 from OpenML-CTR23)), 2x repeated 5-fold CV. Metric: R², higher is better; margin 0.01.
-
-The paper's settings: M5 with its defaults as the model, 3 neighbours by Manhattan distance on range-scaled features, adjusted targets averaged. k-NN picks k from five values by inner 3-fold CV on standardized features.
-
-- vs M5 model tree: **inferior**. Median difference -0.0188, mean -0.0824 (positive favours the candidate); better on 11, within margin on 12, worse on 29 of 52 datasets; non-inferiority p = 0.977, two-sided Wilcoxon p = 0.002. Severe (beyond 5 margins): 2 wins, 18 losses, p = <0.001.
-- vs k-NN (tuned k): **non-inferior**. Median difference +0.0145, mean -0.0231 (positive favours the candidate); better on 29, within margin on 6, worse on 17 of 52 datasets; non-inferiority p = 0.033, two-sided Wilcoxon p = 0.251. Severe (beyond 5 margins): 15 wins, 12 losses, p = 0.779.
-- Average ranks over 52 datasets where every model ran: M5 model tree 1.54, M5 + 3 instances 2.00, k-NN (tuned k) 2.46. Nemenyi critical difference 0.46, Friedman p = <0.001.
-- Total fit and score time relative to the candidate: M5 model tree 0.78x, k-NN (tuned k) 1x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | M5 + 3 instances | M5 model tree | k-NN (tuned k) |
-|---|---|---|---|
-| 1027_ESL | 0.831 | **0.852** | 0.842 |
-| 1028_SWD | 0.252 | **0.387** | 0.381 |
-| 1029_LEV | 0.422 | **0.558** | 0.532 |
-| 1030_ERA | 0.193 | **0.344** | 0.335 |
-| 197_cpu_act | **0.979** | 0.978 | 0.942 |
-| 201_pol | **0.974** | 0.966 | 0.936 |
-| 210_cloud | **0.831** | 0.819 | 0.646 |
-| 218_house_8L | 0.555 | **0.582** | 0.550 |
-| 225_puma8NH | 0.567 | **0.647** | 0.542 |
-| 230_machine_cpu | **0.859** | 0.831 | 0.748 |
-| 294_satellite_image | 0.870 | 0.849 | **0.897** |
-| 4544_GeographicalOriginalofMusic | 0.685 | **0.709** | 0.530 |
-| 503_wind | 0.731 | **0.745** | 0.741 |
-| 505_tecator | **0.996** | 0.995 | 0.861 |
-| 522_pm10 | **0.263** | **0.263** | 0.198 |
-| 529_pollen | 0.736 | **0.793** | 0.695 |
-| 537_houses | 0.726 | **0.742** | 0.670 |
-| 547_no2 | 0.509 | **0.537** | 0.433 |
-| 560_bodyfat | 0.969 | **0.970** | 0.828 |
-| 574_house_16H | 0.451 | **0.477** | 0.438 |
-| 665_sleuth_case2002 | 0.137 | **0.345** | 0.125 |
-| 666_rmftsa_ladata | 0.498 | **0.584** | 0.496 |
-| 690_visualizing_galaxy | **0.971** | 0.964 | 0.970 |
-| 695_chatfield_4 | 0.817 | **0.851** | 0.791 |
-| solar_flare | -0.329 | **0.107** | 0.104 |
-| 519_vinnie | 0.644 | **0.743** | 0.695 |
-| 523_analcatdata_neavote | 0.906 | 0.928 | **0.929** |
-| 556_analcatdata_apnea2 | **0.893** | 0.784 | 0.849 |
-| 663_rabe_266 | **0.997** | 0.980 | 0.986 |
-| 678_visualizing_environmental | 0.123 | **0.342** | 0.266 |
-| 712_chscase_geyser1 | 0.698 | **0.749** | 0.731 |
-| openml:44956_abalone | 0.457 | **0.536** | 0.521 |
-| openml:44957_airfoil_self_noise | **0.912** | 0.823 | 0.712 |
-| openml:44959_concrete_compressive_strength | **0.902** | 0.859 | 0.691 |
-| openml:44962_forest_fires | -2.115 | **-0.101** | -0.485 |
-| openml:44963_physiochemical_protein | 0.449 | 0.402 | **0.453** |
-| openml:44964_superconductivity | **0.849** | 0.841 | 0.834 |
-| openml:44967_student_performance_por | 0.159 | **0.264** | 0.213 |
-| openml:44970_QSAR_fish_toxicity | 0.565 | 0.577 | **0.617** |
-| openml:44971_white_wine | **0.383** | 0.378 | 0.339 |
-| openml:44972_red_wine | 0.283 | **0.357** | 0.322 |
-| openml:44976_sarcos | **0.957** | 0.939 | 0.886 |
-| openml:44979_diamonds | 0.968 | **0.972** | 0.949 |
-| openml:44983_miami_housing | **0.860** | 0.854 | 0.824 |
-| openml:44984_cps88wages | 0.005 | 0.258 | **0.259** |
-| openml:44987_socmob | **0.711** | 0.675 | 0.707 |
-| openml:44989_kings_county | **0.811** | 0.796 | 0.715 |
-| openml:44990_brazilian_houses | 0.497 | **0.605** | 0.433 |
-| openml:44993_health_insurance | 0.178 | **0.365** | 0.356 |
-| openml:44994_cars | **0.948** | **0.948** | 0.924 |
-| openml:45012_fifa | 0.677 | **0.722** | 0.585 |
-| openml:45402_space_ga | 0.703 | **0.710** | 0.573 |
 
 </details>
 
