@@ -285,10 +285,18 @@ Batch C, ensembles and trees: `ArcX4Classifier` and `MadaBoostClassifier`
 are non-inferior to AdaBoost with depth-3 trees on the 31 binary datasets,
 `ObliqueRandomForestClassifier` to a random forest there, and
 `IteratedBaggingRegressor` to bagging on the 52 regression datasets.
-LPBoost was dropped before its benchmark: its linear programs were too slow
-for the suite. Batch D, linear models: `AdaptiveElasticNetCV` is
+LPBoost and OC1 were dropped as too slow for the suite: LPBoost's linear
+programs before its benchmark, OC1's randomized hill climbing during it. Batch D, linear models: `AdaptiveElasticNetCV` is
 non-inferior to the elastic net, `NonNegativeGarroteCV` to the lasso and
-`TwinBoostRegressor` to L2 boosting.
+`TwinBoostRegressor` to L2 boosting. These failed at their papers' settings
+and were removed (code at `ea6e213`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `GUIDERegressor` | Loh, Statistica Sinica 2002 | inferior to tuned CART (median R² −0.013, worse on 29 of 52) |
+| `ScaledLasso` | Sun & Zhang, Biometrika 2012 | inferior to the lasso (median R² −0.006, worse on 20 of 52) |
+| `LADLasso` | Wang, Li & Jiang, JBES 2007 | inferior to the lasso (median R² −0.017, worse on 30 of 52) |
+| `SpikeSlabLasso` | Ročková & George, JASA 2018 | inferior to the lasso (median R² −0.002, worse on 17 of 52, 10 severe losses) |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

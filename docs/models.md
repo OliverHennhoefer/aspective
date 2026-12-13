@@ -16,8 +16,8 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 50 |
-| [Removed by the benchmark gate](#removed) | 26 |
-| [Dropped before benchmarking](#dropped) | 4 |
+| [Removed by the benchmark gate](#removed) | 30 |
+| [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
@@ -87,6 +87,10 @@ and the committed benchmark results; do not edit by hand.
 | `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | Inconclusive against LOF: median ROC AUC +0.002, 21 better and 18 worse of 46, 9 severe losses against 12 severe wins. Code: `90c0152`. |
 | `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | Inferior to LOF: median ROC AUC −0.007, worse on 19 of 46. Code: `90c0152`. |
 | `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | Inferior to LOF: median ROC AUC −0.020, worse on 27 of 46, 16 severe losses. Code: `90c0152`. |
+| `GUIDERegressor` | regression | Loh, Statistica Sinica 2002 | CART | Inferior to CART with its leaf size tuned: median R² −0.013, worse on 29 of 52, 8 severe losses, with curvature and interaction tests and 10-fold CV pruning at the 0.5-SE rule as in the paper. Code: `ea6e213`. |
+| `ScaledLasso` | regression | Sun & Zhang, Biometrika 2012 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 20 of 52, at the paper's universal penalty. Its gain, a noise-level estimate without CV, is not what the gate measures. Code: `ea6e213`. |
+| `LADLasso` | regression | Wang, Li & Jiang, JBES 2007 | Lasso | Inferior to the lasso with CV: median R² −0.017, worse on 30 of 52, 7 severe losses, with the paper's BIC-type adaptive weights. Code: `ea6e213`. |
+| `SpikeSlabLasso` | regression | Ročková & George, JASA 2018 | Lasso | Inferior to the lasso with CV: median R² −0.002, worse on 17 of 52, 10 severe losses, with the paper's λ1 = 1, λ0 ladder to 100 and Beta(1, p) prior on θ. The noise variance is re-estimated each sweep, the paper's unknown-σ variant. Code: `ea6e213`. |
 | `RandomRotationClassifier` | classification | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior on the larger suites: median accuracy −0.006, 11 severe losses against 1 severe win (earlier inconclusive with min-max and rank scaling). Code: `2fecda7`. |
 | `RandomRotationRegressor` | regression | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior: median R² −0.023, worse on 15 of 25 datasets. Code: `2fecda7`. |
 | `IDKDetector (Isolation Distributional Kernel)` | anomaly detection | Ting, Xu, Washio & Zhou, KDD 2020 | Gaussian KDE, one-class SVM | Inconclusive on the larger suites vs Gaussian KDE (median ROC AUC −0.012) and one-class SVM (−0.003); the hypersphere kernel was inconclusive or worse at ψ = 16, 64, 256. Code: `2fecda7`. |
@@ -111,6 +115,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
+| `OC1Classifier` | classification | Murthy, Kasif & Salzberg, JAIR 1994 | CART | Dropped in the sixth wave during its benchmark: with the paper's 20 restarts and 5 random jumps per node, one fit takes minutes on a few thousand rows, about ten hours for the 68-dataset suite. Code: `ea6e213`. |
 | `LPBoost` | classification | Demiriz, Bennett & Shawe-Taylor, Machine Learning 2002 | AdaBoost | Dropped in the sixth wave before its benchmark: each column-generation step solves a linear program over all training points, about 1–2 s per step at 200 rounds on a 2,700-row set, too slow for the 68-dataset suite. |
 | `KDEOS` | anomaly detection | Schubert, Zimek & Kriegel, SDM 2014 | LOF | The exact definition could not be checked against the paper, and the version built from secondary descriptions lost to LOF on a planted-outlier sanity check. |
 | `HiCS` | anomaly detection | Keller, Müller & Böhm, ICDE 2012 | LOF, feature bagging | Its subspace search starts from every pair of features, with 50 statistical tests each: 1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate that needs every dataset of the suite. |

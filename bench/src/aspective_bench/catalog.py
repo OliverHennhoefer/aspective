@@ -127,6 +127,21 @@ ENTRIES = [
           "Isolation Forest", "included", "extended-iforest"),
 
     # Removed by the gate. The code is in the git history at the commit named.
+    Entry("GUIDERegressor", REG, "Loh, Statistica Sinica 2002", "CART", "removed",
+          note="Inferior to CART with its leaf size tuned: median R² −0.013, worse on 29 of 52, 8 severe "
+               "losses, with curvature and interaction tests and 10-fold CV pruning at the 0.5-SE rule as "
+               "in the paper. Code: `ea6e213`."),
+    Entry("ScaledLasso", REG, "Sun & Zhang, Biometrika 2012", "Lasso", "removed",
+          note="Inferior to the lasso with CV: median R² −0.006, worse on 20 of 52, at the paper's universal "
+               "penalty. Its gain, a noise-level estimate without CV, is not what the gate measures. "
+               "Code: `ea6e213`."),
+    Entry("LADLasso", REG, "Wang, Li & Jiang, JBES 2007", "Lasso", "removed",
+          note="Inferior to the lasso with CV: median R² −0.017, worse on 30 of 52, 7 severe losses, with the "
+               "paper's BIC-type adaptive weights. Code: `ea6e213`."),
+    Entry("SpikeSlabLasso", REG, "Ročková & George, JASA 2018", "Lasso", "removed",
+          note="Inferior to the lasso with CV: median R² −0.002, worse on 17 of 52, 10 severe losses, with the "
+               "paper's λ1 = 1, λ0 ladder to 100 and Beta(1, p) prior on θ. The noise variance is re-estimated "
+               "each sweep, the paper's unknown-σ variant. Code: `ea6e213`."),
     Entry("RandomRotationClassifier", CLF, "Blaser & Fryzlewicz, JMLR 2016", "Random forest", "removed",
           note="Inferior on the larger suites: median accuracy −0.006, 11 severe losses against 1 severe "
                "win (earlier inconclusive with min-max and rank scaling). Code: `2fecda7`."),
@@ -179,6 +194,10 @@ ENTRIES = [
                "by widening their edge leaf changed nothing. Code: `bace773`."),
 
     # Dropped before a benchmark ran.
+    Entry("OC1Classifier", CLF, "Murthy, Kasif & Salzberg, JAIR 1994", "CART", "dropped",
+          note="Dropped in the sixth wave during its benchmark: with the paper's 20 restarts and 5 random "
+               "jumps per node, one fit takes minutes on a few thousand rows, about ten hours for the "
+               "68-dataset suite. Code: `ea6e213`."),
     Entry("LPBoost", CLF, "Demiriz, Bennett & Shawe-Taylor, Machine Learning 2002", "AdaBoost", "dropped",
           note="Dropped in the sixth wave before its benchmark: each column-generation step solves a linear "
                "program over all training points, about 1–2 s per step at 200 rounds on a 2,700-row set, "

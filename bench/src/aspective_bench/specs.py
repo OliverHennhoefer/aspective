@@ -67,14 +67,11 @@ from aspective.linear_model import (
     CauchyLogisticRegression,
     FirthLogisticRegression,
     L2BoostRegressor,
-    LADLasso,
     MARSRegressor,
     NonconvexPenaltyRegressionCV,
     NonNegativeGarroteCV,
     PSplineGAMRegressor,
     RelaxedLassoCV,
-    ScaledLasso,
-    SpikeSlabLasso,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -101,7 +98,7 @@ from aspective.neighbors import (
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import GUIDERegressor, LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -615,16 +612,6 @@ BENCHMARKS = [
               "in the paper; the paper studies two classes, so it runs on the binary suite.",
     ),
     Benchmark(
-        name="guide",
-        candidate=("GUIDE", lambda: GUIDERegressor(random_state=0)),
-        predecessors=dict([CART_TUNED]),
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="Piecewise constant GUIDE with curvature and interaction tests, pruned by 10-fold CV "
-              "cost complexity with the 0.5-SE rule. CART picks its minimum leaf size from five values "
-              "by inner 3-fold CV, as in the M5 benchmark.",
-    ),
-    Benchmark(
         name="adaptive-enet",
         candidate=("Adaptive elastic net (CV)", lambda: scaled(AdaptiveElasticNetCV(cv=5))),
         predecessors={"ElasticNetCV": lambda: scaled(ElasticNetCV(
@@ -637,38 +624,12 @@ BENCHMARKS = [
               "weighted L1 penalty by 5-fold CV, and rescales by (1 + lam2), as in the paper.",
     ),
     Benchmark(
-        name="scaled-lasso",
-        candidate=("Scaled lasso", lambda: scaled(ScaledLasso())),
-        predecessors=dict([LASSO_CV]),
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="The scaled lasso uses the universal penalty sqrt(2 log(p) / n) and no CV, as in the paper.",
-    ),
-    Benchmark(
-        name="lad-lasso",
-        candidate=("LAD-lasso", lambda: scaled(LADLasso())),
-        predecessors=dict([LASSO_CV]),
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="Penalties log(n) / (n |b_LAD|) from the unpenalized LAD fit, the paper's BIC-type choice; "
-              "no CV.",
-    ),
-    Benchmark(
         name="garrote",
         candidate=("Non-negative garrote (CV)", lambda: scaled(NonNegativeGarroteCV(cv=5))),
         predecessors=dict([LASSO_CV]),
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="Least-squares initial estimates, as in the paper; the garrote budget is chosen by 5-fold CV.",
-    ),
-    Benchmark(
-        name="spike-slab-lasso",
-        candidate=("Spike-and-slab lasso", lambda: scaled(SpikeSlabLasso())),
-        predecessors=dict([LASSO_CV]),
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="The R package SSLASSO's defaults: slab rate 1, spike rates on a ladder of 100 values up "
-              "to n, Beta(1, p) prior on theta; the noise variance is re-estimated. No CV.",
     ),
     Benchmark(
         name="twin-boost",

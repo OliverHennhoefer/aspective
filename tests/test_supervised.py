@@ -35,7 +35,6 @@ from aspective.linear_model import (
     CauchyLogisticRegression,
     FirthLogisticRegression,
     L2BoostRegressor,
-    LADLasso,
     MARSRegressor,
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
@@ -43,8 +42,6 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
-    ScaledLasso,
-    SpikeSlabLasso,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -72,7 +69,6 @@ from aspective.neighbors import (
 )
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import (
-    GUIDERegressor,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
 )
@@ -1163,18 +1159,6 @@ def test_oblique_forest_splits_on_several_features():
     assert model.score(X, y) > 0.95
 
 
-def test_guide_selects_the_interacting_pair_and_prunes_noise():
-    rng = np.random.default_rng(4)
-    X = rng.uniform(-1, 1, size=(600, 6))
-    y = np.sign(X[:, 0] * X[:, 1]) + 0.1 * rng.normal(size=600)
-    model = GUIDERegressor(random_state=0).fit(X, y)
-    root = np.flatnonzero(model.tree_.weights[0])
-    assert root[0] in (0, 1)
-    assert model.score(X, y) > 0.9
-    noise = GUIDERegressor(random_state=0).fit(X, rng.normal(size=600))
-    assert noise.n_leaves_ <= 3
-
-
 def test_adaptive_elastic_net_rescales_by_one_plus_lam2():
     X, y = make_regression(n_samples=200, n_features=8, n_informative=3, noise=1.0, random_state=0)
     model = AdaptiveElasticNetCV(cv=3).fit(X, y)
@@ -1186,48 +1170,12 @@ def test_adaptive_elastic_net_rescales_by_one_plus_lam2():
     assert model.score(X, y) > 0.99
 
 
-def test_scaled_lasso_estimates_the_noise_level():
-    rng = np.random.default_rng(5)
-    X = rng.normal(size=(500, 10))
-    y = X[:, 0] * 3 + rng.normal(scale=2.0, size=500)
-    model = ScaledLasso().fit(X, y)
-    assert abs(model.sigma_ - 2.0) < 0.3
-    np.testing.assert_allclose(
-        model.sigma_, np.sqrt(np.mean((y - model.predict(X)) ** 2)), rtol=1e-4
-    )
-
-
-def test_lad_lasso_resists_outliers_in_the_response():
-    rng = np.random.default_rng(6)
-    X = rng.normal(size=(200, 4))
-    y = X @ np.array([2.0, 0.0, -1.0, 0.0]) + 0.1 * rng.normal(size=200)
-    y[:10] += 100
-    model = LADLasso().fit(X, y)
-    np.testing.assert_allclose(model.coef_[[0, 2]], [2.0, -1.0], atol=0.1)
-    assert (
-        abs(LinearRegression().fit(X, y).intercept_ - 5) < abs(model.intercept_ - 5)
-        or abs(model.intercept_) < 0.2
-    )
-
-
 def test_garrote_shrinks_least_squares_coefficients_by_nonnegative_factors():
     X, y = make_regression(n_samples=200, n_features=6, n_informative=2, noise=5.0, random_state=1)
     model = NonNegativeGarroteCV(cv=3).fit(X, y)
     ols = LinearRegression().fit(X, y).coef_
     assert np.all(model.shrinkage_ >= 0)
     np.testing.assert_allclose(model.coef_, model.shrinkage_ * ols)
-
-
-def test_spike_slab_lasso_leaves_large_effects_almost_unshrunk():
-    rng = np.random.default_rng(7)
-    X = rng.normal(size=(300, 20))
-    y = 3 * X[:, 0] - 2 * X[:, 1] + rng.normal(size=300)
-    model = SpikeSlabLasso().fit(X, y)
-    assert set(np.flatnonzero(model.coef_)) == {0, 1}
-    ols = LinearRegression().fit(X[:, :2], y).coef_
-    np.testing.assert_allclose(model.coef_[:2], ols, atol=0.05)
-    lasso = LassoCV(cv=3).fit(X, y)
-    assert np.sum(np.abs(model.coef_[:2] - ols)) < np.sum(np.abs(lasso.coef_[:2] - ols))
 
 
 def test_twin_boost_never_selects_a_feature_the_first_run_skipped():

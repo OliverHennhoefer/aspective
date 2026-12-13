@@ -10,10 +10,7 @@ from ._pspline_gam import PSplineGAMRegressor
 from ._relaxed_lasso import RelaxedLasso, RelaxedLassoCV
 from ._sparse_variants import (
     AdaptiveElasticNetCV,
-    LADLasso,
     NonNegativeGarroteCV,
-    ScaledLasso,
-    SpikeSlabLasso,
 )
 
 __all__ = [
@@ -24,7 +21,6 @@ __all__ = [
     "CauchyLogisticRegression",
     "FirthLogisticRegression",
     "L2BoostRegressor",
-    "LADLasso",
     "MARSRegressor",
     "NonNegativeGarroteCV",
     "NonconvexPenaltyRegression",
@@ -32,7 +28,5 @@ __all__ = [
     "PSplineGAMRegressor",
     "RelaxedLasso",
     "RelaxedLassoCV",
-    "ScaledLasso",
-    "SpikeSlabLasso",
     "TwinBoostRegressor",
 ]

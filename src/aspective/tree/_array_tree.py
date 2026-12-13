@@ -1,9 +1,8 @@
 """A small array-based binary tree with linear splits and cost-complexity pruning.
 
 Shared by the trees whose splits scikit-learn's tree builder cannot make:
-oblique splits ``w . x <= t`` (OC1, oblique random forests) and splits chosen
-by statistical tests (GUIDE). An axis-parallel split is the oblique split
-with ``w`` a unit vector.
+oblique splits ``w . x <= t``, as in oblique random forests. An
+axis-parallel split is the oblique split with ``w`` a unit vector.
 """
 
 import numpy as np
@@ -228,3 +227,13 @@ def select_by_holdout(tree, X_hold, y_hold, loss):
         if value < best - 1e-12:
             best, best_mask = value, mask
     return best_mask
+
+
+def _reachable_leaves(tree):
+    """Number of leaves still reachable from the root after pruning."""
+    below = np.zeros(tree.node_count, dtype=bool)
+    for d in range(1, int(tree.depth.max()) + 1):
+        nodes = np.flatnonzero(tree.depth == d)
+        parents = tree.parent[nodes]
+        below[nodes] = below[parents] | tree.is_leaf[parents]
+    return (tree.is_leaf & ~below).sum()
