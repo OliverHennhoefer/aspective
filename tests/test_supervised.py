@@ -46,7 +46,16 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
+from aspective.neighbors import (
+    AdaptiveKNNClassifier,
+    DANNClassifier,
+    DistanceWeightedKNNClassifier,
+    FuzzyKNNClassifier,
+    LocalMeanKNNClassifier,
+    LoessRegressor,
+    OptimallyWeightedNNClassifier,
+    PseudoNearestNeighborClassifier,
+)
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -942,3 +951,71 @@ def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
     np.testing.assert_allclose(model.predict_proba(x)[0], expected)
     # A point on a training sample takes that sample's memberships.
     np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])
+
+
+# --- k-NN variants -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("model", [LocalMeanKNNClassifier, PseudoNearestNeighborClassifier])
+def test_per_class_rules_reduce_to_one_nearest_neighbour(model):
+    from sklearn.neighbors import KNeighborsClassifier
+
+    X, y = make_classification(n_samples=200, n_classes=3, n_informative=4, random_state=0)
+    X_test, _ = make_classification(n_samples=100, n_classes=3, n_informative=4, random_state=1)
+    one_nn = KNeighborsClassifier(n_neighbors=1).fit(X, y).predict(X_test)
+    np.testing.assert_array_equal(model(n_neighbors=1).fit(X, y).predict(X_test), one_nn)
+
+
+def test_local_mean_knn_uses_class_means():
+    # Class 0's two nearest points straddle the query; class 1 has one point
+    # nearer than either but a far second one.
+    X = np.array([[-1.0, 0], [1.0, 0], [0.0, 0.9], [0.0, 5.0]])
+    y = np.array([0, 0, 1, 1])
+    model = LocalMeanKNNClassifier(n_neighbors=2).fit(X, y)
+    assert model.predict([[0.0, 0.0]])[0] == 0  # local means: (0, 0) against (0, 2.95)
+    from sklearn.neighbors import KNeighborsClassifier
+
+    assert KNeighborsClassifier(n_neighbors=1).fit(X, y).predict([[0.0, 0.0]])[0] == 1
+
+
+def test_pseudo_nn_weights_distances_by_rank():
+    X = np.array([[1.0], [3.0], [-1.6], [-2.0]])
+    y = np.array([0, 0, 1, 1])
+    model = PseudoNearestNeighborClassifier(n_neighbors=2).fit(X, y)
+    # Class 0: 1 + 3/2 = 2.5; class 1: 1.6 + 2/2 = 2.6.
+    np.testing.assert_allclose(model._class_scores(np.array([[0.0]])), [[2.5, 2.6]])
+    assert model.predict([[0.0]])[0] == 0
+
+
+def test_dudani_weights_fall_linearly_with_distance():
+    X = np.array([[1.0], [2.0], [4.0]])
+    y = np.array([0, 1, 1])
+    model = DistanceWeightedKNNClassifier(n_neighbors=3).fit(X, y)
+    # Distances 1, 2, 4 from the origin: weights 1, 2/3, 0.
+    np.testing.assert_allclose(model.predict_proba([[0.0]])[0], [0.6, 0.4])
+
+
+def test_adaptive_knn_resists_label_noise():
+    # Mislabelled samples sit next to the other class, so their radius is
+    # tiny and they barely reach: adaptive 1-NN beats plain 1-NN under noise.
+    from sklearn.neighbors import KNeighborsClassifier
+
+    X, y = make_classification(n_samples=3000, n_features=5, n_informative=3, random_state=0)
+    rng = np.random.RandomState(0)
+    noisy = y[:1000].copy()
+    flip = rng.rand(1000) < 0.15
+    noisy[flip] = 1 - noisy[flip]
+    adaptive = AdaptiveKNNClassifier(n_neighbors=1).fit(X[:1000], noisy)
+    plain = KNeighborsClassifier(n_neighbors=1).fit(X[:1000], noisy)
+    assert adaptive.radii_[flip].mean() < adaptive.radii_[~flip].mean()
+    assert adaptive.score(X[1000:], y[1000:]) > plain.score(X[1000:], y[1000:]) + 0.03
+
+
+def test_ownn_weights_match_the_formula():
+    X, y = make_classification(n_samples=300, n_features=10, random_state=0)
+    model = OptimallyWeightedNNClassifier(n_neighbors=10).fit(X, y)
+    d = 10
+    k_star = int(np.floor((2 * (d + 4) / (d + 2)) ** (d / (d + 4)) * 10))
+    assert len(model.weights_) == k_star
+    np.testing.assert_allclose(model.weights_.sum(), 1)
+    assert np.all(np.diff(model.weights_) < 0)

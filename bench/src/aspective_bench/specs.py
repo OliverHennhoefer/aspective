@@ -38,7 +38,16 @@ from sklearn.preprocessing import KBinsDiscretizer, StandardScaler
 from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
+from aspective.anomaly import (
+    ExtendedIsolationForestDetector,
+    LDFDetector,
+    LeSiNNDetector,
+    NOFDetector,
+    ODINDetector,
+    RBDADetector,
+    RSHashDetector,
+    SimplifiedLOFDetector,
+)
 from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
 from aspective.ensemble import (
     GentleAdaBoostClassifier,
@@ -67,7 +76,16 @@ from aspective.naive_bayes import (
     NBTreeClassifier,
     TANClassifier,
 )
-from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
+from aspective.neighbors import (
+    AdaptiveKNNClassifier,
+    DANNClassifier,
+    DistanceWeightedKNNClassifier,
+    FuzzyKNNClassifier,
+    LocalMeanKNNClassifier,
+    LoessRegressor,
+    OptimallyWeightedNNClassifier,
+    PseudoNearestNeighborClassifier,
+)
 from aspective.svm import RelevanceVectorRegressor
 from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
 
@@ -451,6 +469,86 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Both use 5 neighbours on standardized inputs, as in the DANN benchmark. Fuzzy k-NN "
               "uses the paper's best setting: training memberships from 3 neighbours and m = 2.",
+    ),
+    Benchmark(
+        name="local-mean-knn",
+        candidate=("Local mean k-NN (k=5)", lambda: scaled(LocalMeanKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. 5 neighbours per class for the local means.",
+    ),
+    Benchmark(
+        name="pseudo-nn",
+        candidate=("Pseudo NN (k=5)", lambda: scaled(PseudoNearestNeighborClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. 5 neighbours per class, weighted 1/i, as in the paper.",
+    ),
+    Benchmark(
+        name="dudani-knn",
+        candidate=("Dudani-weighted k-NN (k=5)", lambda: scaled(DistanceWeightedKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Dudani's linear distance weights over the 5 nearest neighbours.",
+    ),
+    Benchmark(
+        name="adaptive-knn",
+        candidate=("Adaptive k-NN (k=5)", lambda: scaled(AdaptiveKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Distances divided by each training sample's distance to the nearest other-class sample.",
+    ),
+    Benchmark(
+        name="ownn",
+        candidate=("OWNN (k=5)", lambda: scaled(OptimallyWeightedNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Samworth's optimal weights over k* neighbours, k* chosen to match the variance of 5-NN.",
+    ),
+    Benchmark(
+        name="odin",
+        candidate=("ODIN (k=20)", lambda: scaled(ODINDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; LOF with its default 20 neighbours. In-degree in the 20-nearest-neighbour graph.",
+    ),
+    Benchmark(
+        name="ldf",
+        candidate=("LDF (k=20)", lambda: scaled(LDFDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours, kernel width h = 1 and c = 0.1.",
+    ),
+    Benchmark(
+        name="simplified-lof",
+        candidate=("Simplified LOF (k=20)", lambda: scaled(SimplifiedLOFDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; density 1 / k-distance.",
+    ),
+    Benchmark(
+        name="nof",
+        candidate=("NOF", lambda: scaled(NOFDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; LOF with its default 20 neighbours. Parameter-free: the neighbourhood size is the natural eigenvalue (searched up to 100).",
+    ),
+    Benchmark(
+        name="rbda",
+        candidate=("RBDA (k=20)", lambda: scaled(RBDADetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; ranks counted among each point's 1000 nearest.",
     ),
     Benchmark(
         name="gentle-adaboost",

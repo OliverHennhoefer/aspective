@@ -19,6 +19,11 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Gaussian naive Bayes | [`FlexibleNaiveBayes`][aspective.naive_bayes.FlexibleNaiveBayes] | Continuous features that are skewed or multimodal, which a single Gaussian per class fits badly | superior |
 | k-NN | [`DANNClassifier`][aspective.neighbors.DANNClassifier] | Irrelevant or noisy directions near the class boundary that a round neighbourhood wastes neighbours on | non-inferior |
 | k-NN | [`FuzzyKNNClassifier`][aspective.neighbors.FuzzyKNNClassifier] | Overlapping classes or noisy labels: a training sample surrounded by another class counts less for its own, and the output is a graded class membership | non-inferior |
+| k-NN | [`LocalMeanKNNClassifier`][aspective.neighbors.LocalMeanKNNClassifier] | Few training samples or outliers among them: each class votes with the mean of its own k nearest samples | superior |
+| k-NN | [`PseudoNearestNeighborClassifier`][aspective.neighbors.PseudoNearestNeighborClassifier] | Imbalanced classes: every class contributes k neighbours, weighted by rank | superior |
+| k-NN | [`DistanceWeightedKNNClassifier`][aspective.neighbors.DistanceWeightedKNNClassifier] | Nearer neighbours should count more, with weights falling linearly to the k-th | non-inferior |
+| k-NN | [`AdaptiveKNNClassifier`][aspective.neighbors.AdaptiveKNNClassifier] | Noisy labels or varying class density: distances are scaled by each sample's distance to the other class | non-inferior |
+| k-NN | [`OptimallyWeightedNNClassifier`][aspective.neighbors.OptimallyWeightedNNClassifier] | The same neighbourhood as k-NN with the asymptotically optimal vote weights | non-inferior |
 | Random forest | [`RotationForestClassifier`][aspective.ensemble.RotationForestClassifier] | Continuous features with informative linear combinations, where axis-parallel splits need many cuts | non-inferior |
 | AdaBoost | [`LogitBoostClassifier`][aspective.ensemble.LogitBoostClassifier] | Noisy labels, or when you need class probabilities; AdaBoost's exponential loss overreacts to misclassified points | non-inferior |
 | AdaBoost | [`GentleAdaBoostClassifier`][aspective.ensemble.GentleAdaBoostClassifier] | Two classes, when you want bounded, stable boosting steps and a score that estimates half the log-odds | non-inferior |
@@ -49,4 +54,5 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 |---|---|---|---|
 | Isolation Forest | [`ExtendedIsolationForestDetector`][aspective.anomaly.ExtendedIsolationForestDetector] | Clusters that are not axis-aligned, where axis-parallel cuts leave "ghost" regions of low scores | non-inferior |
 | Isolation Forest or the k-NN detector | [`LeSiNNDetector`][aspective.anomaly.LeSiNNDetector] | Large data or clustered outliers that mask each other; tiny random subsamples make it fast and robust | non-inferior |
+| LOF | [`RBDADetector`][aspective.anomaly.RBDADetector] | Clusters of different density next to each other: ranks among the neighbours' lists replace distances | non-inferior |
 | Isolation Forest or subspace detectors | [`RSHashDetector`][aspective.anomaly.RSHashDetector] | Outliers that show up only in some feature subsets; linear time with randomized subspace grids | non-inferior |

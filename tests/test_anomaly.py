@@ -6,17 +6,39 @@ from sklearn.base import clone
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import roc_auc_score
 
-from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
+from aspective.anomaly import (
+    ExtendedIsolationForestDetector,
+    LDFDetector,
+    LeSiNNDetector,
+    NOFDetector,
+    ODINDetector,
+    RBDADetector,
+    RSHashDetector,
+    SimplifiedLOFDetector,
+)
 from aspective.anomaly._base import BaseDetector
 
 DETECTORS = [
     RSHashDetector(n_estimators=50, random_state=0),
     LeSiNNDetector(random_state=0),
     ExtendedIsolationForestDetector(n_estimators=50, random_state=0),
+    ODINDetector(),
+    LDFDetector(),
+    SimplifiedLOFDetector(),
+    NOFDetector(),
+    RBDADetector(),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
 # so decision_function on the training data differs from decision_scores_.
-LEAVE_ONE_OUT = (RSHashDetector, LeSiNNDetector)
+LEAVE_ONE_OUT = (
+    RSHashDetector,
+    LeSiNNDetector,
+    ODINDetector,
+    LDFDetector,
+    SimplifiedLOFDetector,
+    NOFDetector,
+    RBDADetector,
+)
 
 
 @pytest.fixture
@@ -139,3 +161,26 @@ def test_eif_scores_are_rotation_symmetric_around_a_blob():
     eif = ExtendedIsolationForestDetector(n_estimators=300, random_state=0).fit(X)
     iso = IsolationForest(n_estimators=300, random_state=0).fit(X)
     assert np.std(eif.decision_function(circle)) < np.std(iso.score_samples(circle))
+
+
+def test_rbda_scores_are_mean_ranks_in_the_neighbours_lists():
+    rng = np.random.RandomState(0)
+    X = rng.randn(60, 2)
+    k = 4
+    model = RBDADetector(n_neighbors=k).fit(X)
+    D = np.linalg.norm(X[:, None] - X[None, :], axis=2)
+    np.fill_diagonal(D, np.inf)
+    expected = []
+    for i in range(len(X)):
+        neighbours = np.argsort(D[i])[:k]
+        # Rank of i in p's list: 1 + points strictly closer to p than i is.
+        expected.append(np.mean([1 + np.sum(D[p] < D[p, i] - 1e-12) for p in neighbours]))
+    np.testing.assert_allclose(model.decision_scores_, expected)
+
+
+def test_odin_in_degree_counts_reverse_neighbours():
+    X = np.array([[0.0], [1.0], [2.0], [10.0]])
+    model = ODINDetector(n_neighbors=1).fit(X)
+    # 1-NN graph: 0 -> 1, 1 -> 0 or 2 (tie), 2 -> 1, 10 -> 2; the far point has in-degree 0.
+    assert model.decision_scores_[3] == 1.0
+    assert model.decision_scores_[1] < 0.5

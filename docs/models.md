@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 33 |
+| [In aspective](#included) | 43 |
 | [Removed by the benchmark gate](#removed) | 21 |
 | [Dropped before benchmarking](#dropped) | 4 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -43,6 +43,16 @@ and the committed benchmark results; do not edit by hand.
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `CauchyLogisticRegression` | classification | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `FuzzyKNNClassifier` | classification | Keller, Gray & Givens, IEEE TSMC 1985 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |
+| `LocalMeanKNNClassifier` | classification | Mitani & Hamamoto, Pattern Recognition Letters 2006 | k-NN | superior vs k-NN (k=5) (median accuracy +0.004, 68 datasets) |
+| `PseudoNearestNeighborClassifier` | classification | Zeng, Yang & Zhao, Expert Systems with Applications 2009 | k-NN | superior vs k-NN (k=5) (median accuracy +0.005, 68 datasets) |
+| `DistanceWeightedKNNClassifier` | classification | Dudani, IEEE TSMC 1976 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.001, 68 datasets) |
+| `AdaptiveKNNClassifier` | classification | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.003, 68 datasets) |
+| `OptimallyWeightedNNClassifier` | classification | Samworth, Annals of Statistics 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.001, 68 datasets) |
+| `RBDADetector` | anomaly detection | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 | LOF | non-inferior vs LOF (median ROC AUC +0.002, 46 datasets) |
+| `ODINDetector` | anomaly detection | Hautamäki, Kärkkäinen & Fränti, ICPR 2004 | LOF | inferior vs LOF (median ROC AUC -0.034, 46 datasets) |
+| `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | inconclusive vs LOF (median ROC AUC +0.002, 46 datasets) |
+| `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | inferior vs LOF (median ROC AUC -0.007, 46 datasets) |
+| `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | inferior vs LOF (median ROC AUC -0.020, 46 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
 | `LocalLinearForestRegressor` | regression | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 | Random forest | superior vs Random forest (leaf 5) (median R² +0.006, 52 datasets) |
 | `M5ModelTreeRegressor` | regression | Quinlan 1992; Wang & Witten, ECML 1997 | CART | superior vs CART (tuned leaf size) (median R² +0.052, 52 datasets) |

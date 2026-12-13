@@ -49,6 +49,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   neighbourhoods, weighted by inverse squared distance. It is non-inferior
   to k-NN with the same 5 neighbours on the 68 classification datasets and
   gives graded class memberships.
+- Five k-NN classifiers, each compared with k-NN at the same 5 neighbours
+  on the 68 classification datasets: `neighbors.LocalMeanKNNClassifier`
+  (Mitani & Hamamoto 2006) and `neighbors.PseudoNearestNeighborClassifier`
+  (Zeng, Yang & Zhao 2009) are significantly better;
+  `neighbors.DistanceWeightedKNNClassifier` (Dudani 1976),
+  `neighbors.AdaptiveKNNClassifier` (Wang, Neskovic & Cooper 2007) and
+  `neighbors.OptimallyWeightedNNClassifier` (Samworth 2012) are
+  non-inferior.
+- `anomaly.RBDADetector`, rank-based outlier detection (Huang, Mehrotra &
+  Mohan 2013), non-inferior to LOF on the 46 anomaly datasets.
 
 ### Fixed
 

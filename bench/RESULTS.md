@@ -21,11 +21,13 @@ recomputed from the per-dataset scores every time the gate is checked.
 | Benchmark | Candidate | vs predecessor | Datasets | Better / within margin / worse | Median Δ | p (non-inferior) | Severe wins / losses | Verdict | Gate |
 |---|---|---|---|---|---|---|---|---|---|
 | [a2de](#a2de) | A2DE (5 bins) | Naive Bayes (5 bins) | 68 | 42 / 18 / 8 | +0.022 | <0.001 | 22 / 0 | superior | PASS |
+| [adaptive-knn](#adaptive-knn) | Adaptive k-NN (k=5) | k-NN (k=5) | 68 | 25 / 29 / 14 | +0.003 | <0.001 | 3 / 3 | non-inferior | PASS |
 | [adaptive-lasso](#adaptive-lasso) | Adaptive LassoCV | LassoCV | 52 | 0 / 48 / 4 | -0.000 | <0.001 | 0 / 0 | non-inferior | PASS |
 | [aode](#aode) | AODE (5 bins) | Naive Bayes (5 bins) | 68 | 42 / 22 / 4 | +0.021 | <0.001 | 20 / 0 | superior | PASS |
 | [bolasso](#bolasso) | Bolasso | LassoCV | 52 | 2 / 41 / 9 | -0.002 | <0.001 | 1 / 3 | non-inferior | PASS |
 | [cauchy-logistic](#cauchy-logistic) | Cauchy prior | ML logistic | 31 | 11 / 20 / 0 | +0.000 | <0.001 | 4 / 0 | superior | PASS |
 | [dann](#dann) | DANN (k=5) | k-NN (k=5) | 68 | 28 / 25 / 15 | +0.006 | <0.001 | 7 / 5 | non-inferior | PASS |
+| [dudani-knn](#dudani-knn) | Dudani-weighted k-NN (k=5) | k-NN (k=5) | 68 | 19 / 23 / 26 | -0.001 | 0.014 | 7 / 3 | non-inferior | PASS |
 | [extended-iforest](#extended-iforest) | Extended IF | Isolation Forest | 46 | 16 / 20 / 10 | +0.002 | <0.001 | 5 / 5 | non-inferior | PASS |
 | [firth](#firth) | Firth | ML logistic | 31 | 3 / 26 / 2 | +0.000 | <0.001 | 1 / 1 | non-inferior | PASS |
 | [flexible-nb](#flexible-nb) | Flexible NB | Gaussian NB | 68 | 39 / 13 / 16 | +0.023 | <0.001 | 26 / 6 | superior | PASS |
@@ -34,10 +36,12 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [hnb](#hnb) | Hidden NB (5 bins) | Naive Bayes (5 bins) | 68 | 40 / 21 / 7 | +0.020 | <0.001 | 20 / 0 | superior | PASS |
 | [kdb](#kdb) | KDB k=2 (5 bins) | Naive Bayes (5 bins) | 68 | 37 / 12 / 19 | +0.022 | <0.001 | 23 / 2 | superior | PASS |
 | [l2boost](#l2boost) | L2Boost (CV) | LassoCV | 52 | 1 / 48 / 3 | -0.000 | <0.001 | 0 / 1 | non-inferior | PASS |
+| [ldf](#ldf) | LDF (k=20) | LOF | 46 | 21 / 7 / 18 | +0.002 | 0.094 | 12 / 9 | inconclusive | **FAIL** |
 | [lesinn](#lesinn) | LeSiNN | Isolation Forest | 46 | 20 / 16 / 10 | +0.006 | <0.001 | 11 / 6 | non-inferior | PASS |
 | [lmt](#lmt) | LMT | CART (tuned leaf size) | 68 | 43 / 20 / 5 | +0.018 | <0.001 | 16 / 1 | superior | PASS |
 | [lmt](#lmt) | LMT | Ridge logistic (C=1) | 68 | 36 / 23 / 9 | +0.013 | <0.001 | 16 / 0 | superior | PASS |
 | [local-linear-forest](#local-linear-forest) | Local linear forest | Random forest (leaf 5) | 52 | 22 / 19 / 11 | +0.006 | <0.001 | 2 / 5 | superior | PASS |
+| [local-mean-knn](#local-mean-knn) | Local mean k-NN (k=5) | k-NN (k=5) | 68 | 28 / 27 / 13 | +0.004 | <0.001 | 7 / 1 | superior | PASS |
 | [loess](#loess) | LOESS (tuned span) | k-NN (tuned k) | 52 | 37 / 3 / 12 | +0.030 | <0.001 | 20 / 6 | superior | PASS |
 | [logitboost](#logitboost) | LogitBoost (depth 3) | AdaBoost (depth 3) | 68 | 24 / 31 / 13 | +0.002 | <0.001 | 8 / 1 | superior | PASS |
 | [m5](#m5) | M5 model tree | CART (tuned leaf size) | 52 | 42 / 8 / 2 | +0.052 | <0.001 | 27 / 1 | superior | PASS |
@@ -48,7 +52,12 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [multiboost](#multiboost) | MultiBoost (depth 3) | AdaBoost (depth 3) | 68 | 20 / 34 / 14 | +0.003 | <0.001 | 3 / 2 | non-inferior | PASS |
 | [nbtree](#nbtree) | NBTree (MDL bins) | Naive Bayes (5 bins) | 68 | 49 / 13 / 6 | +0.036 | <0.001 | 31 / 2 | superior | PASS |
 | [nbtree](#nbtree) | NBTree (MDL bins) | CART (tuned leaf size) | 68 | 23 / 26 / 19 | +0.002 | 0.007 | 6 / 9 | non-inferior | PASS |
+| [nof](#nof) | NOF | LOF | 46 | 15 / 4 / 27 | -0.020 | 0.961 | 3 / 16 | inferior | **FAIL** |
+| [odin](#odin) | ODIN (k=20) | LOF | 46 | 14 / 4 / 28 | -0.034 | 0.929 | 7 / 18 | inferior | **FAIL** |
+| [ownn](#ownn) | OWNN (k=5) | k-NN (k=5) | 68 | 22 / 40 / 6 | +0.001 | <0.001 | 4 / 1 | superior | PASS |
+| [pseudo-nn](#pseudo-nn) | Pseudo NN (k=5) | k-NN (k=5) | 68 | 27 / 31 / 10 | +0.005 | <0.001 | 9 / 2 | superior | PASS |
 | [pspline-gam](#pspline-gam) | P-spline GAM | LassoCV | 52 | 27 / 18 / 7 | +0.011 | <0.001 | 19 / 6 | superior | PASS |
+| [rbda](#rbda) | RBDA (k=20) | LOF | 46 | 19 / 7 / 20 | +0.002 | 0.022 | 6 / 5 | non-inferior | PASS |
 | [rda](#rda) | RDA (tuned) | LDA | 68 | 33 / 28 / 7 | +0.009 | <0.001 | 17 / 0 | superior | PASS |
 | [rda](#rda) | RDA (tuned) | QDA | 33 | 9 / 21 / 3 | +0.003 | <0.001 | 1 / 1 | non-inferior | PASS |
 | [relaxed-lasso](#relaxed-lasso) | Relaxed LassoCV | LassoCV | 52 | 1 / 50 / 1 | -0.000 | <0.001 | 0 / 0 | non-inferior | PASS |
@@ -56,6 +65,7 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [rshash](#rshash) | RS-Hash | Isolation Forest | 46 | 18 / 18 / 10 | +0.006 | <0.001 | 5 / 3 | non-inferior | PASS |
 | [rvm-regression](#rvm-regression) | RVM | SVR (tuned C) | 52 | 16 / 21 / 15 | +0.001 | 0.008 | 4 / 4 | non-inferior | PASS |
 | [scad](#scad) | SCAD (CV) | LassoCV | 52 | 0 / 48 / 4 | -0.000 | <0.001 | 0 / 2 | non-inferior | PASS |
+| [simplified-lof](#simplified-lof) | Simplified LOF (k=20) | LOF | 46 | 10 / 17 / 19 | -0.007 | 0.345 | 2 / 5 | inferior | **FAIL** |
 | [tan](#tan) | TAN (5 bins) | Naive Bayes (5 bins) | 68 | 36 / 19 / 13 | +0.013 | <0.001 | 19 / 1 | superior | PASS |
 
 ## Leaderboards
@@ -69,17 +79,22 @@ predecessors, configured like the candidate's building blocks.
 
 ### `adbench-classical`, ROC AUC
 
-7 models on 46 of 46 datasets (Nemenyi critical difference 1.33).
+12 models on 46 of 46 datasets (Nemenyi critical difference 2.46).
 
 | Rank | Model | Role | Average rank | Mean ROC AUC | Median ROC AUC |
 |---|---|---|---|---|---|
-| 1 | LeSiNN | candidate | 3.17 | 0.772 | 0.799 |
-| 2 | RS-Hash | candidate | 3.55 | 0.764 | 0.757 |
-| 3 | Extended IF | candidate | 3.62 | 0.758 | 0.774 |
-| 4 | Isolation Forest | predecessor | 3.89 | 0.758 | 0.756 |
-| 5 | KDE (Scott) | standard | 4.05 | 0.728 | 0.745 |
-| 6 | One-class SVM | standard | 4.77 | 0.734 | 0.728 |
-| 7 | LOF | reference | 4.93 | 0.668 | 0.651 |
+| 1 | LeSiNN | candidate | 4.29 | 0.772 | 0.799 |
+| 2 | RS-Hash | candidate | 4.75 | 0.764 | 0.757 |
+| 3 | Extended IF | candidate | 4.97 | 0.758 | 0.774 |
+| 4 | Isolation Forest | predecessor | 5.43 | 0.758 | 0.756 |
+| 5 | KDE (Scott) | standard | 5.58 | 0.728 | 0.745 |
+| 6 | RBDA (k=20) | candidate | 6.52 | 0.673 | 0.655 |
+| 7 | One-class SVM | standard | 6.73 | 0.734 | 0.728 |
+| 8 | LOF | predecessor | 7.03 | 0.668 | 0.651 |
+| 9 | LDF (k=20) | candidate | 7.36 | 0.667 | 0.640 |
+| 10 | Simplified LOF (k=20) | candidate | 7.90 | 0.657 | 0.621 |
+| 11 | ODIN (k=20) | candidate | 8.70 | 0.643 | 0.601 |
+| 12 | NOF | candidate | 8.74 | 0.608 | 0.580 |
 
 ### `pmlb-binary`, Brier score
 
@@ -101,40 +116,45 @@ predecessors, configured like the candidate's building blocks.
 
 ### `pmlb-classification`, accuracy
 
-30 models on 68 of 68 datasets (Nemenyi critical difference 5.66).
+35 models on 68 of 68 datasets (Nemenyi critical difference 6.72).
 
 | Rank | Model | Role | Average rank | Mean accuracy | Median accuracy |
 |---|---|---|---|---|---|
-| 1 | Rotation Forest | candidate | 8.69 | 0.833 | 0.904 |
-| 2 | Random forest | predecessor | 8.82 | 0.832 | 0.902 |
-| 3 | Extra trees | standard | 9.46 | 0.829 | 0.910 |
-| 4 | SVM (RBF) | standard | 9.94 | 0.813 | 0.862 |
-| 5 | LMT | candidate | 10.15 | 0.823 | 0.870 |
-| 6 | Histogram gradient boosting | standard | 10.86 | 0.829 | 0.896 |
-| 7 | MultiBoost (depth 3) | candidate | 10.90 | 0.823 | 0.873 |
-| 8 | Gradient boosting (depth 3) | reference | 10.97 | 0.832 | 0.891 |
-| 9 | RDA (tuned) | candidate | 11.58 | 0.811 | 0.862 |
-| 10 | LogitBoost (depth 3) | candidate | 11.72 | 0.831 | 0.901 |
-| 11 | AdaBoost (depth 3) | predecessor | 13.42 | 0.818 | 0.865 |
-| 12 | Ridge logistic (C=1) | predecessor | 14.59 | 0.788 | 0.816 |
-| 13 | MDA (tuned) | candidate | 14.62 | 0.793 | 0.824 |
-| 14 | DANN (k=5) | candidate | 16.46 | 0.788 | 0.833 |
-| 15 | Fuzzy k-NN (k=5) | candidate | 16.61 | 0.787 | 0.834 |
-| 16 | k-NN (k=5, distance-weighted) | reference | 16.63 | 0.790 | 0.849 |
-| 17 | NBTree (MDL bins) | candidate | 16.82 | 0.792 | 0.829 |
-| 18 | LDA | predecessor | 16.85 | 0.778 | 0.811 |
-| 19 | LDA (Ledoit-Wolf) | reference | 16.92 | 0.781 | 0.813 |
-| 20 | A2DE (5 bins) | candidate | 17.56 | 0.770 | 0.824 |
-| 21 | CART (tuned leaf size) | predecessor | 17.67 | 0.793 | 0.847 |
-| 22 | k-NN (k=5) | predecessor | 18.10 | 0.781 | 0.835 |
-| 23 | AODE (5 bins) | candidate | 18.52 | 0.766 | 0.815 |
-| 24 | Hidden NB (5 bins) | candidate | 18.94 | 0.765 | 0.807 |
-| 25 | Flexible NB | candidate | 19.96 | 0.763 | 0.804 |
-| 26 | KDB k=2 (5 bins) | candidate | 20.43 | 0.760 | 0.807 |
-| 27 | TAN (5 bins) | candidate | 20.64 | 0.757 | 0.806 |
-| 28 | CART | standard | 20.74 | 0.783 | 0.808 |
-| 29 | Gaussian NB | predecessor | 22.74 | 0.699 | 0.730 |
-| 30 | Naive Bayes (5 bins) | predecessor | 23.68 | 0.727 | 0.772 |
+| 1 | Rotation Forest | candidate | 9.46 | 0.833 | 0.904 |
+| 2 | Random forest | predecessor | 9.76 | 0.832 | 0.902 |
+| 3 | Extra trees | standard | 10.41 | 0.829 | 0.910 |
+| 4 | SVM (RBF) | standard | 10.99 | 0.813 | 0.862 |
+| 5 | LMT | candidate | 11.42 | 0.823 | 0.870 |
+| 6 | Histogram gradient boosting | standard | 12.28 | 0.829 | 0.896 |
+| 7 | MultiBoost (depth 3) | candidate | 12.36 | 0.823 | 0.873 |
+| 8 | Gradient boosting (depth 3) | reference | 12.49 | 0.832 | 0.891 |
+| 9 | LogitBoost (depth 3) | candidate | 13.19 | 0.831 | 0.901 |
+| 10 | RDA (tuned) | candidate | 13.41 | 0.811 | 0.862 |
+| 11 | AdaBoost (depth 3) | predecessor | 15.38 | 0.818 | 0.865 |
+| 12 | Ridge logistic (C=1) | predecessor | 16.64 | 0.788 | 0.816 |
+| 13 | MDA (tuned) | candidate | 16.82 | 0.793 | 0.824 |
+| 14 | Pseudo NN (k=5) | candidate | 18.21 | 0.791 | 0.843 |
+| 15 | Local mean k-NN (k=5) | candidate | 18.54 | 0.791 | 0.862 |
+| 16 | DANN (k=5) | candidate | 18.63 | 0.788 | 0.833 |
+| 17 | Adaptive k-NN (k=5) | candidate | 19.04 | 0.786 | 0.843 |
+| 18 | k-NN (k=5, distance-weighted) | reference | 19.06 | 0.790 | 0.849 |
+| 19 | LDA | predecessor | 19.21 | 0.778 | 0.811 |
+| 20 | NBTree (MDL bins) | candidate | 19.25 | 0.792 | 0.829 |
+| 21 | LDA (Ledoit-Wolf) | reference | 19.28 | 0.781 | 0.813 |
+| 22 | Fuzzy k-NN (k=5) | candidate | 19.42 | 0.787 | 0.834 |
+| 23 | OWNN (k=5) | candidate | 19.88 | 0.788 | 0.843 |
+| 24 | CART (tuned leaf size) | predecessor | 20.20 | 0.793 | 0.847 |
+| 25 | A2DE (5 bins) | candidate | 20.40 | 0.770 | 0.824 |
+| 26 | k-NN (k=5) | predecessor | 21.01 | 0.781 | 0.835 |
+| 27 | AODE (5 bins) | candidate | 21.54 | 0.766 | 0.815 |
+| 28 | Dudani-weighted k-NN (k=5) | candidate | 21.58 | 0.782 | 0.830 |
+| 29 | Hidden NB (5 bins) | candidate | 22.03 | 0.765 | 0.807 |
+| 30 | Flexible NB | candidate | 22.93 | 0.763 | 0.804 |
+| 31 | KDB k=2 (5 bins) | candidate | 23.87 | 0.760 | 0.807 |
+| 32 | TAN (5 bins) | candidate | 23.92 | 0.757 | 0.806 |
+| 33 | CART | standard | 24.01 | 0.783 | 0.808 |
+| 34 | Gaussian NB | predecessor | 26.09 | 0.699 | 0.730 |
+| 35 | Naive Bayes (5 bins) | predecessor | 27.27 | 0.727 | 0.772 |
 
 Not ranked, because they fail on more than a tenth of the datasets: QDA (35 of 68).
 
@@ -186,10 +206,10 @@ rate without loosening the margin.
 
 | Suite | Datasets | Comparisons | -1.5 m | -1.0 m | -0.5 m | +0.0 m | +0.5 m |
 |---|---|---|---|---|---|---|---|
-| `adbench-classical` (margin 0.01) | 46 | 3 | 1% | 6% | 28% | 59% | 83% |
+| `adbench-classical` (margin 0.01) | 46 | 8 | 2% | 5% | 21% | 44% | 66% |
 | `pmlb-binary` (margin 0.005) | 31 | 2 | 0% | 6% | 71% | 100% | 100% |
 | `pmlb-binary` (margin 0.01) | 31 | 1 | 0% | 6% | 68% | 96% | 100% |
-| `pmlb-classification` (margin 0.01) | 68 | 18 | 1% | 6% | 41% | 67% | 86% |
+| `pmlb-classification` (margin 0.01) | 68 | 23 | 1% | 5% | 45% | 72% | 89% |
 | `pmlb-ctr23-regression` (margin 0.01) | 52 | 13 | 1% | 6% | 55% | 69% | 79% |
 
 ## Details
@@ -276,6 +296,91 @@ Both use the same 5-bin quantile discretization and Laplace smoothing.
 | schizo | 0.557 | 0.544 | **0.572** |
 | splice | **0.900** | 0.884 | 0.894 |
 | texture | **0.934** | 0.756 | 0.924 |
+
+</details>
+
+### adaptive-knn
+
+**Adaptive k-NN (k=5)** vs k-NN (k=5). Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
+
+Standardized inputs and 5 neighbours, as in the DANN benchmark. Distances divided by each training sample's distance to the nearest other-class sample.
+
+- vs k-NN (k=5): **non-inferior**. Median difference +0.0031, mean +0.0050 (positive favours the candidate); better on 25, within margin on 29, worse on 14 of 68 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.063. Severe (beyond 5 margins): 3 wins, 3 losses, p = 0.656.
+- Average ranks over 68 datasets where every model ran: Adaptive k-NN (k=5) 1.39, k-NN (k=5) 1.61. Nemenyi critical difference 0.24.
+- Total fit and score time relative to the candidate: k-NN (k=5) 0.43x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | Adaptive k-NN (k=5) | k-NN (k=5) |
+|---|---|---|
+| analcatdata_lawsuit | **0.955** | 0.953 |
+| biomed | **0.876** | **0.876** |
+| breast_cancer | **0.745** | 0.713 |
+| breast_cancer_wisconsin_diagnostic | 0.964 | **0.966** |
+| bupa | **0.588** | 0.575 |
+| churn | 0.882 | **0.893** |
+| congressional_voting_records | 0.924 | **0.928** |
+| credit_approval_germany | 0.723 | **0.749** |
+| glass2 | 0.766 | **0.791** |
+| haberman | **0.727** | 0.703 |
+| hepatitis | **0.845** | 0.842 |
+| hypothyroid | 0.958 | **0.963** |
+| ionosphere | **0.860** | 0.848 |
+| kr_vs_kp | 0.888 | **0.941** |
+| profb | **0.669** | 0.639 |
+| saheart | **0.707** | 0.638 |
+| sonar | **0.856** | 0.813 |
+| spambase | **0.917** | 0.908 |
+| spect | **0.822** | 0.815 |
+| spectf | **0.789** | 0.747 |
+| tic_tac_toe | 0.815 | **0.849** |
+| tokyo1 | **0.924** | 0.924 |
+| adult | **0.835** | 0.826 |
+| analcatdata_boxing2 | **0.681** | 0.659 |
+| analcatdata_creditscore | 0.760 | **0.775** |
+| appendicitis | **0.891** | 0.872 |
+| backache | 0.853 | **0.856** |
+| coil2000 | **0.938** | 0.935 |
+| molecular_biology_promoters | **0.806** | 0.787 |
+| phoneme | **0.877** | 0.874 |
+| prnn_crabs | 0.915 | **0.920** |
+| balance_scale | **0.896** | 0.829 |
+| car_evaluation | 0.879 | **0.959** |
+| cars | 0.774 | **0.801** |
+| contraceptive_method | **0.502** | 0.488 |
+| dermatology | **0.959** | **0.959** |
+| ecoli | **0.876** | 0.861 |
+| iris | 0.947 | **0.957** |
+| led7 | **0.724** | 0.704 |
+| mfeat_morphological | **0.726** | 0.715 |
+| mfeat_zernike | 0.789 | **0.809** |
+| new_thyroid | **0.949** | 0.937 |
+| segmentation | **0.942** | 0.940 |
+| soybean | **0.890** | 0.873 |
+| tae | **0.520** | 0.493 |
+| vehicle | 0.698 | **0.714** |
+| vowel | 0.898 | **0.899** |
+| waveform_21 | **0.842** | 0.811 |
+| wine_quality_red | **0.610** | 0.574 |
+| wine_recognition | **0.964** | **0.964** |
+| yeast | **0.576** | 0.554 |
+| analcatdata_authorship | 0.994 | **0.995** |
+| analcatdata_dmft | 0.210 | **0.211** |
+| analcatdata_germangss | **0.230** | 0.221 |
+| calendarDOW | 0.565 | **0.595** |
+| cloud | **0.213** | 0.208 |
+| collins | 0.565 | **0.582** |
+| flags | **0.486** | 0.480 |
+| letter | 0.855 | **0.864** |
+| movement_libras | **0.735** | 0.715 |
+| nursery | 0.808 | **0.865** |
+| optdigits | 0.968 | **0.976** |
+| page_blocks | **0.963** | **0.963** |
+| pendigits | 0.986 | **0.989** |
+| satimage | **0.907** | 0.901 |
+| schizo | **0.529** | 0.497 |
+| splice | **0.730** | 0.639 |
+| texture | 0.977 | **0.981** |
 
 </details>
 
@@ -632,6 +737,91 @@ Both vote with 5 neighbours on standardized inputs; DANN estimates its metric fr
 | schizo | 0.493 | **0.497** |
 | splice | **0.794** | 0.639 |
 | texture | **0.999** | 0.981 |
+
+</details>
+
+### dudani-knn
+
+**Dudani-weighted k-NN (k=5)** vs k-NN (k=5). Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
+
+Standardized inputs and 5 neighbours, as in the DANN benchmark. Dudani's linear distance weights over the 5 nearest neighbours.
+
+- vs k-NN (k=5): **non-inferior**. Median difference -0.0014, mean +0.0012 (positive favours the candidate); better on 19, within margin on 23, worse on 26 of 68 datasets; non-inferiority p = 0.014, two-sided Wilcoxon p = 0.610. Severe (beyond 5 margins): 7 wins, 3 losses, p = 0.945.
+- Average ranks over 68 datasets where every model ran: k-NN (k=5) 1.49, Dudani-weighted k-NN (k=5) 1.51. Nemenyi critical difference 0.24.
+- Total fit and score time relative to the candidate: k-NN (k=5) 1.5x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | Dudani-weighted k-NN (k=5) | k-NN (k=5) |
+|---|---|---|
+| analcatdata_lawsuit | **0.970** | 0.953 |
+| biomed | **0.881** | 0.876 |
+| breast_cancer | 0.687 | **0.713** |
+| breast_cancer_wisconsin_diagnostic | 0.959 | **0.966** |
+| bupa | 0.549 | **0.575** |
+| churn | 0.874 | **0.893** |
+| congressional_voting_records | **0.928** | **0.928** |
+| credit_approval_germany | 0.716 | **0.749** |
+| glass2 | **0.791** | **0.791** |
+| haberman | 0.672 | **0.703** |
+| hepatitis | 0.800 | **0.842** |
+| hypothyroid | **0.966** | 0.963 |
+| ionosphere | **0.867** | 0.848 |
+| kr_vs_kp | **0.943** | 0.941 |
+| profb | 0.628 | **0.639** |
+| saheart | **0.641** | 0.638 |
+| sonar | **0.868** | 0.813 |
+| spambase | **0.913** | 0.908 |
+| spect | 0.775 | **0.815** |
+| spectf | **0.831** | 0.747 |
+| tic_tac_toe | 0.829 | **0.849** |
+| tokyo1 | 0.917 | **0.924** |
+| adult | 0.816 | **0.826** |
+| analcatdata_boxing2 | 0.625 | **0.659** |
+| analcatdata_creditscore | **0.790** | 0.775 |
+| appendicitis | 0.840 | **0.872** |
+| backache | 0.797 | **0.856** |
+| coil2000 | 0.912 | **0.935** |
+| molecular_biology_promoters | **0.825** | 0.787 |
+| phoneme | **0.897** | 0.874 |
+| prnn_crabs | **0.963** | 0.920 |
+| balance_scale | 0.823 | **0.829** |
+| car_evaluation | 0.938 | **0.959** |
+| cars | **0.801** | **0.801** |
+| contraceptive_method | 0.453 | **0.488** |
+| dermatology | 0.945 | **0.959** |
+| ecoli | 0.838 | **0.861** |
+| iris | 0.953 | **0.957** |
+| led7 | **0.704** | **0.704** |
+| mfeat_morphological | 0.680 | **0.715** |
+| mfeat_zernike | 0.797 | **0.809** |
+| new_thyroid | **0.958** | 0.937 |
+| segmentation | **0.962** | 0.940 |
+| soybean | **0.888** | 0.873 |
+| tae | **0.596** | 0.493 |
+| vehicle | 0.708 | **0.714** |
+| vowel | **0.981** | 0.899 |
+| waveform_21 | 0.782 | **0.811** |
+| wine_quality_red | **0.630** | 0.574 |
+| wine_recognition | 0.961 | **0.964** |
+| yeast | 0.534 | **0.554** |
+| analcatdata_authorship | **0.995** | 0.995 |
+| analcatdata_dmft | 0.200 | **0.211** |
+| analcatdata_germangss | 0.094 | **0.221** |
+| calendarDOW | **0.633** | 0.595 |
+| cloud | **0.278** | 0.208 |
+| collins | 0.560 | **0.582** |
+| flags | 0.421 | **0.480** |
+| letter | **0.900** | 0.864 |
+| movement_libras | **0.847** | 0.715 |
+| nursery | 0.862 | **0.865** |
+| optdigits | **0.979** | 0.976 |
+| page_blocks | **0.967** | 0.963 |
+| pendigits | **0.992** | 0.989 |
+| satimage | **0.901** | 0.901 |
+| schizo | 0.490 | **0.497** |
+| splice | **0.671** | 0.639 |
+| texture | **0.988** | 0.981 |
 
 </details>
 
@@ -1203,6 +1393,69 @@ Componentwise linear least squares, learning rate 0.1, number of steps (up to 20
 
 </details>
 
+### ldf
+
+**LDF (k=20)** vs LOF. Suite `adbench-classical` (46 ADBench Classical anomaly detection datasets (ODDS and others)), 10 stratified 70/30 splits, fit without labels. Metric: ROC AUC, higher is better; margin 0.01.
+
+Standardized inputs; LOF with its default 20 neighbours. 20 neighbours, kernel width h = 1 and c = 0.1.
+
+- vs LOF: **inconclusive**. Median difference +0.0019, mean -0.0017 (positive favours the candidate); better on 21, within margin on 7, worse on 18 of 46 datasets; non-inferiority p = 0.094, two-sided Wilcoxon p = 0.702. Severe (beyond 5 margins): 12 wins, 9 losses, p = 0.808.
+- Average ranks over 46 datasets where every model ran: LDF (k=20) 1.49, LOF 1.51. Nemenyi critical difference 0.29.
+- Total fit and score time relative to the candidate: LOF 1x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | LDF (k=20) | LOF |
+|---|---|---|
+| 1_ALOI | 0.509 | **0.598** |
+| 2_annthyroid | 0.685 | **0.705** |
+| 4_breastw | **0.616** | 0.463 |
+| 6_cardio | **0.637** | 0.562 |
+| 7_Cardiotocography | 0.489 | **0.504** |
+| 12_fault | 0.596 | **0.601** |
+| 14_glass | **0.808** | 0.717 |
+| 15_Hepatitis | **0.839** | 0.749 |
+| 17_InternetAds | **0.591** | 0.588 |
+| 18_Ionosphere | 0.802 | **0.881** |
+| 19_landsat | **0.569** | 0.557 |
+| 20_letter | 0.714 | **0.876** |
+| 21_Lymphography | **0.991** | 0.986 |
+| 22_magic.gamma | **0.729** | 0.705 |
+| 23_mammography | **0.750** | 0.711 |
+| 24_mnist | **0.778** | 0.740 |
+| 25_musk | 0.362 | **0.639** |
+| 26_optdigits | 0.224 | **0.487** |
+| 27_PageBlocks | **0.829** | 0.777 |
+| 28_pendigits | **0.511** | 0.480 |
+| 29_Pima | **0.680** | 0.620 |
+| 30_satellite | **0.583** | 0.567 |
+| 31_satimage-2 | **0.474** | 0.418 |
+| 32_shuttle | 0.510 | **0.549** |
+| 35_SpamBase | 0.409 | **0.432** |
+| 36_speech | 0.446 | **0.469** |
+| 37_Stamps | **0.848** | 0.662 |
+| 38_thyroid | **0.835** | 0.742 |
+| 39_vertebral | 0.404 | **0.441** |
+| 40_vowels | 0.934 | **0.936** |
+| 41_Waveform | **0.732** | 0.719 |
+| 42_WBC | **0.979** | 0.916 |
+| 43_WDBC | 0.963 | **0.979** |
+| 44_Wilt | 0.590 | **0.652** |
+| 45_wine | **0.931** | 0.906 |
+| 46_WPBC | **0.552** | 0.530 |
+| 47_yeast | 0.432 | **0.451** |
+| 3_backdoor | 0.566 | **0.735** |
+| 5_campaign | 0.576 | **0.658** |
+| 8_celeba | **0.688** | 0.482 |
+| 9_census | **0.590** | 0.540 |
+| 10_cover | 0.954 | **0.984** |
+| 11_donors | 0.644 | **0.649** |
+| 13_fraud | 0.924 | **0.989** |
+| 16_http | **0.994** | **0.994** |
+| 33_skin | 0.393 | **0.397** |
+
+</details>
+
 ### lesinn
 
 **LeSiNN** vs Isolation Forest (references: LOF). Suite `adbench-classical` (46 ADBench Classical anomaly detection datasets (ODDS and others)), 10 stratified 70/30 splits, fit without labels. Metric: ROC AUC, higher is better; margin 0.01.
@@ -1418,6 +1671,91 @@ The same forest (200 trees, leaves of at least 5) supplies the weights; ridge pe
 | openml:44994_cars | **0.953** | 0.928 |
 | openml:45012_fifa | 0.723 | **0.727** |
 | openml:45402_space_ga | **0.663** | 0.652 |
+
+</details>
+
+### local-mean-knn
+
+**Local mean k-NN (k=5)** vs k-NN (k=5). Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
+
+Standardized inputs and 5 neighbours, as in the DANN benchmark. 5 neighbours per class for the local means.
+
+- vs k-NN (k=5): **superior**. Median difference +0.0038, mean +0.0105 (positive favours the candidate); better on 28, within margin on 27, worse on 13 of 68 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.010. Severe (beyond 5 margins): 7 wins, 1 losses, p = 0.996.
+- Average ranks over 68 datasets where every model ran: Local mean k-NN (k=5) 1.38, k-NN (k=5) 1.62. Nemenyi critical difference 0.24.
+- Total fit and score time relative to the candidate: k-NN (k=5) 0.99x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | Local mean k-NN (k=5) | k-NN (k=5) |
+|---|---|---|
+| analcatdata_lawsuit | **0.956** | 0.953 |
+| biomed | 0.871 | **0.876** |
+| breast_cancer | 0.678 | **0.713** |
+| breast_cancer_wisconsin_diagnostic | **0.968** | 0.966 |
+| bupa | 0.570 | **0.575** |
+| churn | 0.878 | **0.893** |
+| congressional_voting_records | **0.945** | 0.928 |
+| credit_approval_germany | 0.728 | **0.749** |
+| glass2 | 0.788 | **0.791** |
+| haberman | 0.664 | **0.703** |
+| hepatitis | 0.816 | **0.842** |
+| hypothyroid | **0.966** | 0.963 |
+| ionosphere | **0.886** | 0.848 |
+| kr_vs_kp | **0.964** | 0.941 |
+| profb | 0.629 | **0.639** |
+| saheart | **0.654** | 0.638 |
+| sonar | **0.868** | 0.813 |
+| spambase | **0.917** | 0.908 |
+| spect | **0.820** | 0.815 |
+| spectf | **0.878** | 0.747 |
+| tic_tac_toe | **0.890** | 0.849 |
+| tokyo1 | 0.922 | **0.924** |
+| adult | 0.816 | **0.826** |
+| analcatdata_boxing2 | **0.670** | 0.659 |
+| analcatdata_creditscore | **0.795** | 0.775 |
+| appendicitis | 0.863 | **0.872** |
+| backache | 0.842 | **0.856** |
+| coil2000 | 0.919 | **0.935** |
+| molecular_biology_promoters | 0.783 | **0.787** |
+| phoneme | 0.871 | **0.874** |
+| prnn_crabs | **0.958** | 0.920 |
+| balance_scale | **0.906** | 0.829 |
+| car_evaluation | **0.962** | 0.959 |
+| cars | **0.805** | 0.801 |
+| contraceptive_method | 0.479 | **0.488** |
+| dermatology | **0.963** | 0.959 |
+| ecoli | **0.861** | **0.861** |
+| iris | **0.957** | **0.957** |
+| led7 | 0.560 | **0.704** |
+| mfeat_morphological | 0.713 | **0.715** |
+| mfeat_zernike | 0.802 | **0.809** |
+| new_thyroid | **0.953** | 0.937 |
+| segmentation | **0.956** | 0.940 |
+| soybean | **0.900** | 0.873 |
+| tae | **0.527** | 0.493 |
+| vehicle | **0.752** | 0.714 |
+| vowel | **0.949** | 0.899 |
+| waveform_21 | 0.807 | **0.811** |
+| wine_quality_red | **0.601** | 0.574 |
+| wine_recognition | **0.975** | 0.964 |
+| yeast | 0.534 | **0.554** |
+| analcatdata_authorship | **0.995** | **0.995** |
+| analcatdata_dmft | 0.198 | **0.211** |
+| analcatdata_germangss | **0.244** | 0.221 |
+| calendarDOW | **0.624** | 0.595 |
+| cloud | **0.272** | 0.208 |
+| collins | **0.655** | 0.582 |
+| flags | 0.469 | **0.480** |
+| letter | **0.899** | 0.864 |
+| movement_libras | **0.800** | 0.715 |
+| nursery | **0.897** | 0.865 |
+| optdigits | **0.984** | 0.976 |
+| page_blocks | **0.966** | 0.963 |
+| pendigits | **0.993** | 0.989 |
+| satimage | **0.919** | 0.901 |
+| schizo | 0.462 | **0.497** |
+| splice | **0.712** | 0.639 |
+| texture | **0.990** | 0.981 |
 
 </details>
 
@@ -2039,6 +2377,302 @@ The paper's settings: 5-fold CV accuracy of naive Bayes as the split utility, a 
 
 </details>
 
+### nof
+
+**NOF** vs LOF. Suite `adbench-classical` (46 ADBench Classical anomaly detection datasets (ODDS and others)), 10 stratified 70/30 splits, fit without labels. Metric: ROC AUC, higher is better; margin 0.01.
+
+Standardized inputs; LOF with its default 20 neighbours. Parameter-free: the neighbourhood size is the natural eigenvalue (searched up to 100).
+
+- vs LOF: **inferior**. Median difference -0.0204, mean -0.0605 (positive favours the candidate); better on 15, within margin on 4, worse on 27 of 46 datasets; non-inferiority p = 0.961, two-sided Wilcoxon p = 0.010. Severe (beyond 5 margins): 3 wins, 16 losses, p = 0.002.
+- Average ranks over 46 datasets where every model ran: LOF 1.37, NOF 1.63. Nemenyi critical difference 0.29.
+- Total fit and score time relative to the candidate: LOF 0.5x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | NOF | LOF |
+|---|---|---|
+| 1_ALOI | **0.620** | 0.598 |
+| 2_annthyroid | 0.680 | **0.705** |
+| 4_breastw | **0.485** | 0.463 |
+| 6_cardio | 0.543 | **0.562** |
+| 7_Cardiotocography | **0.540** | 0.504 |
+| 12_fault | 0.594 | **0.601** |
+| 14_glass | **0.744** | 0.717 |
+| 15_Hepatitis | 0.519 | **0.749** |
+| 17_InternetAds | **0.589** | 0.588 |
+| 18_Ionosphere | 0.859 | **0.881** |
+| 19_landsat | 0.523 | **0.557** |
+| 20_letter | **0.896** | 0.876 |
+| 21_Lymphography | 0.928 | **0.986** |
+| 22_magic.gamma | 0.652 | **0.705** |
+| 23_mammography | **0.746** | 0.711 |
+| 24_mnist | 0.693 | **0.740** |
+| 25_musk | 0.426 | **0.639** |
+| 26_optdigits | **0.523** | 0.487 |
+| 27_PageBlocks | 0.640 | **0.777** |
+| 28_pendigits | **0.492** | 0.480 |
+| 29_Pima | 0.551 | **0.620** |
+| 30_satellite | 0.533 | **0.567** |
+| 31_satimage-2 | **0.577** | 0.418 |
+| 32_shuttle | 0.530 | **0.549** |
+| 35_SpamBase | **0.459** | 0.432 |
+| 36_speech | **0.478** | 0.469 |
+| 37_Stamps | 0.496 | **0.662** |
+| 38_thyroid | 0.635 | **0.742** |
+| 39_vertebral | **0.576** | 0.441 |
+| 40_vowels | 0.867 | **0.936** |
+| 41_Waveform | 0.675 | **0.719** |
+| 42_WBC | 0.674 | **0.916** |
+| 43_WDBC | 0.762 | **0.979** |
+| 44_Wilt | **0.708** | 0.652 |
+| 45_wine | 0.223 | **0.906** |
+| 46_WPBC | 0.494 | **0.530** |
+| 47_yeast | **0.462** | 0.451 |
+| 3_backdoor | 0.672 | **0.735** |
+| 5_campaign | 0.652 | **0.658** |
+| 8_celeba | 0.464 | **0.482** |
+| 9_census | **0.582** | 0.540 |
+| 10_cover | 0.890 | **0.984** |
+| 11_donors | 0.554 | **0.649** |
+| 13_fraud | 0.978 | **0.989** |
+| 16_http | 0.336 | **0.994** |
+| 33_skin | **0.438** | 0.397 |
+
+</details>
+
+### odin
+
+**ODIN (k=20)** vs LOF. Suite `adbench-classical` (46 ADBench Classical anomaly detection datasets (ODDS and others)), 10 stratified 70/30 splits, fit without labels. Metric: ROC AUC, higher is better; margin 0.01.
+
+Standardized inputs; LOF with its default 20 neighbours. In-degree in the 20-nearest-neighbour graph.
+
+- vs LOF: **inferior**. Median difference -0.0335, mean -0.0250 (positive favours the candidate); better on 14, within margin on 4, worse on 28 of 46 datasets; non-inferiority p = 0.929, two-sided Wilcoxon p = 0.027. Severe (beyond 5 margins): 7 wins, 18 losses, p = 0.022.
+- Average ranks over 46 datasets where every model ran: LOF 1.35, ODIN (k=20) 1.65. Nemenyi critical difference 0.29.
+- Total fit and score time relative to the candidate: LOF 0.89x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | ODIN (k=20) | LOF |
+|---|---|---|
+| 1_ALOI | **0.602** | 0.598 |
+| 2_annthyroid | 0.688 | **0.705** |
+| 4_breastw | **0.542** | 0.463 |
+| 6_cardio | **0.575** | 0.562 |
+| 7_Cardiotocography | **0.551** | 0.504 |
+| 12_fault | **0.617** | 0.601 |
+| 14_glass | 0.488 | **0.717** |
+| 15_Hepatitis | 0.695 | **0.749** |
+| 17_InternetAds | 0.585 | **0.588** |
+| 18_Ionosphere | 0.849 | **0.881** |
+| 19_landsat | 0.508 | **0.557** |
+| 20_letter | **0.892** | 0.876 |
+| 21_Lymphography | 0.976 | **0.986** |
+| 22_magic.gamma | 0.652 | **0.705** |
+| 23_mammography | 0.604 | **0.711** |
+| 24_mnist | 0.671 | **0.740** |
+| 25_musk | 0.554 | **0.639** |
+| 26_optdigits | **0.519** | 0.487 |
+| 27_PageBlocks | 0.669 | **0.777** |
+| 28_pendigits | **0.504** | 0.480 |
+| 29_Pima | 0.564 | **0.620** |
+| 30_satellite | 0.514 | **0.567** |
+| 31_satimage-2 | **0.545** | 0.418 |
+| 32_shuttle | 0.520 | **0.549** |
+| 35_SpamBase | **0.517** | 0.432 |
+| 36_speech | **0.578** | 0.469 |
+| 37_Stamps | 0.616 | **0.662** |
+| 38_thyroid | 0.685 | **0.742** |
+| 39_vertebral | **0.520** | 0.441 |
+| 40_vowels | 0.886 | **0.936** |
+| 41_Waveform | 0.641 | **0.719** |
+| 42_WBC | 0.880 | **0.916** |
+| 43_WDBC | 0.881 | **0.979** |
+| 44_Wilt | **0.727** | 0.652 |
+| 45_wine | 0.771 | **0.906** |
+| 46_WPBC | 0.491 | **0.530** |
+| 47_yeast | **0.453** | 0.451 |
+| 3_backdoor | 0.583 | **0.735** |
+| 5_campaign | 0.646 | **0.658** |
+| 8_celeba | 0.471 | **0.482** |
+| 9_census | **0.599** | 0.540 |
+| 10_cover | 0.883 | **0.984** |
+| 11_donors | 0.576 | **0.649** |
+| 13_fraud | 0.918 | **0.989** |
+| 16_http | 0.944 | **0.994** |
+| 33_skin | **0.442** | 0.397 |
+
+</details>
+
+### ownn
+
+**OWNN (k=5)** vs k-NN (k=5). Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
+
+Standardized inputs and 5 neighbours, as in the DANN benchmark. Samworth's optimal weights over k* neighbours, k* chosen to match the variance of 5-NN.
+
+- vs k-NN (k=5): **superior**. Median difference +0.0015, mean +0.0070 (positive favours the candidate); better on 22, within margin on 40, worse on 6 of 68 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.049. Severe (beyond 5 margins): 4 wins, 1 losses, p = 0.969.
+- Average ranks over 68 datasets where every model ran: OWNN (k=5) 1.44, k-NN (k=5) 1.56. Nemenyi critical difference 0.24.
+- Total fit and score time relative to the candidate: k-NN (k=5) 1.4x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | OWNN (k=5) | k-NN (k=5) |
+|---|---|---|
+| analcatdata_lawsuit | **0.958** | 0.953 |
+| biomed | **0.876** | **0.876** |
+| breast_cancer | 0.704 | **0.713** |
+| breast_cancer_wisconsin_diagnostic | **0.967** | 0.966 |
+| bupa | 0.571 | **0.575** |
+| churn | 0.889 | **0.893** |
+| congressional_voting_records | **0.929** | 0.928 |
+| credit_approval_germany | 0.735 | **0.749** |
+| glass2 | **0.813** | 0.791 |
+| haberman | 0.693 | **0.703** |
+| hepatitis | 0.832 | **0.842** |
+| hypothyroid | **0.965** | 0.963 |
+| ionosphere | 0.845 | **0.848** |
+| kr_vs_kp | 0.939 | **0.941** |
+| profb | **0.641** | 0.639 |
+| saheart | **0.656** | 0.638 |
+| sonar | **0.844** | 0.813 |
+| spambase | **0.916** | 0.908 |
+| spect | 0.807 | **0.815** |
+| spectf | **0.784** | 0.747 |
+| tic_tac_toe | 0.841 | **0.849** |
+| tokyo1 | 0.923 | **0.924** |
+| adult | **0.827** | 0.826 |
+| analcatdata_boxing2 | 0.652 | **0.659** |
+| analcatdata_creditscore | **0.785** | 0.775 |
+| appendicitis | **0.872** | **0.872** |
+| backache | 0.844 | **0.856** |
+| coil2000 | 0.932 | **0.935** |
+| molecular_biology_promoters | **0.824** | 0.787 |
+| phoneme | **0.888** | 0.874 |
+| prnn_crabs | **0.948** | 0.920 |
+| balance_scale | **0.853** | 0.829 |
+| car_evaluation | 0.954 | **0.959** |
+| cars | **0.812** | 0.801 |
+| contraceptive_method | 0.470 | **0.488** |
+| dermatology | 0.958 | **0.959** |
+| ecoli | **0.867** | 0.861 |
+| iris | 0.950 | **0.957** |
+| led7 | **0.725** | 0.704 |
+| mfeat_morphological | 0.706 | **0.715** |
+| mfeat_zernike | 0.802 | **0.809** |
+| new_thyroid | **0.947** | 0.937 |
+| segmentation | **0.953** | 0.940 |
+| soybean | **0.885** | 0.873 |
+| tae | **0.556** | 0.493 |
+| vehicle | 0.707 | **0.714** |
+| vowel | **0.956** | 0.899 |
+| waveform_21 | 0.805 | **0.811** |
+| wine_quality_red | **0.614** | 0.574 |
+| wine_recognition | **0.963** | **0.964** |
+| yeast | **0.556** | 0.554 |
+| analcatdata_authorship | **0.995** | **0.995** |
+| analcatdata_dmft | 0.190 | **0.211** |
+| analcatdata_germangss | 0.125 | **0.221** |
+| calendarDOW | **0.628** | 0.595 |
+| cloud | **0.287** | 0.208 |
+| collins | 0.575 | **0.582** |
+| flags | 0.435 | **0.480** |
+| letter | **0.895** | 0.864 |
+| movement_libras | **0.810** | 0.715 |
+| nursery | **0.865** | **0.865** |
+| optdigits | **0.980** | 0.976 |
+| page_blocks | **0.966** | 0.963 |
+| pendigits | **0.991** | 0.989 |
+| satimage | **0.903** | 0.901 |
+| schizo | **0.519** | 0.497 |
+| splice | **0.685** | 0.639 |
+| texture | **0.985** | 0.981 |
+
+</details>
+
+### pseudo-nn
+
+**Pseudo NN (k=5)** vs k-NN (k=5). Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
+
+Standardized inputs and 5 neighbours, as in the DANN benchmark. 5 neighbours per class, weighted 1/i, as in the paper.
+
+- vs k-NN (k=5): **superior**. Median difference +0.0050, mean +0.0097 (positive favours the candidate); better on 27, within margin on 31, worse on 10 of 68 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.005. Severe (beyond 5 margins): 9 wins, 2 losses, p = 0.994.
+- Average ranks over 68 datasets where every model ran: Pseudo NN (k=5) 1.38, k-NN (k=5) 1.62. Nemenyi critical difference 0.24.
+- Total fit and score time relative to the candidate: k-NN (k=5) 1x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | Pseudo NN (k=5) | k-NN (k=5) |
+|---|---|---|
+| analcatdata_lawsuit | **0.958** | 0.953 |
+| biomed | 0.873 | **0.876** |
+| breast_cancer | **0.734** | 0.713 |
+| breast_cancer_wisconsin_diagnostic | 0.965 | **0.966** |
+| bupa | 0.549 | **0.575** |
+| churn | 0.890 | **0.893** |
+| congressional_voting_records | **0.928** | **0.928** |
+| credit_approval_germany | 0.725 | **0.749** |
+| glass2 | **0.810** | 0.791 |
+| haberman | 0.696 | **0.703** |
+| hepatitis | 0.823 | **0.842** |
+| hypothyroid | **0.966** | 0.963 |
+| ionosphere | **0.866** | 0.848 |
+| kr_vs_kp | **0.950** | 0.941 |
+| profb | **0.644** | 0.639 |
+| saheart | **0.654** | 0.638 |
+| sonar | **0.863** | 0.813 |
+| spambase | **0.923** | 0.908 |
+| spect | 0.805 | **0.815** |
+| spectf | **0.832** | 0.747 |
+| tic_tac_toe | 0.842 | **0.849** |
+| tokyo1 | 0.923 | **0.924** |
+| adult | 0.824 | **0.826** |
+| analcatdata_boxing2 | **0.693** | 0.659 |
+| analcatdata_creditscore | **0.805** | 0.775 |
+| appendicitis | **0.877** | 0.872 |
+| backache | 0.844 | **0.856** |
+| coil2000 | 0.926 | **0.935** |
+| molecular_biology_promoters | **0.811** | 0.787 |
+| phoneme | **0.895** | 0.874 |
+| prnn_crabs | **0.945** | 0.920 |
+| balance_scale | **0.889** | 0.829 |
+| car_evaluation | **0.966** | 0.959 |
+| cars | **0.805** | 0.801 |
+| contraceptive_method | 0.468 | **0.488** |
+| dermatology | 0.952 | **0.959** |
+| ecoli | **0.862** | 0.861 |
+| iris | **0.957** | **0.957** |
+| led7 | 0.566 | **0.704** |
+| mfeat_morphological | 0.700 | **0.715** |
+| mfeat_zernike | 0.800 | **0.809** |
+| new_thyroid | **0.949** | 0.937 |
+| segmentation | **0.958** | 0.940 |
+| soybean | **0.884** | 0.873 |
+| tae | **0.589** | 0.493 |
+| vehicle | 0.713 | **0.714** |
+| vowel | **0.959** | 0.899 |
+| waveform_21 | 0.799 | **0.811** |
+| wine_quality_red | **0.650** | 0.574 |
+| wine_recognition | 0.961 | **0.964** |
+| yeast | **0.579** | 0.554 |
+| analcatdata_authorship | **0.995** | **0.995** |
+| analcatdata_dmft | 0.209 | **0.211** |
+| analcatdata_germangss | 0.095 | **0.221** |
+| calendarDOW | **0.632** | 0.595 |
+| cloud | **0.286** | 0.208 |
+| collins | **0.607** | 0.582 |
+| flags | 0.435 | **0.480** |
+| letter | **0.898** | 0.864 |
+| movement_libras | **0.819** | 0.715 |
+| nursery | **0.873** | 0.865 |
+| optdigits | **0.980** | 0.976 |
+| page_blocks | **0.969** | 0.963 |
+| pendigits | **0.991** | 0.989 |
+| satimage | **0.907** | 0.901 |
+| schizo | **0.531** | 0.497 |
+| splice | **0.699** | 0.639 |
+| texture | **0.987** | 0.981 |
+
+</details>
+
 ### pspline-gam
 
 **P-spline GAM** vs LassoCV (references: MARS (additive)). Suite `pmlb-ctr23-regression` (52 real-world regression datasets (31 from PMLB, 21 from OpenML-CTR23)), 2x repeated 5-fold CV. Metric: R², higher is better; margin 0.01.
@@ -2105,6 +2739,69 @@ Cubic P-splines on 10 equally spaced knots per feature, one smoothing parameter 
 | openml:44994_cars | 0.908 | 0.908 | **0.909** |
 | openml:45012_fifa | **0.733** | 0.195 | 0.713 |
 | openml:45402_space_ga | **0.714** | 0.578 | 0.434 |
+
+</details>
+
+### rbda
+
+**RBDA (k=20)** vs LOF. Suite `adbench-classical` (46 ADBench Classical anomaly detection datasets (ODDS and others)), 10 stratified 70/30 splits, fit without labels. Metric: ROC AUC, higher is better; margin 0.01.
+
+Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; ranks counted among each point's 1000 nearest.
+
+- vs LOF: **non-inferior**. Median difference +0.0020, mean +0.0052 (positive favours the candidate); better on 19, within margin on 7, worse on 20 of 46 datasets; non-inferiority p = 0.022, two-sided Wilcoxon p = 0.713. Severe (beyond 5 margins): 6 wins, 5 losses, p = 0.726.
+- Average ranks over 46 datasets where every model ran: RBDA (k=20) 1.48, LOF 1.52. Nemenyi critical difference 0.29.
+- Total fit and score time relative to the candidate: LOF 0.13x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | RBDA (k=20) | LOF |
+|---|---|---|
+| 1_ALOI | 0.578 | **0.598** |
+| 2_annthyroid | **0.740** | 0.705 |
+| 4_breastw | **0.573** | 0.463 |
+| 6_cardio | 0.532 | **0.562** |
+| 7_Cardiotocography | 0.492 | **0.504** |
+| 12_fault | **0.623** | 0.601 |
+| 14_glass | **0.739** | 0.717 |
+| 15_Hepatitis | 0.721 | **0.749** |
+| 17_InternetAds | **0.613** | 0.588 |
+| 18_Ionosphere | **0.902** | 0.881 |
+| 19_landsat | 0.540 | **0.557** |
+| 20_letter | **0.892** | 0.876 |
+| 21_Lymphography | **0.988** | 0.986 |
+| 22_magic.gamma | **0.707** | 0.705 |
+| 23_mammography | **0.728** | 0.711 |
+| 24_mnist | **0.743** | 0.740 |
+| 25_musk | 0.588 | **0.639** |
+| 26_optdigits | 0.460 | **0.487** |
+| 27_PageBlocks | 0.756 | **0.777** |
+| 28_pendigits | 0.423 | **0.480** |
+| 29_Pima | 0.608 | **0.620** |
+| 30_satellite | 0.512 | **0.567** |
+| 31_satimage-2 | 0.346 | **0.418** |
+| 32_shuttle | 0.510 | **0.549** |
+| 35_SpamBase | **0.500** | 0.432 |
+| 36_speech | **0.496** | 0.469 |
+| 37_Stamps | 0.641 | **0.662** |
+| 38_thyroid | **0.768** | 0.742 |
+| 39_vertebral | **0.500** | 0.441 |
+| 40_vowels | **0.942** | 0.936 |
+| 41_Waveform | 0.709 | **0.719** |
+| 42_WBC | 0.904 | **0.916** |
+| 43_WDBC | 0.963 | **0.979** |
+| 44_Wilt | **0.698** | 0.652 |
+| 45_wine | 0.826 | **0.906** |
+| 46_WPBC | 0.506 | **0.530** |
+| 47_yeast | **0.463** | 0.451 |
+| 3_backdoor | 0.724 | **0.735** |
+| 5_campaign | **0.669** | 0.658 |
+| 8_celeba | **0.507** | 0.482 |
+| 9_census | **0.616** | 0.540 |
+| 10_cover | 0.974 | **0.984** |
+| 11_donors | **0.804** | 0.649 |
+| 13_fraud | 0.985 | **0.989** |
+| 16_http | **0.996** | 0.994 |
+| 33_skin | **0.470** | 0.397 |
 
 </details>
 
@@ -2542,6 +3239,69 @@ gamma = 3.7, penalty chosen by 5-fold CV from 50 values, as ncvreg does.
 | openml:44994_cars | **0.908** | **0.908** |
 | openml:45012_fifa | 0.091 | **0.195** |
 | openml:45402_space_ga | 0.575 | **0.578** |
+
+</details>
+
+### simplified-lof
+
+**Simplified LOF (k=20)** vs LOF. Suite `adbench-classical` (46 ADBench Classical anomaly detection datasets (ODDS and others)), 10 stratified 70/30 splits, fit without labels. Metric: ROC AUC, higher is better; margin 0.01.
+
+Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; density 1 / k-distance.
+
+- vs LOF: **inferior**. Median difference -0.0068, mean -0.0108 (positive favours the candidate); better on 10, within margin on 17, worse on 19 of 46 datasets; non-inferiority p = 0.345, two-sided Wilcoxon p = 0.026. Severe (beyond 5 margins): 2 wins, 5 losses, p = 0.227.
+- Average ranks over 46 datasets where every model ran: LOF 1.35, Simplified LOF (k=20) 1.65. Nemenyi critical difference 0.29.
+- Total fit and score time relative to the candidate: LOF 1x.
+
+<details><summary>Per-dataset scores</summary>
+
+| Dataset | Simplified LOF (k=20) | LOF |
+|---|---|---|
+| 1_ALOI | **0.611** | 0.598 |
+| 2_annthyroid | **0.715** | 0.705 |
+| 4_breastw | 0.454 | **0.463** |
+| 6_cardio | 0.543 | **0.562** |
+| 7_Cardiotocography | **0.523** | 0.504 |
+| 12_fault | 0.579 | **0.601** |
+| 14_glass | 0.610 | **0.717** |
+| 15_Hepatitis | 0.693 | **0.749** |
+| 17_InternetAds | 0.586 | **0.588** |
+| 18_Ionosphere | 0.871 | **0.881** |
+| 19_landsat | 0.554 | **0.557** |
+| 20_letter | **0.879** | 0.876 |
+| 21_Lymphography | **0.986** | **0.986** |
+| 22_magic.gamma | 0.679 | **0.705** |
+| 23_mammography | 0.684 | **0.711** |
+| 24_mnist | 0.706 | **0.740** |
+| 25_musk | 0.635 | **0.639** |
+| 26_optdigits | **0.533** | 0.487 |
+| 27_PageBlocks | 0.748 | **0.777** |
+| 28_pendigits | 0.474 | **0.480** |
+| 29_Pima | 0.579 | **0.620** |
+| 30_satellite | 0.560 | **0.567** |
+| 31_satimage-2 | **0.508** | 0.418 |
+| 32_shuttle | **0.557** | 0.549 |
+| 35_SpamBase | 0.423 | **0.432** |
+| 36_speech | **0.475** | 0.469 |
+| 37_Stamps | 0.574 | **0.662** |
+| 38_thyroid | 0.691 | **0.742** |
+| 39_vertebral | **0.496** | 0.441 |
+| 40_vowels | 0.913 | **0.936** |
+| 41_Waveform | 0.692 | **0.719** |
+| 42_WBC | **0.917** | 0.916 |
+| 43_WDBC | 0.971 | **0.979** |
+| 44_Wilt | **0.676** | 0.652 |
+| 45_wine | 0.800 | **0.906** |
+| 46_WPBC | 0.483 | **0.530** |
+| 47_yeast | **0.464** | 0.451 |
+| 3_backdoor | **0.750** | 0.735 |
+| 5_campaign | **0.666** | 0.658 |
+| 8_celeba | 0.457 | **0.482** |
+| 9_census | 0.533 | **0.540** |
+| 10_cover | 0.970 | **0.984** |
+| 11_donors | 0.630 | **0.649** |
+| 13_fraud | **0.989** | **0.989** |
+| 16_http | **0.994** | **0.994** |
+| 33_skin | **0.408** | 0.397 |
 
 </details>
 

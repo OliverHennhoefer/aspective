@@ -8,12 +8,12 @@ PyOD).
 |---|---|
 | [`aspective.discriminant_analysis`](discriminant_analysis.md) | Regularized and mixture discriminant analysis |
 | [`aspective.naive_bayes`](naive_bayes.md) | Semi-naive Bayes: AODE, A2DE, TAN, KDB, hidden naive Bayes, flexible naive Bayes, NBTree |
-| [`aspective.neighbors`](neighbors.md) | Adaptive-metric k-NN (DANN), fuzzy k-NN and LOESS |
+| [`aspective.neighbors`](neighbors.md) | Adaptive-metric k-NN (DANN), fuzzy, local mean, pseudo, distance-weighted, adaptive and optimally weighted k-NN, and LOESS |
 | [`aspective.ensemble`](ensemble.md) | Rotation Forest, LogitBoost, Gentle AdaBoost, MultiBoost, local linear forests |
 | [`aspective.tree`](tree.md) | M5 model trees, logistic model trees |
 | [`aspective.svm`](svm.md) | Relevance vector machine regression |
 | [`aspective.linear_model`](linear_model.md) | Firth and Cauchy-prior logistic regression, relaxed, adaptive and nonconvex lasso, Bolasso, L2Boost, MARS, P-spline GAMs |
-| [`aspective.anomaly`](anomaly.md) | RS-Hash, LeSiNN, Extended Isolation Forest |
+| [`aspective.anomaly`](anomaly.md) | RS-Hash, LeSiNN, Extended Isolation Forest, RBDA |
 
 Every supervised estimator passes scikit-learn's `check_estimator`, so it
 works with pipelines, `GridSearchCV`, `cross_val_score`, `clone` and the rest

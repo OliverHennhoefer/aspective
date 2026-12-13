@@ -11,4 +11,6 @@ ensembles and thresholding.
 
 ::: aspective.anomaly.LeSiNNDetector
 
+::: aspective.anomaly.RBDADetector
+
 ::: aspective.anomaly.ExtendedIsolationForestDetector

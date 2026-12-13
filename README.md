@@ -99,6 +99,12 @@ says which variant helps when.
 | `neighbors.DANNClassifier` | k-NN classification | Hastie & Tibshirani, IEEE TPAMI 1996 |
 | `neighbors.LoessRegressor` | k-NN regression | Cleveland & Devlin, JASA 1988 |
 | `neighbors.FuzzyKNNClassifier` | k-NN | Keller, Gray & Givens, IEEE TSMC 1985 |
+| `neighbors.LocalMeanKNNClassifier` | k-NN | Mitani & Hamamoto, Pattern Recognition Letters 2006 |
+| `neighbors.PseudoNearestNeighborClassifier` | k-NN | Zeng, Yang & Zhao, Expert Systems with Applications 2009 |
+| `neighbors.DistanceWeightedKNNClassifier` | k-NN | Dudani, IEEE TSMC 1976 |
+| `neighbors.AdaptiveKNNClassifier` | k-NN | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 |
+| `neighbors.OptimallyWeightedNNClassifier` | k-NN | Samworth, Annals of Statistics 2012 |
+| `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |

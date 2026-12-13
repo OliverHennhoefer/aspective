@@ -6,4 +6,14 @@ Nearest-neighbour methods that adapt the neighbourhood or the local fit.
 
 ::: aspective.neighbors.FuzzyKNNClassifier
 
+::: aspective.neighbors.LocalMeanKNNClassifier
+
+::: aspective.neighbors.PseudoNearestNeighborClassifier
+
+::: aspective.neighbors.DistanceWeightedKNNClassifier
+
+::: aspective.neighbors.AdaptiveKNNClassifier
+
+::: aspective.neighbors.OptimallyWeightedNNClassifier
+
 ::: aspective.neighbors.LoessRegressor
