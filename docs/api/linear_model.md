@@ -8,6 +8,8 @@ regression.
 
 ::: aspective.linear_model.CauchyLogisticRegression
 
+::: aspective.linear_model.LogFLogisticRegression
+
 ::: aspective.linear_model.RelaxedLasso
 
 ::: aspective.linear_model.RelaxedLassoCV
@@ -27,3 +29,17 @@ regression.
 ::: aspective.linear_model.MARSRegressor
 
 ::: aspective.linear_model.PSplineGAMRegressor
+
+::: aspective.linear_model.AdaptiveElasticNetCV
+
+::: aspective.linear_model.NonNegativeGarroteCV
+
+::: aspective.linear_model.TwinBoostRegressor
+
+::: aspective.linear_model.PSplineBoostRegressor
+
+::: aspective.linear_model.HorseshoeRegressor
+
+::: aspective.linear_model.BayesianLassoRegressor
+
+::: aspective.linear_model.DantzigSelectorCV

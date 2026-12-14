@@ -49,6 +49,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   neighbourhoods, weighted by inverse squared distance. It is non-inferior
   to k-NN with the same 5 neighbours on the 68 classification datasets and
   gives graded class memberships.
+- Five k-NN classifiers, each compared with k-NN at the same 5 neighbours
+  on the 68 classification datasets: `neighbors.LocalMeanKNNClassifier`
+  (Mitani & Hamamoto 2006) and `neighbors.PseudoNearestNeighborClassifier`
+  (Zeng, Yang & Zhao 2009) are significantly better;
+  `neighbors.DistanceWeightedKNNClassifier` (Dudani 1976),
+  `neighbors.AdaptiveKNNClassifier` (Wang, Neskovic & Cooper 2007) and
+  `neighbors.OptimallyWeightedNNClassifier` (Samworth 2012) are
+  non-inferior.
+- `anomaly.RBDADetector`, rank-based outlier detection (Huang, Mehrotra &
+  Mohan 2013), non-inferior to LOF on the 46 anomaly datasets.
+- Four naive Bayes variants on the 68 classification datasets, all with
+  5-bin discretization: `naive_bayes.WANBIAClassifier` (Zaidi et al., JMLR
+  2013) and `naive_bayes.LocallyWeightedNBClassifier` (Frank, Hall &
+  Pfahringer, UAI 2003) are significantly better than naive Bayes;
+  `naive_bayes.ATANClassifier` (Jiang et al. 2012) is significantly better
+  than TAN; `naive_bayes.WAODEClassifier` (Jiang & Zhang 2006) is
+  non-inferior to AODE.
+- Three ensembles: `ensemble.ArcX4Classifier` (Breiman, Annals of
+  Statistics 1998) and `ensemble.MadaBoostClassifier` (Domingo & Watanabe,
+  COLT 2000) are non-inferior to AdaBoost with depth-3 trees;
+  `ensemble.ObliqueRandomForestClassifier` (Menze et al., ECML PKDD 2011)
+  with ridge splits is non-inferior to a random forest on the 31 binary
+  datasets; `ensemble.IteratedBaggingRegressor` (Breiman, Machine Learning
+  2001) is non-inferior to bagging on the 52 regression datasets.
+- Three sparse linear models on the 52 regression datasets:
+  `linear_model.AdaptiveElasticNetCV` (Zou & Zhang, Annals of Statistics
+  2009) is non-inferior to the elastic net, `linear_model.NonNegativeGarroteCV`
+  (Breiman, Technometrics 1995) to the lasso, and
+  `linear_model.TwinBoostRegressor` (Bühlmann & Hothorn, Statistics and
+  Computing 2010) to L2 boosting.
+- `linear_model.PSplineBoostRegressor`, component-wise P-spline boosting
+  (Schmid & Hothorn, CSDA 2008), non-inferior to the P-spline GAM on the 52
+  regression datasets.
+- Seventh wave, on the 68 classification datasets. Significantly better
+  than their baselines: `discriminant_analysis.FlexibleDiscriminantAnalysis`
+  (FDA/MARS, Hastie, Tibshirani & Buja, JASA 1994) than LDA,
+  `naive_bayes.SelectiveNaiveBayes` (Langley & Sage, UAI 1994) than naive
+  Bayes, `naive_bayes.SelectiveKDBClassifier` (Martínez et al., JMLR 2016)
+  than KDB, and `ensemble.RotBoostClassifier` (Zhang & Zhang, Pattern
+  Recognition Letters 2008) than AdaBoost. Non-inferior:
+  `naive_bayes.SuperParentTANClassifier` (Keogh & Pazzani 2002) to TAN,
+  `naive_bayes.LazyEliminationAODEClassifier` (Zheng & Webb, ICML 2006) to
+  AODE, `tree.HHCARTClassifier` (Wickramarachchi et al., CSDA 2016) to
+  tuned CART, and `ensemble.ForestRCClassifier` (Breiman's Forest-RC,
+  Machine Learning 2001) to a random forest.
+- Eighth wave. `neighbors.KNCNClassifier`, k-nearest centroid neighbours
+  (Sánchez, Pla & Ferri 1997), is significantly better than k-NN on the 68
+  classification datasets. Non-inferior to their baselines:
+  `neighbors.HubnessFuzzyKNNClassifier` (Tomašev et al. 2014) to k-NN,
+  `naive_bayes.GainRatioWeightedNB` (Zhang & Sheng 2004) to naive Bayes,
+  `ensemble.ModestAdaBoostClassifier` (Vezhnevets & Vezhnevets 2005) to
+  AdaBoost on the 31 binary datasets, `linear_model.HorseshoeRegressor`
+  (Carvalho, Polson & Scott 2010) to the lasso on the 52 regression
+  datasets, and `anomaly.FastABODDetector` (Kriegel, Schubert & Zimek 2008)
+  to LOF on the 46 anomaly datasets. `svm.LSSVMClassifier`, the
+  least-squares SVM (Suykens & Vandewalle 1999) with C chosen by exact
+  leave-one-out error, is non-inferior to an RBF SVM with C tuned by
+  3-fold CV on the 68 classification datasets. `ensemble.RuleFitRegressor`
+  (Friedman & Popescu, Annals of Applied Statistics 2008), a lasso over
+  rules from boosted trees and linear terms, is significantly better than
+  gradient boosting on the 52 regression datasets.
+- Ninth wave. `linear_model.LogFLogisticRegression`, logistic regression
+  with log-F(1,1) priors (Greenland & Mansournia, Statistics in Medicine
+  2015), has a significantly lower Brier score than maximum likelihood on
+  the 31 binary datasets. Two simple detectors are significantly better
+  than LOF on the 46 anomaly datasets: `anomaly.KNNDistanceDetector`, the
+  distance to the k-th nearest neighbour (Ramaswamy, Rastogi & Shim, SIGMOD
+  2000), and `anomaly.HBOSDetector`, histogram-based outlier scores
+  (Goldstein & Dengel 2012). Non-inferior to their baselines:
+  `naive_bayes.ModelAveragedNB`, exact model averaging over selective naive
+  Bayes models (Dash & Cooper, ICML 2002), to naive Bayes;
+  `ensemble.OrderedBaggingClassifier` (Martínez-Muñoz & Suárez, ICML 2006),
+  which keeps 40 of 200 bagged trees, to the full bagging ensemble; and
+  `linear_model.DantzigSelectorCV` (Candès & Tao 2007) and
+  `linear_model.BayesianLassoRegressor` (Park & Casella, JASA 2008) to the
+  lasso on the 52 regression datasets.
 
 ### Fixed
 

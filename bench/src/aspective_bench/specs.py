@@ -19,6 +19,8 @@ from sklearn.compose import TransformedTargetRegressor
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
 from sklearn.ensemble import (
     AdaBoostClassifier,
+    BaggingClassifier,
+    BaggingRegressor,
     ExtraTreesClassifier,
     ExtraTreesRegressor,
     GradientBoostingClassifier,
@@ -29,7 +31,7 @@ from sklearn.ensemble import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
-from sklearn.linear_model import LassoCV, LinearRegression, LogisticRegression, RidgeCV
+from sklearn.linear_model import ElasticNetCV, LassoCV, LinearRegression, LogisticRegression, RidgeCV
 from sklearn.model_selection import GridSearchCV
 from sklearn.naive_bayes import CategoricalNB, GaussianNB
 from sklearn.neighbors import KernelDensity, KNeighborsClassifier, KNeighborsRegressor, LocalOutlierFactor
@@ -38,16 +40,42 @@ from sklearn.preprocessing import KBinsDiscretizer, StandardScaler
 from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
-from aspective.discriminant_analysis import MixtureDiscriminantAnalysis, RegularizedDiscriminantAnalysis
+from aspective.anomaly import (
+    HBOSDetector,
+    KNNDistanceDetector,
+    FastABODDetector,
+    ExtendedIsolationForestDetector,
+    LeSiNNDetector,
+    RBDADetector,
+    RSHashDetector,
+)
+from aspective.discriminant_analysis import (
+    FlexibleDiscriminantAnalysis,
+    MixtureDiscriminantAnalysis,
+    RegularizedDiscriminantAnalysis,
+)
 from aspective.ensemble import (
+    RuleFitRegressor,
+    OrderedBaggingClassifier,
+    ModestAdaBoostClassifier,
+    ForestRCClassifier,
+    RotBoostClassifier,
+    ArcX4Classifier,
     GentleAdaBoostClassifier,
+    IteratedBaggingRegressor,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
+    MadaBoostClassifier,
     MultiBoostClassifier,
+    ObliqueRandomForestClassifier,
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    BayesianLassoRegressor,
+    DantzigSelectorCV,
+    LogFLogisticRegression,
+    HorseshoeRegressor,
+    AdaptiveElasticNetCV,
     AdaptiveLassoCV,
     Bolasso,
     CauchyLogisticRegression,
@@ -55,21 +83,45 @@ from aspective.linear_model import (
     L2BoostRegressor,
     MARSRegressor,
     NonconvexPenaltyRegressionCV,
+    NonNegativeGarroteCV,
+    PSplineBoostRegressor,
     PSplineGAMRegressor,
     RelaxedLassoCV,
+    TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    ModelAveragedNB,
+    GainRatioWeightedNB,
+    LazyEliminationAODEClassifier,
+    SelectiveKDBClassifier,
+    SelectiveNaiveBayes,
+    SuperParentTANClassifier,
     A2DEClassifier,
     AODEClassifier,
+    ATANClassifier,
     FlexibleNaiveBayes,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LocallyWeightedNBClassifier,
     NBTreeClassifier,
     TANClassifier,
+    WANBIAClassifier,
+    WAODEClassifier,
 )
-from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.neighbors import (
+    HubnessFuzzyKNNClassifier,
+    KNCNClassifier,
+    AdaptiveKNNClassifier,
+    DANNClassifier,
+    DistanceWeightedKNNClassifier,
+    FuzzyKNNClassifier,
+    LocalMeanKNNClassifier,
+    LoessRegressor,
+    OptimallyWeightedNNClassifier,
+    PseudoNearestNeighborClassifier,
+)
+from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
+from aspective.tree import HHCARTClassifier, LogisticModelTreeClassifier, M5ModelTreeRegressor
 
 from .protocol import Benchmark
 
@@ -453,6 +505,175 @@ BENCHMARKS = [
               "uses the paper's best setting: training memberships from 3 neighbours and m = 2.",
     ),
     Benchmark(
+        name="local-mean-knn",
+        candidate=("Local mean k-NN (k=5)", lambda: scaled(LocalMeanKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. 5 neighbours per class for the local means.",
+    ),
+    Benchmark(
+        name="pseudo-nn",
+        candidate=("Pseudo NN (k=5)", lambda: scaled(PseudoNearestNeighborClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. 5 neighbours per class, weighted 1/i, as in the paper.",
+    ),
+    Benchmark(
+        name="dudani-knn",
+        candidate=("Dudani-weighted k-NN (k=5)", lambda: scaled(DistanceWeightedKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Dudani's linear distance weights over the 5 nearest neighbours.",
+    ),
+    Benchmark(
+        name="adaptive-knn",
+        candidate=("Adaptive k-NN (k=5)", lambda: scaled(AdaptiveKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Distances divided by each training sample's distance to the nearest other-class sample.",
+    ),
+    Benchmark(
+        name="ownn",
+        candidate=("OWNN (k=5)", lambda: scaled(OptimallyWeightedNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours, as in the DANN benchmark. Samworth's optimal weights over k* neighbours, k* chosen to match the variance of 5-NN.",
+    ),
+    Benchmark(
+        name="rbda",
+        candidate=("RBDA (k=20)", lambda: scaled(RBDADetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; LOF with its default 20 neighbours. 20 neighbours; ranks counted among each point's 1000 nearest.",
+    ),
+    Benchmark(
+        name="waode",
+        candidate=("WAODE (5 bins)", lambda: WAODEClassifier(n_bins=5)),
+        predecessors={"AODE (5 bins)": lambda: AODEClassifier(n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing. Super-parents "
+              "weighted by their mutual information with the class, as in the paper.",
+    ),
+    Benchmark(
+        name="atan",
+        candidate=("ATAN (5 bins)", lambda: ATANClassifier(n_bins=5)),
+        predecessors={"TAN (5 bins)": lambda: TANClassifier(n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing. ATAN averages "
+              "the TANs rooted at every feature of the same dependence tree.",
+    ),
+    Benchmark(
+        name="wanbia",
+        candidate=("WANBIA (5 bins)", lambda: WANBIAClassifier(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing. Feature "
+              "weights fitted to the conditional log-likelihood, as in the paper.",
+    ),
+    Benchmark(
+        name="lwnb",
+        candidate=("Locally weighted NB (5 bins)", lambda: LocallyWeightedNBClassifier(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        references={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization. 50 neighbours with linear distance "
+              "weights on [0, 1]-scaled features, as in the paper.",
+    ),
+    Benchmark(
+        name="arc-x4",
+        candidate=("Arc-x4 (depth 3)", lambda: ArcX4Classifier(
+            DecisionTreeClassifier(max_depth=DEPTH), n_estimators=N_ROUNDS, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="200 depth-3 trees for both. Arc-x4 resamples with probabilities 1 + m^4 and votes "
+              "unweighted, as in the paper.",
+    ),
+    Benchmark(
+        name="madaboost",
+        candidate=("MadaBoost (depth 3)", lambda: MadaBoostClassifier(
+            DecisionTreeClassifier(max_depth=DEPTH), n_estimators=N_ROUNDS, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both. MadaBoost is binary, as in the paper, so it runs "
+              "on the binary suite.",
+    ),
+    Benchmark(
+        name="iterated-bagging",
+        candidate=("Iterated bagging", lambda: IteratedBaggingRegressor(n_estimators=50, random_state=0)),
+        predecessors={"Bagging (200 trees)": lambda: BaggingRegressor(
+            DecisionTreeRegressor(), n_estimators=N_TREES, random_state=0)},
+        references={"Random forest": lambda: RandomForestRegressor(n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Unpruned regression trees. Iterated bagging grows 50 trees per stage and stops when "
+              "the out-of-bag error rises 10% above its minimum, as in the paper.",
+    ),
+    Benchmark(
+        name="oblique-rf",
+        candidate=("Oblique RF (ridge)", lambda: ObliqueRandomForestClassifier(n_estimators=N_TREES,
+                                                                              random_state=0)),
+        predecessors={"Random forest": lambda: RandomForestClassifier(n_estimators=N_TREES,
+                                                                       random_state=0)},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Both grow 200 trees to purity with sqrt(p) features per split. The oblique forest "
+              "splits on a ridge regression of the class on those features, penalty chosen by GCV, as "
+              "in the paper; the paper studies two classes, so it runs on the binary suite.",
+    ),
+    Benchmark(
+        name="adaptive-enet",
+        candidate=("Adaptive elastic net (CV)", lambda: scaled(AdaptiveElasticNetCV(cv=5))),
+        predecessors={"ElasticNetCV": lambda: scaled(ElasticNetCV(
+            l1_ratio=[0.1, 0.5, 0.7, 0.9, 0.95, 0.99, 1.0], cv=5, max_iter=10_000))},
+        references={"Adaptive LassoCV": lambda: scaled(AdaptiveLassoCV(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Both pick the elastic net mixing and penalty by 5-fold CV from the same seven mixings; "
+              "the adaptive elastic net then keeps that ridge penalty, picks gamma in {0.5, 1, 2} and the "
+              "weighted L1 penalty by 5-fold CV, and rescales by (1 + lam2), as in the paper.",
+    ),
+    Benchmark(
+        name="garrote",
+        candidate=("Non-negative garrote (CV)", lambda: scaled(NonNegativeGarroteCV(cv=5))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Least-squares initial estimates, as in the paper; the garrote budget is chosen by 5-fold CV.",
+    ),
+    Benchmark(
+        name="twin-boost",
+        candidate=("Twin boosting (CV)", lambda: scaled(TwinBoostRegressor(cv=5))),
+        predecessors={"L2Boost (CV)": lambda: scaled(L2BoostRegressor(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Componentwise linear least squares, learning rate 0.1, up to 2000 steps; both runs of twin "
+              "boosting stopped by 5-fold CV, one after the other, as in the paper.",
+    ),
+    Benchmark(
+        name="pspline-boost",
+        candidate=("P-spline boosting (CV)", lambda: scaled(PSplineBoostRegressor(cv=5))),
+        predecessors={"P-spline GAM": PSplineGAMRegressor},
+        references={"L2Boost (CV)": lambda: scaled(L2BoostRegressor(cv=5))},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="mboost's bbs defaults: cubic P-splines with 20 interior knots and 4 degrees of freedom, "
+              "learning rate 0.1; the number of steps (up to 1000) by 5-fold CV.",
+    ),
+    Benchmark(
         name="gentle-adaboost",
         candidate=("Gentle AdaBoost (depth 3)", lambda: GentleAdaBoostClassifier(
             n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
@@ -462,7 +683,228 @@ BENCHMARKS = [
         notes="200 rounds of depth-3 trees for both, no shrinkage, as in the paper. Gentle AdaBoost is "
               "binary, as in the paper, so it runs on the binary suite.",
     ),
+    Benchmark(
+        name="hhcart",
+        candidate=("HHCART(D)", lambda: HHCARTClassifier(random_state=0)),
+        predecessors={"CART (tuned leaf size)": lambda: GridSearchCV(
+            DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="HHCART reflects along each class's dominant eigenvector, grows on 90% of the training data "
+              "and prunes by cost complexity on the other 10% with the 0-SE rule, as in the paper. CART "
+              "picks its minimum leaf size by inner 3-fold CV, as in the OC1 benchmark.",
+    ),
+    Benchmark(
+        name="rotboost",
+        candidate=("RotBoost (20 x 10, depth 3)", lambda: RotBoostClassifier(
+            n_rotations=20, n_boost=10, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        references={"Rotation Forest": lambda: RotationForestClassifier(n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="200 depth-3 trees for both: 20 rotations with 10 AdaBoost rounds each for RotBoost, groups "
+              "of 3 features as in Rotation Forest.",
+    ),
+    Benchmark(
+        name="selective-nb",
+        candidate=("Selective NB (5 bins)", lambda: SelectiveNaiveBayes(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization. Forward selection by training-set accuracy, as in the paper.",
+    ),
+    Benchmark(
+        name="superparent-tan",
+        candidate=("SuperParent TAN (5 bins)", lambda: SuperParentTANClassifier(n_bins=5)),
+        predecessors={"TAN (5 bins)": lambda: TANClassifier(n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization and Laplace smoothing; arcs added by leave-one-out accuracy, as "
+              "in the paper.",
+    ),
+    Benchmark(
+        name="selective-kdb",
+        candidate=("Selective KDB (5 bins)", lambda: SelectiveKDBClassifier(n_bins=5)),
+        predecessors={"KDB k=2 (5 bins)": lambda: KDBClassifier(k=2, n_bins=5)},
+        references=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization and Laplace smoothing. k up to 5 and the features chosen by "
+              "leave-one-out RMSE, as in the paper; KDB uses k = 2 as in its benchmark.",
+    ),
+    Benchmark(
+        name="aode-le",
+        candidate=("AODE-LE (5 bins)", lambda: LazyEliminationAODEClassifier(n_bins=5)),
+        predecessors={"AODE (5 bins)": lambda: AODEClassifier(n_bins=5)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Same 5-bin discretization and Laplace smoothing; specializations trusted from 50 training "
+              "samples, the default of the authors' Weka implementation.",
+    ),
+    Benchmark(
+        name="fda",
+        candidate=("FDA/MARS", FlexibleDiscriminantAnalysis),
+        predecessors={"LDA": LinearDiscriminantAnalysis},
+        references={"MDA (tuned)": lambda: GridSearchCV(
+            MixtureDiscriminantAnalysis(random_state=0), {"n_subclasses": [1, 2, 3, 5]}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Additive MARS fitted to each class indicator with its GCV pruning, then optimal scoring, "
+              "as in the paper's FDA/MARS.",
+    ),
+    Benchmark(
+        name="forest-rc",
+        candidate=("Forest-RC", lambda: ForestRCClassifier(n_estimators=N_TREES, random_state=0)),
+        predecessors={"Random forest": lambda: RandomForestClassifier(n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both grow 200 trees to purity on bootstrap samples. Forest-RC splits on the best of F random "
+              "combinations of 3 features, F in {2, 8} chosen by out-of-bag error, as in the paper.",
+    ),
+    Benchmark(
+        name="kncn",
+        candidate=("KNCN (k=5)", lambda: scaled(KNCNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="hubness-fknn",
+        candidate=("h-FNN (k=5)", lambda: scaled(HubnessFuzzyKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both. Occurrences counted among the 5 nearest "
+              "neighbours, Laplace smoothing 1, and points occurring at most once take their class's "
+              "average membership (the paper's global anti-hub estimate).",
+    ),
+    Benchmark(
+        name="modest-adaboost",
+        candidate=("Modest AdaBoost (depth 3)", lambda: ModestAdaBoostClassifier(
+            n_estimators=N_ROUNDS, max_depth=DEPTH, random_state=0)),
+        predecessors=dict([ADABOOST]),
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="200 rounds of depth-3 trees for both, no shrinkage. Modest AdaBoost is binary, as in "
+              "the paper, so it runs on the binary suite, like Gentle AdaBoost.",
+    ),
+    Benchmark(
+        name="gain-ratio-nb",
+        candidate=("Gain-ratio weighted NB (5 bins)", lambda: GainRatioWeightedNB(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing.",
+    ),
+    Benchmark(
+        name="horseshoe",
+        candidate=("Horseshoe (posterior mean)", lambda: scaled(HorseshoeRegressor(random_state=0))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs. 500 burn-in and 1000 kept Gibbs draws; no tuning.",
+    ),
+    Benchmark(
+        name="fastabod",
+        candidate=("FastABOD (k=10)", lambda: scaled(FastABODDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; FastABOD with 10 neighbours, PyOD's default; LOF with its default 20.",
+    ),
+    Benchmark(
+        name="lssvm",
+        candidate=("LS-SVM (LOO C)", lambda: scaled(LSSVMClassifier())),
+        predecessors={"SVM (RBF, tuned C)": lambda: GridSearchCV(
+            scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and the RBF kernel with gamma = 1 / (n_features * Var(X)) for both. "
+              "The SVM picks C from 0.1 to 100 by inner 3-fold CV; the LS-SVM picks its C from 11 "
+              "values between 0.01 and 1000 by exact leave-one-out error. Multiclass: one versus one "
+              "for the SVM, one versus rest for the LS-SVM.",
+    ),
+    Benchmark(
+        name="logf-logistic",
+        candidate=("log-F(1,1) logistic", lambda: scaled(LogFLogisticRegression())),
+        predecessors=dict([ML_LOGISTIC]),
+        references={"Firth": firth()},
+        suite="pmlb-binary",
+        metric="brier",
+        notes="Features standardized for every model; log-F(1,1) priors on every coefficient "
+              "but the intercept, the paper's default.",
+    ),
+    Benchmark(
+        name="ordered-bagging",
+        candidate=("Ordered bagging (40 of 200)", lambda: OrderedBaggingClassifier(
+            n_estimators=N_TREES, keep_fraction=0.2, random_state=0)),
+        predecessors={"Bagging (200 trees)": lambda: BaggingClassifier(
+            DecisionTreeClassifier(), n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The same pool of 200 bagged unpruned trees; orientation ordering on the training "
+              "data keeps the first 20%, as in the paper.",
+    ),
+    Benchmark(
+        name="model-averaged-nb",
+        candidate=("Model-averaged NB (5 bins)", lambda: ModelAveragedNB(n_bins=5)),
+        predecessors=dict([NB_5_BINS]),
+        references={"Selective NB (5 bins)": lambda: SelectiveNaiveBayes(n_bins=5)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 5-bin quantile discretization and Laplace smoothing; uniform "
+              "Dirichlet priors and a prior link probability of 0.5, as in the paper.",
+    ),
+    Benchmark(
+        name="bayesian-lasso",
+        candidate=("Bayesian lasso (posterior mean)", lambda: scaled(BayesianLassoRegressor(random_state=0))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs. 500 burn-in and 1000 kept Gibbs draws; Gamma(1, 1.78) "
+              "hyperprior on lambda^2, the paper's.",
+    ),
+    Benchmark(
+        name="dantzig-selector",
+        candidate=("Dantzig selector (CV)", lambda: scaled(DantzigSelectorCV(cv=5))),
+        predecessors=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs; both pick their bound by 5-fold CV over a geometric grid.",
+    ),
+    Benchmark(
+        name="knn-outlier",
+        candidate=("k-th NN distance (k=5)", lambda: scaled(KNNDistanceDetector(n_neighbors=5))),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; distance to the 5th neighbour as the score, PyOD's default k; "
+              "LOF with its default 20.",
+    ),
+    Benchmark(
+        name="hbos",
+        candidate=("HBOS", lambda: scaled(HBOSDetector())),
+        predecessors=dict([LOF]),
+        suite="adbench-classical",
+        metric="roc_auc",
+        notes="Standardized inputs; static histograms with sqrt(n) bins per feature, as in the paper.",
+    ),
+    Benchmark(
+        name="rulefit",
+        candidate=("RuleFit", lambda: RuleFitRegressor(random_state=0)),
+        predecessors={"Gradient boosting": lambda: GradientBoostingRegressor(random_state=0)},
+        references=dict([LASSO_CV]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="RuleFit at the paper's defaults: about 2000 rules from boosted trees with 4 leaves on "
+              "average, learning rate 0.01 and subsamples of min(n/2, 100 + 6 sqrt(n)); linear terms "
+              "winsorized at 2.5%; lasso penalty by 5-fold CV. Gradient boosting at scikit-learn's "
+              "defaults (100 depth-3 trees, learning rate 0.1).",
+    ),
 ]
+
 
 BY_NAME = {b.name: b for b in BENCHMARKS}
 

@@ -6,17 +6,35 @@ from sklearn.base import clone
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import roc_auc_score
 
-from aspective.anomaly import ExtendedIsolationForestDetector, LeSiNNDetector, RSHashDetector
+from aspective.anomaly import (
+    ExtendedIsolationForestDetector,
+    FastABODDetector,
+    HBOSDetector,
+    KNNDistanceDetector,
+    LeSiNNDetector,
+    RBDADetector,
+    RSHashDetector,
+)
 from aspective.anomaly._base import BaseDetector
 
 DETECTORS = [
     RSHashDetector(n_estimators=50, random_state=0),
     LeSiNNDetector(random_state=0),
     ExtendedIsolationForestDetector(n_estimators=50, random_state=0),
+    RBDADetector(),
+    FastABODDetector(),
+    KNNDistanceDetector(),
+    HBOSDetector(),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
 # so decision_function on the training data differs from decision_scores_.
-LEAVE_ONE_OUT = (RSHashDetector, LeSiNNDetector)
+LEAVE_ONE_OUT = (
+    RSHashDetector,
+    LeSiNNDetector,
+    RBDADetector,
+    FastABODDetector,
+    KNNDistanceDetector,
+)
 
 
 @pytest.fixture
@@ -139,3 +157,26 @@ def test_eif_scores_are_rotation_symmetric_around_a_blob():
     eif = ExtendedIsolationForestDetector(n_estimators=300, random_state=0).fit(X)
     iso = IsolationForest(n_estimators=300, random_state=0).fit(X)
     assert np.std(eif.decision_function(circle)) < np.std(iso.score_samples(circle))
+
+
+def test_rbda_scores_are_mean_ranks_in_the_neighbours_lists():
+    rng = np.random.RandomState(0)
+    X = rng.randn(60, 2)
+    k = 4
+    model = RBDADetector(n_neighbors=k).fit(X)
+    D = np.linalg.norm(X[:, None] - X[None, :], axis=2)
+    np.fill_diagonal(D, np.inf)
+    expected = []
+    for i in range(len(X)):
+        neighbours = np.argsort(D[i])[:k]
+        # Rank of i in p's list: 1 + points strictly closer to p than i is.
+        expected.append(np.mean([1 + np.sum(D[p] < D[p, i] - 1e-12) for p in neighbours]))
+    np.testing.assert_allclose(model.decision_scores_, expected)
+
+
+def test_fastabod_detects_planted_outliers(planted):
+    X, y = planted
+    model = FastABODDetector().fit(X)
+    assert roc_auc_score(y, model.decision_scores_) > 0.9
+    # The score is the negated angle-based outlier factor: inliers see neighbours in all directions.
+    assert model.decision_scores_[y == 0].mean() < model.decision_scores_[y == 1].mean()

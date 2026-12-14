@@ -89,9 +89,20 @@ says which variant helps when.
 |---|---|---|
 | `discriminant_analysis.RegularizedDiscriminantAnalysis` | LDA, QDA | Friedman, JASA 1989 |
 | `discriminant_analysis.MixtureDiscriminantAnalysis` | LDA | Hastie & Tibshirani, JRSS-B 1996 |
+| `discriminant_analysis.FlexibleDiscriminantAnalysis` | LDA | Hastie, Tibshirani & Buja, JASA 1994 |
 | `naive_bayes.AODEClassifier` | Naive Bayes | Webb, Boughton & Wang, Machine Learning 2005 |
 | `naive_bayes.A2DEClassifier` | Naive Bayes | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 |
 | `naive_bayes.TANClassifier` | Naive Bayes | Friedman, Geiger & Goldszmidt, Machine Learning 1997 |
+| `naive_bayes.WAODEClassifier` | AODE | Jiang & Zhang, PRICAI 2006 |
+| `naive_bayes.ATANClassifier` | TAN | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 |
+| `naive_bayes.WANBIAClassifier` | Naive Bayes | Zaidi, Cerquides, Carman & Webb, JMLR 2013 |
+| `naive_bayes.SelectiveNaiveBayes` | Naive Bayes | Langley & Sage, UAI 1994 |
+| `naive_bayes.SuperParentTANClassifier` | TAN | Keogh & Pazzani, Int. J. on AI Tools 2002 |
+| `naive_bayes.SelectiveKDBClassifier` | KDB | Martínez, Webb, Chen & Zaidi, JMLR 2016 |
+| `naive_bayes.LazyEliminationAODEClassifier` | AODE | Zheng & Webb, ICML 2006 |
+| `naive_bayes.GainRatioWeightedNB` | Naive Bayes | Zhang & Sheng, ICDM 2004 |
+| `naive_bayes.ModelAveragedNB` | Naive Bayes | Dash & Cooper, ICML 2002 |
+| `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
 | `naive_bayes.HiddenNaiveBayesClassifier` | Naive Bayes | Zhang, Jiang & Su, AAAI 2005 |
@@ -99,23 +110,53 @@ says which variant helps when.
 | `neighbors.DANNClassifier` | k-NN classification | Hastie & Tibshirani, IEEE TPAMI 1996 |
 | `neighbors.LoessRegressor` | k-NN regression | Cleveland & Devlin, JASA 1988 |
 | `neighbors.FuzzyKNNClassifier` | k-NN | Keller, Gray & Givens, IEEE TSMC 1985 |
+| `neighbors.LocalMeanKNNClassifier` | k-NN | Mitani & Hamamoto, Pattern Recognition Letters 2006 |
+| `neighbors.PseudoNearestNeighborClassifier` | k-NN | Zeng, Yang & Zhao, Expert Systems with Applications 2009 |
+| `neighbors.DistanceWeightedKNNClassifier` | k-NN | Dudani, IEEE TSMC 1976 |
+| `neighbors.AdaptiveKNNClassifier` | k-NN | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 |
+| `neighbors.OptimallyWeightedNNClassifier` | k-NN | Samworth, Annals of Statistics 2012 |
+| `neighbors.KNCNClassifier` | k-NN | Sánchez, Pla & Ferri, Pattern Recognition Letters 1997 |
+| `neighbors.HubnessFuzzyKNNClassifier` | k-NN | Tomašev, Radovanović, Mladenić & Ivanović, IJMLC 2014 |
+| `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
+| `anomaly.FastABODDetector` | LOF | Kriegel, Schubert & Zimek, KDD 2008 |
+| `anomaly.KNNDistanceDetector` | LOF | Ramaswamy, Rastogi & Shim, SIGMOD 2000 |
+| `anomaly.HBOSDetector` | LOF | Goldstein & Dengel, KI 2012 |
 | `ensemble.RotationForestClassifier` | Random forest | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 |
+| `ensemble.RotBoostClassifier` | AdaBoost, Rotation Forest | Zhang & Zhang, Pattern Recognition Letters 2008 |
 | `ensemble.LogitBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
 | `ensemble.GentleAdaBoostClassifier` | AdaBoost | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 |
+| `ensemble.ModestAdaBoostClassifier` | AdaBoost | Vezhnevets & Vezhnevets, GraphiCon 2005 |
 | `ensemble.MultiBoostClassifier` | AdaBoost | Webb, Machine Learning 2000 |
 | `ensemble.LocalLinearForestRegressor` | Random forest | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 |
+| `ensemble.ArcX4Classifier` | AdaBoost | Breiman, Annals of Statistics 1998 |
+| `ensemble.MadaBoostClassifier` | AdaBoost | Domingo & Watanabe, COLT 2000 |
+| `ensemble.ObliqueRandomForestClassifier` | Random forest | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 |
+| `ensemble.ForestRCClassifier` | Random forest | Breiman, Machine Learning 2001 |
+| `ensemble.OrderedBaggingClassifier` | Bagging | Martínez-Muñoz & Suárez, ICML 2006 |
+| `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
+| `ensemble.RuleFitRegressor` | Gradient boosting, lasso | Friedman & Popescu, Annals of Applied Statistics 2008 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
+| `svm.LSSVMClassifier` | SVM | Suykens & Vandewalle, Neural Processing Letters 1999 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |
 | `tree.M5ModelTreeRegressor` | Regression tree (CART) | Quinlan 1992; Wang & Witten, ECML 1997 |
+| `tree.HHCARTClassifier` | CART | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 |
 | `linear_model.FirthLogisticRegression` | Logistic regression | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 (FLIC/FLAC) |
 | `linear_model.CauchyLogisticRegression` | Logistic regression | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 |
+| `linear_model.LogFLogisticRegression` | Logistic regression | Greenland & Mansournia, Statistics in Medicine 2015 |
 | `linear_model.RelaxedLasso`, `RelaxedLassoCV` | Lasso | Meinshausen, CSDA 2007 |
 | `linear_model.AdaptiveLasso`, `AdaptiveLassoCV` | Lasso | Zou, JASA 2006 |
 | `linear_model.NonconvexPenaltyRegression`, `NonconvexPenaltyRegressionCV` (MCP, SCAD) | Lasso | Zhang, Annals of Statistics 2010; Fan & Li, JASA 2001 |
 | `linear_model.Bolasso` | Lasso (variable selection) | Bach, ICML 2008 |
+| `linear_model.HorseshoeRegressor` | Lasso | Carvalho, Polson & Scott, Biometrika 2010 |
+| `linear_model.BayesianLassoRegressor` | Lasso | Park & Casella, JASA 2008 |
+| `linear_model.DantzigSelectorCV` | Lasso | Candès & Tao, Annals of Statistics 2007 |
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |
 | `linear_model.PSplineGAMRegressor` | Linear regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 |
+| `linear_model.AdaptiveElasticNetCV` | Elastic net | Zou & Zhang, Annals of Statistics 2009 |
+| `linear_model.NonNegativeGarroteCV` | Lasso | Breiman, Technometrics 1995 |
+| `linear_model.TwinBoostRegressor` | L2 boosting | Bühlmann & Hothorn, Statistics and Computing 2010 |
+| `linear_model.PSplineBoostRegressor` | P-spline GAM | Schmid & Hothorn, CSDA 2008 |
 | `anomaly.RSHashDetector` | Isolation Forest, subspace detectors | Sathe & Aggarwal, ICDM 2016 |
 | `anomaly.LeSiNNDetector` | Isolation Forest, k-NN detector | Pang, Ting & Albrecht, ICDM Workshops 2015 |
 | `anomaly.ExtendedIsolationForestDetector` | Isolation Forest | Hariri, Carrasco Kind & Brunner, IEEE TKDE 2021 |

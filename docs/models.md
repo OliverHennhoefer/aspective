@@ -15,10 +15,10 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 33 |
-| [Removed by the benchmark gate](#removed) | 19 |
-| [Dropped before benchmarking](#dropped) | 4 |
-| [Shortlisted, not built yet](#not-built) | 2 |
+| [In aspective](#included) | 74 |
+| [Removed by the benchmark gate](#removed) | 38 |
+| [Dropped before benchmarking](#dropped) | 5 |
+| [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
 
 ## In aspective {#included}
@@ -27,8 +27,19 @@ and the committed benchmark results; do not edit by hand.
 |---|---|---|---|---|
 | `RegularizedDiscriminantAnalysis` | classification | Friedman, JASA 1989 | LDA, QDA | superior vs LDA (median accuracy +0.009, 68 datasets); non-inferior vs QDA (median accuracy +0.003, 33 datasets) |
 | `MixtureDiscriminantAnalysis` | classification | Hastie & Tibshirani, JRSS-B 1996 | LDA | superior vs LDA (median accuracy +0.002, 68 datasets) |
+| `FlexibleDiscriminantAnalysis` | classification | Hastie, Tibshirani & Buja, JASA 1994 | LDA | superior vs LDA (median accuracy +0.012, 68 datasets) |
 | `AODEClassifier` | classification | Webb, Boughton & Wang, Machine Learning 2005 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.021, 68 datasets) |
 | `A2DEClassifier` | classification | Webb, Boughton, Zheng, Ting & Salem, Machine Learning 2012 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
+| `WAODEClassifier` | classification | Jiang & Zhang, PRICAI 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
+| `ATANClassifier` | classification | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 | TAN | superior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
+| `WANBIAClassifier` | classification | Zaidi, Cerquides, Carman & Webb, JMLR 2013 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.010, 68 datasets) |
+| `LocallyWeightedNBClassifier` | classification | Frank, Hall & Pfahringer, UAI 2003 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.040, 68 datasets) |
+| `GainRatioWeightedNB` | classification | Zhang & Sheng, ICDM 2004 | Naive Bayes | non-inferior vs Naive Bayes (5 bins) (median accuracy -0.001, 68 datasets) |
+| `ModelAveragedNB` | classification | Dash & Cooper, ICML 2002 | Naive Bayes | non-inferior vs Naive Bayes (5 bins) (median accuracy +0.000, 68 datasets) |
+| `SelectiveNaiveBayes` | classification | Langley & Sage, UAI 1994 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.005, 68 datasets) |
+| `SuperParentTANClassifier` | classification | Keogh & Pazzani, Int. J. on AI Tools 2002 | TAN | non-inferior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
+| `SelectiveKDBClassifier` | classification | Martínez, Webb, Chen & Zaidi, JMLR 2016 | KDB | superior vs KDB k=2 (5 bins) (median accuracy +0.003, 68 datasets) |
+| `LazyEliminationAODEClassifier` | classification | Zheng & Webb, ICML 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
 | `TANClassifier` | classification | Friedman, Geiger & Goldszmidt, Machine Learning 1997 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.013, 68 datasets) |
 | `KDBClassifier` | classification | Sahami, KDD 1996 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `NBTreeClassifier` | classification | Kohavi, KDD 1996 | Naive Bayes, CART | superior vs Naive Bayes (5 bins) (median accuracy +0.036, 68 datasets); non-inferior vs CART (tuned leaf size) (median accuracy +0.002, 68 datasets) |
@@ -38,23 +49,53 @@ and the committed benchmark results; do not edit by hand.
 | `RotationForestClassifier` | classification | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 68 datasets) |
 | `LogitBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | superior vs AdaBoost (depth 3) (median accuracy +0.002, 68 datasets) |
 | `MultiBoostClassifier` | classification | Webb, Machine Learning 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.003, 68 datasets) |
+| `ArcX4Classifier` | classification | Breiman, Annals of Statistics 1998 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.000, 68 datasets) |
+| `MadaBoostClassifier` | classification | Domingo & Watanabe, COLT 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy +0.001, 31 datasets) |
+| `RotBoostClassifier` | classification | Zhang & Zhang, Pattern Recognition Letters 2008 | AdaBoost, Rotation Forest | superior vs AdaBoost (depth 3) (median accuracy +0.009, 68 datasets) |
+| `ObliqueRandomForestClassifier` | classification | Menze, Kelm, Splitthoff, Koethe & Hamprecht, ECML PKDD 2011 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 31 datasets) |
+| `ForestRCClassifier` | classification | Breiman, Machine Learning 2001 | Random forest | non-inferior vs Random forest (median accuracy +0.001, 68 datasets) |
+| `OrderedBaggingClassifier` | classification | Martínez-Muñoz & Suárez, ICML 2006 | Bagging | non-inferior vs Bagging (200 trees) (median accuracy -0.000, 68 datasets) |
 | `GentleAdaBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.002, 31 datasets) |
+| `ModestAdaBoostClassifier` | classification | Vezhnevets & Vezhnevets, GraphiCon 2005 | AdaBoost | non-inferior vs AdaBoost (depth 3) (median accuracy -0.004, 31 datasets) |
 | `LogisticModelTreeClassifier` | classification | Landwehr, Hall & Frank, Machine Learning 2005 | CART, logistic regression | superior vs CART (tuned leaf size) (median accuracy +0.018, 68 datasets); superior vs Ridge logistic (C=1) (median accuracy +0.013, 68 datasets) |
+| `HHCARTClassifier` | classification | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 | CART | non-inferior vs CART (tuned leaf size) (median accuracy -0.002, 68 datasets) |
 | `FirthLogisticRegression` | classification | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 | Logistic regression | non-inferior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `CauchyLogisticRegression` | classification | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
+| `LogFLogisticRegression` | classification | Greenland & Mansournia, Statistics in Medicine 2015 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `FuzzyKNNClassifier` | classification | Keller, Gray & Givens, IEEE TSMC 1985 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |
+| `LocalMeanKNNClassifier` | classification | Mitani & Hamamoto, Pattern Recognition Letters 2006 | k-NN | superior vs k-NN (k=5) (median accuracy +0.004, 68 datasets) |
+| `PseudoNearestNeighborClassifier` | classification | Zeng, Yang & Zhao, Expert Systems with Applications 2009 | k-NN | superior vs k-NN (k=5) (median accuracy +0.005, 68 datasets) |
+| `DistanceWeightedKNNClassifier` | classification | Dudani, IEEE TSMC 1976 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.001, 68 datasets) |
+| `AdaptiveKNNClassifier` | classification | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.003, 68 datasets) |
+| `OptimallyWeightedNNClassifier` | classification | Samworth, Annals of Statistics 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.001, 68 datasets) |
+| `KNCNClassifier` | classification | Sánchez, Pla & Ferri, Pattern Recognition Letters 1997 | k-NN | superior vs k-NN (k=5) (median accuracy +0.007, 68 datasets) |
+| `HubnessFuzzyKNNClassifier` | classification | Tomašev, Radovanović, Mladenić & Ivanović, IJMLC 2014 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |
+| `RBDADetector` | anomaly detection | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 | LOF | non-inferior vs LOF (median ROC AUC +0.002, 46 datasets) |
+| `FastABODDetector` | anomaly detection | Kriegel, Schubert & Zimek, KDD 2008 | LOF | non-inferior vs LOF (median ROC AUC +0.024, 46 datasets) |
+| `KNNDistanceDetector` | anomaly detection | Ramaswamy, Rastogi & Shim, SIGMOD 2000 | LOF | superior vs LOF (median ROC AUC +0.082, 46 datasets) |
+| `HBOSDetector` | anomaly detection | Goldstein & Dengel, KI 2012 | LOF | superior vs LOF (median ROC AUC +0.045, 46 datasets) |
 | `LoessRegressor` | regression | Cleveland & Devlin, JASA 1988 | k-NN regression | superior vs k-NN (tuned k) (median R² +0.030, 52 datasets) |
 | `LocalLinearForestRegressor` | regression | Friedberg, Tibshirani, Athey & Wager, JCGS 2020 | Random forest | superior vs Random forest (leaf 5) (median R² +0.006, 52 datasets) |
+| `IteratedBaggingRegressor` | regression | Breiman, Machine Learning 2001 | Bagging | non-inferior vs Bagging (200 trees) (median R² -0.001, 52 datasets) |
+| `RuleFitRegressor` | regression | Friedman & Popescu, Annals of Applied Statistics 2008 | Gradient boosting, lasso | superior vs Gradient boosting (median R² +0.006, 52 datasets) |
 | `M5ModelTreeRegressor` | regression | Quinlan 1992; Wang & Witten, ECML 1997 | CART | superior vs CART (tuned leaf size) (median R² +0.052, 52 datasets) |
 | `RelaxedLasso, RelaxedLassoCV` | regression | Meinshausen, CSDA 2007 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `AdaptiveLasso, AdaptiveLassoCV` | regression | Zou, JASA 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `NonconvexPenaltyRegressionCV (MCP)` | regression | Zhang, Annals of Statistics 2010 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `NonconvexPenaltyRegressionCV (SCAD)` | regression | Fan & Li, JASA 2001 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `Bolasso` | regression | Bach, ICML 2008 | Lasso | non-inferior vs LassoCV (median R² -0.002, 52 datasets) |
+| `HorseshoeRegressor` | regression | Carvalho, Polson & Scott, Biometrika 2010 | Lasso | non-inferior vs LassoCV (median R² +0.000, 52 datasets) |
+| `BayesianLassoRegressor` | regression | Park & Casella, JASA 2008 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
+| `DantzigSelectorCV` | regression | Candès & Tao, Annals of Statistics 2007 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `L2BoostRegressor` | regression | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
+| `TwinBoostRegressor` | regression | Bühlmann & Hothorn, Statistics and Computing 2010 | L2 boosting | non-inferior vs L2Boost (CV) (median R² -0.000, 52 datasets) |
+| `AdaptiveElasticNetCV` | regression | Zou & Zhang, Annals of Statistics 2009 | Elastic net | non-inferior vs ElasticNetCV (median R² -0.000, 52 datasets) |
+| `NonNegativeGarroteCV` | regression | Breiman, Technometrics 1995 | Lasso | non-inferior vs LassoCV (median R² -0.001, 52 datasets) |
 | `MARSRegressor` | regression | Friedman, Annals of Statistics 1991 | Linear regression, CART | superior vs LassoCV (median R² +0.026, 52 datasets); superior vs CART (tuned leaf size) (median R² +0.025, 52 datasets) |
 | `PSplineGAMRegressor` | regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 | Linear regression | superior vs LassoCV (median R² +0.011, 52 datasets) |
+| `PSplineBoostRegressor` | regression | Schmid & Hothorn, CSDA 2008 | P-spline GAM | non-inferior vs P-spline GAM (median R² +0.001, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
+| `LSSVMClassifier` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
 | `RSHashDetector` | anomaly detection | Sathe & Aggarwal, ICDM 2016 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `LeSiNNDetector` | anomaly detection | Pang, Ting & Albrecht, ICDM Workshops 2015 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `ExtendedIsolationForestDetector` | anomaly detection | Hariri, Carrasco Kind & Brunner, IEEE TKDE 2021 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.002, 46 datasets) |
@@ -63,8 +104,25 @@ and the committed benchmark results; do not edit by hand.
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
+| `PenalizedLDA` | classification | Witten & Tibshirani, JRSS-B 2011 | LDA | Inferior to LDA: median accuracy −0.012, worse on 37 of 68, 10 severe losses, with the penalty and the number of discriminant vectors tuned as in the paper (−0.011 with the number fixed). Code: `27c3722`. |
 | `RealAdaBoostClassifier` | classification | Schapire & Singer, Machine Learning 1999; Zhu, Zou, Rosset & Hastie, Statistics and Its Interface 2009 | AdaBoost | Inferior to AdaBoost (depth 3): median accuracy −0.014, worse on 37 of 68, 11 severe losses and no severe win, mostly on many-class datasets (letter 0.45 against 0.68), at the paper's settings (200 depth-3 trees, no shrinkage). Code: `93a6e75`. |
 | `RelevanceVectorClassifier` | classification | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVM | Inconclusive against an RBF SVM with tuned C on the binary suite: median accuracy −0.005, worse on 12 of 31, 4 severe losses against 1 severe win, at the paper's settings (same RBF kernel, no C, Laplace approximation in the fast algorithm). Code: `93a6e75`. |
+| `ODINDetector` | anomaly detection | Hautamäki, Kärkkäinen & Fränti, ICPR 2004 | LOF | Inferior to LOF: median ROC AUC −0.034, worse on 28 of 46, 18 severe losses. Code: `90c0152`. |
+| `LDFDetector` | anomaly detection | Latecki, Lazarevic & Pokrajac, MLDM 2007 | LOF | Inconclusive against LOF: median ROC AUC +0.002, 21 better and 18 worse of 46, 9 severe losses against 12 severe wins. Code: `90c0152`. |
+| `SimplifiedLOFDetector` | anomaly detection | Schubert, Zimek & Kriegel, Data Mining and Knowledge Discovery 2014 | LOF | Inferior to LOF: median ROC AUC −0.007, worse on 19 of 46. Code: `90c0152`. |
+| `NOFDetector` | anomaly detection | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | LOF | Inferior to LOF: median ROC AUC −0.020, worse on 27 of 46, 16 severe losses. Code: `90c0152`. |
+| `COFDetector` | anomaly detection | Tang, Chen, Fu & Cheung, PAKDD 2002 | LOF | Inferior to LOF: median ROC AUC −0.014, worse on 27 of 46, 10 severe losses, with 20 neighbours for both. Code: `a23fca1`. |
+| `StabilitySelectionRegressor` | regression | Meinshausen & Bühlmann, JRSS-B 2010 | Lasso | Inferior to the lasso with CV: median R² −0.224, worse on 46 of 52, at the paper's settings (threshold 0.6, E[V] = 1, weakness 0.5) with an OLS refit. It controls false selections and keeps only a few variables, which costs much prediction accuracy. Code: `a23fca1`. |
+| `DiagonalLDA` | classification | Dudoit, Fridlyand & Speed, JASA 2002 | LDA | Inferior to LDA: median accuracy −0.016, worse on 42 of 68, 15 severe losses. Diagonal LDA was proposed for far more features than samples, where a full covariance cannot be estimated. Code: `fa4334a`. |
+| `GLVQClassifier` | classification | Sato & Yamada, NeurIPS 1995 | k-NN | Inconclusive against k-NN with 5 neighbours: median accuracy −0.009, worse on 31 of 68, better on 23, with 5 prototypes per class and the sigmoid cost minimized by L-BFGS. Code: `fa4334a`. |
+| `CBLOFDetector` | anomaly detection | He, Xu & Deng, Pattern Recognition Letters 2003 | LOF | Inferior to LOF: median ROC AUC −0.126, worse on 34 of 46, with k-means (8 clusters), alpha = 0.9 and beta = 5. The paper multiplies distances by cluster size, which ranks points in small outlying clusters low. Code: `fa4334a`. |
+| `ArcGVClassifier` | classification | Breiman, Neural Computation 1999 | AdaBoost | Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found does not improve test error. Code: `92f6a53`. |
+| `HuberAdaptiveLassoCV` | regression | Lambert-Lacroix & Zwald, Electronic Journal of Statistics 2011 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 16 of 52, 7 severe losses, with Huber's M = 1.345, a concomitant scale and the penalty chosen by 5-fold CV. Code: `92f6a53`. |
+| `ProjectionPursuitRegressor` | regression | Friedman & Stuetzle, JASA 1981 | P-spline GAM | Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather than the paper's supersmoother. Code: `2ebc37e`. |
+| `GUIDERegressor` | regression | Loh, Statistica Sinica 2002 | CART | Inferior to CART with its leaf size tuned: median R² −0.013, worse on 29 of 52, 8 severe losses, with curvature and interaction tests and 10-fold CV pruning at the 0.5-SE rule as in the paper. Code: `ea6e213`. |
+| `ScaledLasso` | regression | Sun & Zhang, Biometrika 2012 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 20 of 52, at the paper's universal penalty. Its gain, a noise-level estimate without CV, is not what the gate measures. Code: `ea6e213`. |
+| `LADLasso` | regression | Wang, Li & Jiang, JBES 2007 | Lasso | Inferior to the lasso with CV: median R² −0.017, worse on 30 of 52, 7 severe losses, with the paper's BIC-type adaptive weights. Code: `ea6e213`. |
+| `SpikeSlabLasso` | regression | Ročková & George, JASA 2018 | Lasso | Inferior to the lasso with CV: median R² −0.002, worse on 17 of 52, 10 severe losses, with the paper's λ1 = 1, λ0 ladder to 100 and Beta(1, p) prior on θ. The noise variance is re-estimated each sweep, the paper's unknown-σ variant. Code: `ea6e213`. |
 | `RandomRotationClassifier` | classification | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior on the larger suites: median accuracy −0.006, 11 severe losses against 1 severe win (earlier inconclusive with min-max and rank scaling). Code: `2fecda7`. |
 | `RandomRotationRegressor` | regression | Blaser & Fryzlewicz, JMLR 2016 | Random forest | Inferior: median R² −0.023, worse on 15 of 25 datasets. Code: `2fecda7`. |
 | `IDKDetector (Isolation Distributional Kernel)` | anomaly detection | Ting, Xu, Washio & Zhou, KDD 2020 | Gaussian KDE, one-class SVM | Inconclusive on the larger suites vs Gaussian KDE (median ROC AUC −0.012) and one-class SVM (−0.003); the hypersphere kernel was inconclusive or worse at ψ = 16, 64, 256. Code: `2fecda7`. |
@@ -82,22 +140,23 @@ and the committed benchmark results; do not edit by hand.
 | `TwinSVC` | classification | Jayadeva, Khemchandani & Chandra, IEEE TPAMI 2007 | SVM | Inferior to an RBF SVM with tuned C on the binary suite: median accuracy −0.019, worse on 21 of 31, 8 severe losses and no severe win, with c1 and c2 tuned separately as in the paper (the first run, c1 = c2, gave −0.017). Code: `c0d0193`. |
 | `AlternatingDecisionTreeClassifier` | classification | Freund & Mason, ICML 1999 | AdaBoost, CART | Inferior to AdaBoost with 200 depth-3 trees on the binary suite: median accuracy −0.011, worse on 17 of 31, with the rounds chosen by inner CV from 10, 50 and 100 (the first run, 10 to 50 rounds, gave −0.014); non-inferior to tuned CART. Code: `a5e693a`. |
 | `PIDForestDetector` | anomaly detection | Gopalan, Sharan & Wieder, NeurIPS 2019 | Isolation Forest | Inferior: median ROC AUC −0.022, worse on 29 of 46, at the paper's settings (50 trees of 100 points, depth 10, k = 3); the retry that scores held-out points outside the training range by widening their edge leaf changed nothing. Code: `bace773`. |
+| `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Inferior to a random forest with 200 trees at party's cforest defaults: median accuracy −0.017 (worse on 38 of 68) and median R² −0.024 (worse on 32 of 52). Its gain, unbiased variable selection, holds (see the tests at the add commit) but is not what the gate measures. Code: `156a1b5`. |
+| `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Inferior on CRPS to a random forest with a constant out-of-fold sd, at drf's defaults: median −0.014 target sds, worse on 27 of 52, though its spread tracks the noise level on heteroscedastic data. Code: `156a1b5`. |
 
 ## Dropped before benchmarking {#dropped}
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
+| `OC1Classifier` | classification | Murthy, Kasif & Salzberg, JAIR 1994 | CART | Dropped in the sixth wave during its benchmark: with the paper's 20 restarts and 5 random jumps per node, one fit takes minutes on a few thousand rows, about ten hours for the 68-dataset suite. Code: `ea6e213`. |
+| `LPBoost` | classification | Demiriz, Bennett & Shawe-Taylor, Machine Learning 2002 | AdaBoost | Dropped in the sixth wave before its benchmark: each column-generation step solves a linear program over all training points, about 1–2 s per step at 200 rounds on a 2,700-row set, too slow for the 68-dataset suite. |
 | `KDEOS` | anomaly detection | Schubert, Zimek & Kriegel, SDM 2014 | LOF | The exact definition could not be checked against the paper, and the version built from secondary descriptions lost to LOF on a planted-outlier sanity check. |
 | `HiCS` | anomaly detection | Keller, Müller & Böhm, ICDE 2012 | LOF, feature bagging | Its subspace search starts from every pair of features, with 50 statistical tests each: 1.2 million pairs on InternetAds (1555 features) in every split, out of reach for a gate that needs every dataset of the suite. |
 | `MM robust regression` | regression | Yohai, Annals of Statistics 1987 | Least squares | Dropped at the design stage of the second wave, before any code or benchmark. |
-| `Non-negative garrote` | regression | Breiman, Technometrics 1995 | Lasso | Dropped at the design stage of the second wave, before any code or benchmark. |
 
 ## Shortlisted, not built yet {#not-built}
 
 | Model | Task | Paper | Improves on | Why |
 |---|---|---|---|---|
-| `Conditional inference forests` | classification, regression | Hothorn, Hornik & Zeileis, JCGS 2006 | CART, random forest | Large effort (permutation-test splits); its gain is unbiased variable importance, which the accuracy-based gate cannot measure. |
-| `Distributional random forests` | regression | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | Random forest, quantile regression forest | Large effort; it predicts distributions, so it would be judged on the probabilistic track (CRPS). |
 
 ## Left out: a maintained home exists, or out of scope {#left-out}
 

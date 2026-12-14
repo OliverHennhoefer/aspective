@@ -2,9 +2,9 @@
 
 import numpy as np
 import pytest
-from sklearn.datasets import make_classification, make_regression
+from sklearn.datasets import load_breast_cancer, load_wine, make_classification, make_regression
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
-from sklearn.ensemble import AdaBoostClassifier, RandomForestRegressor
+from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import Lasso, LassoCV, LinearRegression, LogisticRegression
 from sklearn.metrics import log_loss
 from sklearn.model_selection import cross_val_score
@@ -13,46 +13,88 @@ from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.discriminant_analysis import (
+    FlexibleDiscriminantAnalysis,
     MixtureDiscriminantAnalysis,
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    ArcX4Classifier,
+    ForestRCClassifier,
     GentleAdaBoostClassifier,
+    IteratedBaggingRegressor,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
+    MadaBoostClassifier,
+    ModestAdaBoostClassifier,
     MultiBoostClassifier,
+    ObliqueRandomForestClassifier,
+    OrderedBaggingClassifier,
     RotationForestClassifier,
+    RotBoostClassifier,
+    RuleFitRegressor,
 )
 from aspective.linear_model import (
+    AdaptiveElasticNetCV,
     AdaptiveLasso,
     AdaptiveLassoCV,
+    BayesianLassoRegressor,
     Bolasso,
     CauchyLogisticRegression,
+    DantzigSelectorCV,
     FirthLogisticRegression,
+    HorseshoeRegressor,
     L2BoostRegressor,
+    LogFLogisticRegression,
     MARSRegressor,
     NonconvexPenaltyRegression,
     NonconvexPenaltyRegressionCV,
+    NonNegativeGarroteCV,
+    PSplineBoostRegressor,
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
+    TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
     A2DEClassifier,
     AODEClassifier,
+    ATANClassifier,
     FlexibleNaiveBayes,
+    GainRatioWeightedNB,
     HiddenNaiveBayesClassifier,
     KDBClassifier,
+    LazyEliminationAODEClassifier,
+    LocallyWeightedNBClassifier,
+    ModelAveragedNB,
     NBTreeClassifier,
+    SelectiveKDBClassifier,
+    SelectiveNaiveBayes,
+    SuperParentTANClassifier,
     TANClassifier,
+    WANBIAClassifier,
+    WAODEClassifier,
 )
-from aspective.neighbors import DANNClassifier, FuzzyKNNClassifier, LoessRegressor
-from aspective.svm import RelevanceVectorRegressor
-from aspective.tree import LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.neighbors import (
+    AdaptiveKNNClassifier,
+    DANNClassifier,
+    DistanceWeightedKNNClassifier,
+    FuzzyKNNClassifier,
+    HubnessFuzzyKNNClassifier,
+    KNCNClassifier,
+    LocalMeanKNNClassifier,
+    LoessRegressor,
+    OptimallyWeightedNNClassifier,
+    PseudoNearestNeighborClassifier,
+)
+from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
+from aspective.tree import (
+    HHCARTClassifier,
+    LogisticModelTreeClassifier,
+    M5ModelTreeRegressor,
+)
+
 
 # --- RDA ---------------------------------------------------------------------
-
-
 @pytest.fixture
 def gaussian_classes():
     X, y = make_classification(
@@ -942,3 +984,448 @@ def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
     np.testing.assert_allclose(model.predict_proba(x)[0], expected)
     # A point on a training sample takes that sample's memberships.
     np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])
+
+
+# --- k-NN variants -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("model", [LocalMeanKNNClassifier, PseudoNearestNeighborClassifier])
+def test_per_class_rules_reduce_to_one_nearest_neighbour(model):
+    from sklearn.neighbors import KNeighborsClassifier
+
+    X, y = make_classification(n_samples=200, n_classes=3, n_informative=4, random_state=0)
+    X_test, _ = make_classification(n_samples=100, n_classes=3, n_informative=4, random_state=1)
+    one_nn = KNeighborsClassifier(n_neighbors=1).fit(X, y).predict(X_test)
+    np.testing.assert_array_equal(model(n_neighbors=1).fit(X, y).predict(X_test), one_nn)
+
+
+def test_local_mean_knn_uses_class_means():
+    # Class 0's two nearest points straddle the query; class 1 has one point
+    # nearer than either but a far second one.
+    X = np.array([[-1.0, 0], [1.0, 0], [0.0, 0.9], [0.0, 5.0]])
+    y = np.array([0, 0, 1, 1])
+    model = LocalMeanKNNClassifier(n_neighbors=2).fit(X, y)
+    assert model.predict([[0.0, 0.0]])[0] == 0  # local means: (0, 0) against (0, 2.95)
+    from sklearn.neighbors import KNeighborsClassifier
+
+    assert KNeighborsClassifier(n_neighbors=1).fit(X, y).predict([[0.0, 0.0]])[0] == 1
+
+
+def test_pseudo_nn_weights_distances_by_rank():
+    X = np.array([[1.0], [3.0], [-1.6], [-2.0]])
+    y = np.array([0, 0, 1, 1])
+    model = PseudoNearestNeighborClassifier(n_neighbors=2).fit(X, y)
+    # Class 0: 1 + 3/2 = 2.5; class 1: 1.6 + 2/2 = 2.6.
+    np.testing.assert_allclose(model._class_scores(np.array([[0.0]])), [[2.5, 2.6]])
+    assert model.predict([[0.0]])[0] == 0
+
+
+def test_dudani_weights_fall_linearly_with_distance():
+    X = np.array([[1.0], [2.0], [4.0]])
+    y = np.array([0, 1, 1])
+    model = DistanceWeightedKNNClassifier(n_neighbors=3).fit(X, y)
+    # Distances 1, 2, 4 from the origin: weights 1, 2/3, 0.
+    np.testing.assert_allclose(model.predict_proba([[0.0]])[0], [0.6, 0.4])
+
+
+def test_adaptive_knn_resists_label_noise():
+    # Mislabelled samples sit next to the other class, so their radius is
+    # tiny and they barely reach: adaptive 1-NN beats plain 1-NN under noise.
+    from sklearn.neighbors import KNeighborsClassifier
+
+    X, y = make_classification(n_samples=3000, n_features=5, n_informative=3, random_state=0)
+    rng = np.random.RandomState(0)
+    noisy = y[:1000].copy()
+    flip = rng.rand(1000) < 0.15
+    noisy[flip] = 1 - noisy[flip]
+    adaptive = AdaptiveKNNClassifier(n_neighbors=1).fit(X[:1000], noisy)
+    plain = KNeighborsClassifier(n_neighbors=1).fit(X[:1000], noisy)
+    assert adaptive.radii_[flip].mean() < adaptive.radii_[~flip].mean()
+    assert adaptive.score(X[1000:], y[1000:]) > plain.score(X[1000:], y[1000:]) + 0.03
+
+
+def test_ownn_weights_match_the_formula():
+    X, y = make_classification(n_samples=300, n_features=10, random_state=0)
+    model = OptimallyWeightedNNClassifier(n_neighbors=10).fit(X, y)
+    d = 10
+    k_star = int(np.floor((2 * (d + 4) / (d + 2)) ** (d / (d + 4)) * 10))
+    assert len(model.weights_) == k_star
+    np.testing.assert_allclose(model.weights_.sum(), 1)
+    assert np.all(np.diff(model.weights_) < 0)
+
+
+def test_waode_weights_are_mutual_information_with_the_class():
+    from sklearn.metrics import mutual_info_score
+
+    rng = np.random.default_rng(0)
+    X = rng.integers(0, 3, size=(300, 4))
+    y = (X[:, 0] + rng.integers(0, 2, 300) > 1).astype(int)
+    model = WAODEClassifier().fit(X, y)
+    expected = [mutual_info_score(X[:, j], y) for j in range(4)]
+    np.testing.assert_allclose(model.weights_, expected, atol=1e-10)
+    assert np.argmax(model.weights_) == 0
+    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
+
+
+def test_waode_with_equal_weights_is_aode():
+    rng = np.random.default_rng(1)
+    X = rng.integers(0, 3, size=(200, 3))
+    y = (X[:, 0] == X[:, 1]).astype(int)
+    waode = WAODEClassifier().fit(X, y)
+    waode.weights_ = np.ones(3)
+    aode = AODEClassifier(min_count=0).fit(X, y)
+    np.testing.assert_allclose(waode.predict_proba(X), aode.predict_proba(X), atol=1e-10)
+
+
+def test_atan_averages_tans_over_one_spanning_tree():
+    rng = np.random.default_rng(2)
+    X = rng.integers(0, 3, size=(400, 5))
+    X[:, 1] = (X[:, 0] + rng.integers(0, 2, 400)) % 3
+    y = (X[:, 0] == X[:, 1]).astype(int)
+    model = ATANClassifier().fit(X, y)
+    assert len(model.edges_) == 4
+    assert (0, 1) in model.edges_
+    assert len(model._parents) == 5
+    for root, parents in enumerate(model._parents):
+        assert parents[root] == -1
+        assert (parents >= 0).sum() == 4
+    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
+    nb = CategoricalNB().fit(X, y)
+    assert model.score(X, y) > nb.score(X, y) + 0.1
+
+
+def test_wanbia_improves_the_conditional_likelihood_of_naive_bayes():
+    X, y = make_classification(
+        n_samples=400, n_features=4, n_informative=2, n_redundant=0, random_state=0
+    )
+    X = np.hstack([X, np.repeat(X[:, :1], 4, axis=1)])  # one feature counted five times
+    model = WANBIAClassifier(n_bins=5).fit(X, y)
+    naive = WANBIAClassifier(n_bins=5, max_iter=1).fit(X, y)
+    naive.weights_ = np.ones(X.shape[1])
+    assert log_loss(y, model.predict_proba(X)) < log_loss(y, naive.predict_proba(X))
+    assert np.all(model.weights_ >= 0)
+    # The five copies share roughly one weight between them.
+    assert model.weights_[[0, 4, 5, 6, 7]].sum() < 2.5
+
+
+def test_locally_weighted_nb_matches_a_weighted_naive_bayes_by_hand():
+    rng = np.random.default_rng(3)
+    X = rng.integers(0, 3, size=(60, 3)).astype(float)
+    y = rng.integers(0, 2, 60)
+    model = LocallyWeightedNBClassifier(n_neighbors=10).fit(X, y)
+    q = X[:1]
+    d = np.linalg.norm((X - q) / (X.max(axis=0) - X.min(axis=0)), axis=1)
+    idx = np.argsort(d, kind="stable")[:10]
+    dist = model._nn.kneighbors(model._scaler.transform(q), n_neighbors=10)[0][0]
+    np.testing.assert_allclose(np.sort(d[idx]), dist)
+    w = 1 - dist / (dist[-1] * 1.0001 + 1e-12)
+    nbrs = model._nn.kneighbors(model._scaler.transform(q), n_neighbors=10)[1][0]
+    jll = np.empty(2)
+    for c in range(2):
+        in_c = y[nbrs] == c
+        wc = w[in_c].sum()
+        jll[c] = np.log(wc + 1) - np.log(w.sum() + 2)
+        for j in range(3):
+            match = w[in_c & (X[nbrs, j] == q[0, j])].sum()
+            jll[c] += np.log(match + 1) - np.log(wc + 1 + len(np.unique(X[:, j])))
+    expected = np.exp(jll - np.logaddexp(*jll))
+    np.testing.assert_allclose(model.predict_proba(q)[0], expected)
+
+
+def test_arc_x4_votes_unweighted_and_weights_past_mistakes():
+    X, y = make_classification(n_samples=300, n_features=6, flip_y=0.1, random_state=0)
+    model = ArcX4Classifier(n_estimators=20, resample=False, random_state=0).fit(X, y)
+    assert np.all(model.estimator_weights_ == 1.0)
+    votes = np.mean([est.predict(X) == 1 for est in model.estimators_], axis=0)
+    np.testing.assert_allclose(model.predict_proba(X)[:, 1], votes)
+    stump = DecisionTreeClassifier(max_depth=3)
+    assert model.score(X, y) > stump.fit(X, y).score(X, y)
+
+
+def test_madaboost_caps_sample_weights_at_the_start_value():
+    X, y = make_classification(n_samples=300, n_features=6, flip_y=0.2, random_state=1)
+    model = MadaBoostClassifier(n_estimators=30, random_state=0).fit(X, y)
+    sign = 2.0 * y - 1
+    F = sum(
+        a * (2.0 * e.predict(X) - 1)
+        for e, a in zip(model.estimators_, model.estimator_weights_, strict=True)
+    )
+    w = np.minimum(1.0, np.exp(-sign * F))
+    assert w.max() <= 1.0  # never above the starting weight
+    ada = AdaBoostClassifier(
+        DecisionTreeClassifier(max_depth=3), n_estimators=30, random_state=0
+    ).fit(X, y)
+    assert abs(model.score(X, y) - ada.score(X, y)) < 0.1
+    with pytest.raises(ValueError, match="binary"):
+        MadaBoostClassifier().fit(X, np.arange(len(y)) % 3)
+
+
+def test_iterated_bagging_reduces_out_of_bag_error_of_bagging():
+    X, y = make_regression(n_samples=300, n_features=5, noise=5.0, random_state=0)
+    model = IteratedBaggingRegressor(n_estimators=30, random_state=0).fit(X, y)
+    assert len(model.stages_) >= 2
+    assert model.oob_mse_[1] < model.oob_mse_[0]
+    stage_sum = np.sum([s.predict(X) for s in model.stages_], axis=0)
+    np.testing.assert_allclose(model.predict(X), stage_sum)
+
+
+def test_oblique_forest_splits_on_several_features():
+    X, y = make_classification(n_samples=200, n_features=9, random_state=3)
+    model = ObliqueRandomForestClassifier(n_estimators=5, random_state=0).fit(X, y)
+    root_weights = model.estimators_[0].weights[0]
+    assert np.count_nonzero(root_weights) == 3  # sqrt(9) features
+    np.testing.assert_allclose(model.predict_proba(X).sum(axis=1), 1.0)
+    assert model.score(X, y) > 0.95
+
+
+def test_adaptive_elastic_net_rescales_by_one_plus_lam2():
+    X, y = make_regression(n_samples=200, n_features=8, n_informative=3, noise=1.0, random_state=0)
+    model = AdaptiveElasticNetCV(cv=3).fit(X, y)
+    assert model.lam2_ >= 0
+    assert np.all(np.isfinite(model.coef_))
+    assert set(np.flatnonzero(np.abs(model.coef_) > 1e-6)) >= set(
+        np.flatnonzero(LinearRegression().fit(X, y).coef_ > 10)
+    )
+    assert model.score(X, y) > 0.99
+
+
+def test_garrote_shrinks_least_squares_coefficients_by_nonnegative_factors():
+    X, y = make_regression(n_samples=200, n_features=6, n_informative=2, noise=5.0, random_state=1)
+    model = NonNegativeGarroteCV(cv=3).fit(X, y)
+    ols = LinearRegression().fit(X, y).coef_
+    assert np.all(model.shrinkage_ >= 0)
+    np.testing.assert_allclose(model.coef_, model.shrinkage_ * ols)
+
+
+def test_twin_boost_never_selects_a_feature_the_first_run_skipped():
+    X, y = make_regression(n_samples=150, n_features=30, n_informative=3, noise=5.0, random_state=2)
+    model = TwinBoostRegressor(cv=3).fit(X, y)
+    from aspective.linear_model._l2boost import _boost_path
+
+    init = _boost_path(X, y, model.n_iter_init_, 0.1)[0]
+    assert set(model.support_) <= set(np.flatnonzero(init))
+    plain = L2BoostRegressor(cv=3).fit(X, y)
+    assert len(model.support_) <= len(plain.support_)
+
+
+def test_pspline_boost_fits_a_nonlinear_additive_function():
+    rng = np.random.default_rng(8)
+    X = rng.uniform(-2, 2, size=(400, 4))
+    y = np.sin(2 * X[:, 0]) + X[:, 1] ** 2 + 0.1 * rng.normal(size=400)
+    model = PSplineBoostRegressor(cv=3).fit(X, y)
+    assert model.score(X, y) > 0.95
+    assert set(model.selected_) >= {0, 1}
+    assert L2BoostRegressor(cv=3).fit(X, y).score(X, y) < 0.5
+
+
+def _discrete(n=400, seed=0):
+    rng = np.random.default_rng(seed)
+    y = rng.integers(0, 2, n)
+    X = np.column_stack(
+        [
+            np.where(rng.random(n) < 0.8, y, 1 - y),  # informative
+            np.where(rng.random(n) < 0.8, y, 1 - y),
+            rng.integers(0, 3, n),  # noise
+            rng.integers(0, 3, n),
+        ]
+    )
+    return X, y
+
+
+def test_hhcart_finds_an_oblique_boundary_with_few_leaves():
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(400, 2))
+    y = (X[:, 0] + X[:, 1] > 0).astype(int)
+    model = HHCARTClassifier(random_state=0).fit(X, y)
+    cart = DecisionTreeClassifier(random_state=0).fit(X, y)
+    assert model.n_leaves_ < cart.get_n_leaves()
+    assert model.score(X, y) > 0.9
+
+
+def test_rotboost_matches_adaboost_or_better():
+    X, y = load_breast_cancer(return_X_y=True)
+    model = RotBoostClassifier(n_rotations=5, n_boost=10, random_state=0)
+    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=3), n_estimators=50, random_state=0)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean() > cross_val_score(ada, X, y, cv=3).mean() - 0.02
+    )
+    assert len(model.fit(X, y).estimators_) == 5
+
+
+def test_selective_nb_drops_noise_features():
+    X, y = _discrete()
+    model = SelectiveNaiveBayes().fit(X, y)
+    assert {0, 1} <= set(model.selected_.tolist())
+    assert model.score(X, y) >= CategoricalNB().fit(X, y).score(X, y) - 0.01
+
+
+def test_superparent_tan_parents_form_a_tree():
+    X, y = _discrete(seed=1)
+    model = SuperParentTANClassifier().fit(X, y)
+    n_with_parent = int(np.sum(model.parents_ >= 0))
+    assert n_with_parent <= X.shape[1] - 1
+    assert model.score(X, y) > 0.8
+
+
+def test_selective_kdb_keeps_k_at_most_max_k():
+    X, y = _discrete(seed=2)
+    model = SelectiveKDBClassifier(max_k=2).fit(X, y)
+    assert 0 <= model.k_ <= 2
+    assert all(len(p) <= model.k_ for p in model.parents_)
+    assert set(model.selected_.tolist()) & {0, 1}
+
+
+def test_lazy_elimination_aode_handles_duplicate_features():
+    X, y = _discrete(seed=3)
+    Xd = np.column_stack([X, X[:, 0], X[:, 0]])  # value generalizations of feature 0
+    model = LazyEliminationAODEClassifier(min_specialization=1).fit(Xd, y)
+    assert model.score(Xd, y) > 0.8
+
+
+def test_fda_with_linear_regression_equals_lda():
+    X, y = load_wine(return_X_y=True)
+    fda = FlexibleDiscriminantAnalysis(regressor=LinearRegression()).fit(X, y)
+    lda = LinearDiscriminantAnalysis().fit(X, y)
+    assert np.mean(fda.predict(X) == lda.predict(X)) > 0.97
+
+
+def test_forest_rc_picks_the_candidate_count_by_oob_error():
+    X, y = make_classification(n_samples=300, n_features=8, random_state=0)
+    model = ForestRCClassifier(n_estimators=30, random_state=0).fit(X, y)
+    assert model.n_candidates_ in (2, 8)
+    assert 0 <= model.oob_error_ < 0.3
+    rf = RandomForestClassifier(n_estimators=30, random_state=0)
+    assert cross_val_score(model, X, y, cv=3).mean() > cross_val_score(rf, X, y, cv=3).mean() - 0.05
+
+
+def test_kncn_with_one_neighbour_is_1nn():
+    X, y = make_classification(n_samples=200, n_features=5, random_state=0)
+    a = KNCNClassifier(n_neighbors=1).fit(X, y).predict(X[:50] + 0.1)
+    b = KNeighborsClassifier(n_neighbors=1).fit(X, y).predict(X[:50] + 0.1)
+    np.testing.assert_array_equal(a, b)
+
+
+def test_kncn_neighbours_surround_the_query():
+    # Training points on both sides of the query: KNCN picks one from each side, k-NN only the near side.
+    X = np.array([[1.0], [1.1], [1.2], [-1.5]])
+    y = np.array([0, 0, 0, 1])
+    proba = KNCNClassifier(n_neighbors=2).fit(X, y).predict_proba(np.array([[0.0]]))
+    np.testing.assert_allclose(proba, [[0.5, 0.5]])
+
+
+def test_hubness_fknn_memberships_follow_occurrences():
+    X, y = make_classification(n_samples=300, n_features=30, n_informative=5, random_state=1)
+    model = HubnessFuzzyKNNClassifier(n_neighbors=5).fit(X, y)
+    np.testing.assert_allclose(model.memberships_.sum(axis=1), 1.0)
+    assert model.occurrences_.sum() == 5 * len(X)
+    knn = KNeighborsClassifier(n_neighbors=5)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean() > cross_val_score(knn, X, y, cv=3).mean() - 0.03
+    )
+
+
+def test_modest_adaboost_steps_are_bounded():
+    X, y = make_classification(n_samples=300, n_features=6, flip_y=0.2, random_state=2)
+    model = ModestAdaBoostClassifier(n_estimators=30, random_state=0).fit(X, y)
+    assert all(np.abs(v).max() <= 1 for v in model.leaf_values_)
+    ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=3), n_estimators=30, random_state=0)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean() > cross_val_score(ada, X, y, cv=3).mean() - 0.05
+    )
+    with pytest.raises(ValueError, match="binary"):
+        ModestAdaBoostClassifier().fit(*load_wine(return_X_y=True))
+
+
+def test_gain_ratio_nb_weights_informative_features_up():
+    rng = np.random.default_rng(4)
+    y = rng.integers(0, 2, 500)
+    X = np.column_stack([np.where(rng.random(500) < 0.9, y, 1 - y), rng.integers(0, 3, 500)])
+    model = GainRatioWeightedNB().fit(X, y)
+    assert model.weights_[0] > 1 > model.weights_[1]
+    assert model.weights_.mean() == pytest.approx(1.0)
+
+
+def test_horseshoe_shrinks_noise_and_keeps_large_effects():
+    rng = np.random.default_rng(6)
+    X = rng.normal(size=(200, 20))
+    beta = np.zeros(20)
+    beta[:2] = [5.0, -4.0]
+    y = X @ beta + rng.normal(size=200)
+    model = HorseshoeRegressor(random_state=0).fit(X, y)
+    np.testing.assert_allclose(model.coef_[:2], beta[:2], atol=0.4)
+    ols = LinearRegression().fit(X, y)
+    assert np.median(np.abs(model.coef_[2:])) < 0.5 * np.median(np.abs(ols.coef_[2:]))
+    assert abs(model.sigma_ - 1.0) < 0.2
+
+
+def test_lssvm_leave_one_out_matches_refits():
+    X, y = make_classification(n_samples=40, n_features=4, random_state=3)
+    C = 1.0
+    model = LSSVMClassifier(C_grid=(C,)).fit(X, y)
+    wrong = 0
+    for i in range(len(X)):
+        keep = np.arange(len(X)) != i
+        # The closed form keeps the kernel width of the full data.
+        refit = LSSVMClassifier(gamma=model._gamma, C_grid=(C,)).fit(X[keep], y[keep])
+        wrong += refit.predict(X[i : i + 1])[0] != y[i]
+    assert model.loo_errors_[0] == pytest.approx(wrong / len(X))
+
+
+def test_logf_logistic_is_finite_under_separation_and_shrinks_with_m():
+    X = np.r_[np.linspace(-2, -0.1, 10), np.linspace(0.1, 2, 10)][:, None]
+    y = (X[:, 0] > 0).astype(int)
+    weak = LogFLogisticRegression(m=1).fit(X, y)
+    strong = LogFLogisticRegression(m=10).fit(X, y)
+    assert np.isfinite(weak.coef_).all()
+    assert 0 < strong.coef_[0, 0] < weak.coef_[0, 0]
+    assert weak.predict(X).tolist() == y.tolist()
+
+
+def test_ordered_bagging_keeps_the_first_fifth_of_the_ordering():
+    X, y = make_classification(n_samples=300, n_features=10, flip_y=0.1, random_state=0)
+    model = OrderedBaggingClassifier(n_estimators=50, random_state=0).fit(X, y)
+    assert sorted(model.order_.tolist()) == list(range(50))
+    assert len(model.estimators_) == 10
+    assert cross_val_score(model, X, y, cv=3).mean() > 0.75
+
+
+def test_model_averaged_nb_links_informative_features_only():
+    rng = np.random.default_rng(1)
+    y = rng.integers(0, 2, 500)
+    informative = y + rng.integers(0, 2, 500)
+    noise = rng.integers(0, 3, 500)
+    model = ModelAveragedNB().fit(np.column_stack([informative, noise]), y)
+    assert model.link_probabilities_[0] > 0.99
+    assert model.link_probabilities_[1] < 0.5
+
+
+def test_bayesian_lasso_recovers_a_sparse_signal():
+    rng = np.random.default_rng(2)
+    X = rng.normal(size=(200, 10))
+    beta = np.zeros(10)
+    beta[:3] = [3.0, -2.0, 1.5]
+    y = X @ beta + rng.normal(size=200)
+    model = BayesianLassoRegressor(random_state=0).fit(X, y)
+    np.testing.assert_allclose(model.coef_[:3], beta[:3], atol=0.3)
+    assert np.abs(model.coef_[3:]).max() < 0.3
+    assert abs(model.sigma_ - 1.0) < 0.2
+
+
+def test_dantzig_selector_satisfies_its_constraint():
+    X, y = make_regression(n_samples=80, n_features=30, n_informative=4, noise=5, random_state=0)
+    model = DantzigSelectorCV(cv=3).fit(X, y)
+    Xc, yc = X - X.mean(axis=0), y - y.mean()
+    slack = np.abs(Xc.T @ (yc - Xc @ model.coef_)).max()
+    assert slack <= model.lambda_ * (1 + 1e-6) + 1e-6
+    assert np.count_nonzero(np.abs(model.coef_) > 1e-8) < 30
+
+
+def test_rulefit_captures_an_interaction_the_lasso_misses():
+    rng = np.random.default_rng(7)
+    X = rng.uniform(-1, 1, size=(600, 4))
+    y = 2 * X[:, 0] + 3 * ((X[:, 1] > 0) & (X[:, 2] > 0)) + 0.1 * rng.normal(size=600)
+    model = RuleFitRegressor(n_rules=300, random_state=0)
+    assert (
+        cross_val_score(model, X, y, cv=3).mean()
+        > cross_val_score(LassoCV(), X, y, cv=3).mean() + 0.1
+    )

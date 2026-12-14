@@ -246,6 +246,110 @@ HiCS (Keller, Müller & Böhm, ICDE 2012) was dropped before benchmarking: its
 subspace search starts from every pair of features, 1.2 million on
 InternetAds, with 50 statistical tests each in every split.
 
+### Fifth wave
+
+The fifth wave built the two large shortlisted forests. Both failed at
+their reference packages' defaults and were removed (code at `156a1b5`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ConditionalInferenceForestClassifier`, `ConditionalInferenceForestRegressor` | Hothorn, Hornik & Zeileis, JCGS 2006 | inferior to a random forest with 200 trees: median accuracy −0.017 (worse on 38 of 68), median R² −0.024 (worse on 32 of 52) |
+| `DistributionalRandomForestRegressor` | Ćevid, Michel, Näf, Bühlmann & Meinshausen, JMLR 2022 | inferior on CRPS to a random forest with a constant out-of-fold sd (median −0.014 target sds, worse on 27 of 52) |
+
+### Sixth wave
+
+The sixth wave works through a shortlist of 30 further candidates in four
+batches. Batch A: the five k-NN classifiers pass against k-NN with the same
+5 neighbours (`LocalMeanKNNClassifier` and `PseudoNearestNeighborClassifier`
+are significantly better), and `RBDADetector` passes against LOF. These
+failed at their papers' settings and were removed (code at `90c0152`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ODINDetector` | Hautamäki, Kärkkäinen & Fränti, ICPR 2004 | inferior to LOF (median ROC AUC −0.034, worse on 28 of 46) |
+| `LDFDetector` | Latecki, Lazarevic & Pokrajac, MLDM 2007 | inconclusive against LOF (median +0.002, 9 severe losses) |
+| `SimplifiedLOFDetector` | Schubert, Zimek & Kriegel, DMKD 2014 | inferior to LOF (median −0.007, worse on 19 of 46) |
+| `NOFDetector` | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | inferior to LOF (median −0.020, worse on 27 of 46) |
+
+Batch B: four naive Bayes variants pass on the 68 classification datasets.
+`WANBIAClassifier` and `LocallyWeightedNBClassifier` are significantly
+better than naive Bayes, `ATANClassifier` than TAN, and `WAODEClassifier`
+is non-inferior to AODE. Penalized LDA failed and was removed (code at
+`27c3722`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `PenalizedLDA` | Witten & Tibshirani, JRSS-B 2011 | inferior to LDA (median accuracy −0.012, worse on 37 of 68), also on a retry that tuned the number of discriminant vectors as the paper does |
+
+Batch C, ensembles and trees: `ArcX4Classifier` and `MadaBoostClassifier`
+are non-inferior to AdaBoost with depth-3 trees on the 31 binary datasets,
+`ObliqueRandomForestClassifier` to a random forest there, and
+`IteratedBaggingRegressor` to bagging on the 52 regression datasets.
+LPBoost and OC1 were dropped as too slow for the suite: LPBoost's linear
+programs before its benchmark, OC1's randomized hill climbing during it. Batch D, linear models: `AdaptiveElasticNetCV` is
+non-inferior to the elastic net, `NonNegativeGarroteCV` to the lasso,
+`TwinBoostRegressor` to L2 boosting and `PSplineBoostRegressor` to the
+P-spline GAM. These failed at their papers' settings
+and were removed (code at `ea6e213`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `GUIDERegressor` | Loh, Statistica Sinica 2002 | inferior to tuned CART (median R² −0.013, worse on 29 of 52) |
+| `ScaledLasso` | Sun & Zhang, Biometrika 2012 | inferior to the lasso (median R² −0.006, worse on 20 of 52) |
+| `LADLasso` | Wang, Li & Jiang, JBES 2007 | inferior to the lasso (median R² −0.017, worse on 30 of 52) |
+| `SpikeSlabLasso` | Ročková & George, JASA 2018 | inferior to the lasso (median R² −0.002, worse on 17 of 52, 10 severe losses) |
+| `ProjectionPursuitRegressor` | Friedman & Stuetzle, JASA 1981 | inferior to the P-spline GAM (median R² −0.028, worse on 31 of 52, 22 severe losses); code at `2ebc37e` |
+
+### Seventh wave
+
+Ten further candidates, found by a second, deeper search of the
+literature. On the 68 classification datasets, `FlexibleDiscriminantAnalysis`
+(FDA with additive MARS) is significantly better than LDA,
+`SelectiveNaiveBayes` than naive Bayes, `SelectiveKDBClassifier` than KDB
+and `RotBoostClassifier` than AdaBoost; `SuperParentTANClassifier` is
+non-inferior to TAN, `LazyEliminationAODEClassifier` to AODE,
+`HHCARTClassifier` to tuned CART and `ForestRCClassifier` to a random
+forest. These failed at their papers' settings and were removed (code at
+`92f6a53`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ArcGVClassifier` | Breiman, Neural Computation 1999 | inferior to AdaBoost on the 31 binary datasets (median accuracy −0.015, worse on 18, better on none) |
+| `HuberAdaptiveLassoCV` | Lambert-Lacroix & Zwald, EJS 2011 | inferior to the lasso (median R² −0.006, worse on 16 of 52) |
+
+### Eighth wave
+
+Ten more candidates. `KNCNClassifier` is significantly better than k-NN
+with the same 5 neighbours. `HubnessFuzzyKNNClassifier` is non-inferior to
+k-NN, `GainRatioWeightedNB` to naive Bayes, `ModestAdaBoostClassifier` to
+AdaBoost, `HorseshoeRegressor` to the lasso, `FastABODDetector` to LOF and
+`LSSVMClassifier` to an RBF SVM with tuned C. `RuleFitRegressor` is
+significantly better than gradient boosting at scikit-learn's defaults.
+These failed at their papers' settings and were removed (code at
+`a23fca1`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `COFDetector` | Tang, Chen, Fu & Cheung, PAKDD 2002 | inferior to LOF (median ROC AUC −0.014, worse on 27 of 46) |
+| `StabilitySelectionRegressor` | Meinshausen & Bühlmann, JRSS-B 2010 | inferior to the lasso (median R² −0.224, worse on 46 of 52); it selects for error control, not prediction |
+
+### Ninth wave
+
+Ten more candidates. `LogFLogisticRegression` is significantly better than
+maximum-likelihood logistic regression (Brier score), and
+`KNNDistanceDetector` and `HBOSDetector` are significantly better than LOF.
+`ModelAveragedNB` is non-inferior to naive Bayes, `OrderedBaggingClassifier`
+to bagging with five times as many trees, and `DantzigSelectorCV` and
+`BayesianLassoRegressor` to the lasso.
+These failed at their papers' settings and were removed (code at
+`fa4334a`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `DiagonalLDA` | Dudoit, Fridlyand & Speed, JASA 2002 | inferior to LDA (median accuracy −0.016, worse on 42 of 68); it was proposed for far more features than samples |
+| `GLVQClassifier` | Sato & Yamada, NeurIPS 1995 | inconclusive against k-NN (median accuracy −0.009, worse on 31 of 68) |
+| `CBLOFDetector` | He, Xu & Deng, Pattern Recognition Letters 2003 | inferior to LOF (median ROC AUC −0.126, worse on 34 of 46); the paper's size weighting ranks small outlying clusters low |
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from
