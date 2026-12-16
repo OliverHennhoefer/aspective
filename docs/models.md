@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 89 |
+| [In aspective](#included) | 97 |
 | [Removed by the benchmark gate](#removed) | 42 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -96,6 +96,14 @@ and the committed benchmark results; do not edit by hand.
 | `PSplineBoostRegressor` | regression | Schmid & Hothorn, CSDA 2008 | P-spline GAM | non-inferior vs P-spline GAM (median R² +0.001, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
 | `LSSVMClassifier` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
+| `ELMRegressor` | regression | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | SVR | superior vs SVR (tuned C) (median R² +0.011, 52 datasets) |
+| `LiuRegressor` | regression | Liu, Communications in Statistics 1993 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `CascadeGeneralizationClassifier` | classification | Gama & Brazdil, Machine Learning 2000 | CART | non-inferior vs CART (2 per leaf) (median accuracy +0.001, 68 datasets) |
+| `KSTreeClassifier` | classification | Friedman, IEEE Transactions on Computers 1977 | CART | non-inferior vs CART (unpruned, Laplace leaves) (median ROC AUC +0.002, 31 datasets) |
+| `GeneralRegressionNNRegressor` | regression | Specht, IEEE Transactions on Neural Networks 1991 | k-NN regression | non-inferior vs k-NN (tuned k) (median R² +0.007, 52 datasets) |
+| `ProbabilisticNNClassifier` | classification | Specht, Neural Networks 1990 | k-NN | superior vs k-NN (tuned k) (median accuracy +0.004, 68 datasets) |
+| `DualWeightedKNNClassifier` | classification | Gou, Luo & Xiong, CSEEE 2011 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.002, 68 datasets) |
+| `CenterBasedNNClassifier` | classification | Gao & Wang, Pattern Recognition 2007 | 1-NN | non-inferior vs 1-NN (median accuracy -0.000, 68 datasets) |
 | `WeightedLSSVMRegressor` | regression | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 | SVR | superior vs SVR (tuned C) (median R² +0.008, 52 datasets) |
 | `IvoteClassifier` | classification | Breiman, Machine Learning 1999 | Bagging | non-inferior vs Bagging (200 trees) (median accuracy +0.000, 68 datasets) |
 | `KibriaRidgeRegressor` | regression | Kibria, Communications in Statistics 2003 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |

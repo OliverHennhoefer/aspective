@@ -1,4 +1,6 @@
+from ._center_based import CenterBasedNNClassifier
 from ._dann import DANNClassifier
+from ._dual_weighted import DualWeightedKNNClassifier
 from ._edited import EditedNNClassifier
 from ._fuzzy_knn import FuzzyKNNClassifier
 from ._hubness import HubnessFuzzyKNNClassifier
@@ -13,13 +15,17 @@ from ._knn_variants import (
 from ._lmkncn import LMKNCNClassifier
 from ._loess import LoessRegressor
 from ._mlm_khnn import MLMKHNNClassifier
+from ._specht import GeneralRegressionNNRegressor, ProbabilisticNNClassifier
 
 __all__ = [
     "AdaptiveKNNClassifier",
+    "CenterBasedNNClassifier",
     "DANNClassifier",
     "DistanceWeightedKNNClassifier",
+    "DualWeightedKNNClassifier",
     "EditedNNClassifier",
     "FuzzyKNNClassifier",
+    "GeneralRegressionNNRegressor",
     "HubnessFuzzyKNNClassifier",
     "KNCNClassifier",
     "LMKNCNClassifier",
@@ -27,5 +33,6 @@ __all__ = [
     "LoessRegressor",
     "MLMKHNNClassifier",
     "OptimallyWeightedNNClassifier",
+    "ProbabilisticNNClassifier",
     "PseudoNearestNeighborClassifier",
 ]

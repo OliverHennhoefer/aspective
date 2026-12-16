@@ -1,6 +1,7 @@
 """Ensembles of trees and boosting variants."""
 
 from ._arcing import ArcX4Classifier, MadaBoostClassifier
+from ._cascade import CascadeGeneralizationClassifier
 from ._forest_rc import ForestRCClassifier
 from ._gentleboost import GentleAdaBoostClassifier
 from ._iterated_bagging import IteratedBaggingRegressor
@@ -18,6 +19,7 @@ from ._rulefit import RuleFitRegressor
 
 __all__ = [
     "ArcX4Classifier",
+    "CascadeGeneralizationClassifier",
     "ForestRCClassifier",
     "GentleAdaBoostClassifier",
     "IteratedBaggingRegressor",

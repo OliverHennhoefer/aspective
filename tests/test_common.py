@@ -9,6 +9,7 @@ from aspective.discriminant_analysis import (
 )
 from aspective.ensemble import (
     ArcX4Classifier,
+    CascadeGeneralizationClassifier,
     ForestRCClassifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -33,12 +34,15 @@ from aspective.linear_model import (
     Bolasso,
     CauchyLogisticRegression,
     DantzigSelectorCV,
+    ELMClassifier,
+    ELMRegressor,
     FirthLogisticRegression,
     HKBRidgeRegressor,
     HorseshoeRegressor,
     KibriaRidgeRegressor,
     L2BoostRegressor,
     LawlessWangRidgeRegressor,
+    LiuRegressor,
     LogFLogisticRegression,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -73,10 +77,13 @@ from aspective.naive_bayes import (
 )
 from aspective.neighbors import (
     AdaptiveKNNClassifier,
+    CenterBasedNNClassifier,
     DANNClassifier,
     DistanceWeightedKNNClassifier,
+    DualWeightedKNNClassifier,
     EditedNNClassifier,
     FuzzyKNNClassifier,
+    GeneralRegressionNNRegressor,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     LMKNCNClassifier,
@@ -84,6 +91,7 @@ from aspective.neighbors import (
     LoessRegressor,
     MLMKHNNClassifier,
     OptimallyWeightedNNClassifier,
+    ProbabilisticNNClassifier,
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import (
@@ -96,12 +104,22 @@ from aspective.svm import (
 from aspective.tree import (
     HellingerTreeClassifier,
     HHCARTClassifier,
+    KSTreeClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
     StackedTreesRegressor,
 )
 
 ESTIMATORS = [
+    CenterBasedNNClassifier(),
+    DualWeightedKNNClassifier(),
+    ProbabilisticNNClassifier(),
+    GeneralRegressionNNRegressor(),
+    KSTreeClassifier(),
+    CascadeGeneralizationClassifier(),
+    LiuRegressor(),
+    ELMClassifier(n_hidden=50, random_state=0),
+    ELMRegressor(n_hidden=50, random_state=0),
     DFENaiveBayes(),
     MLMKHNNClassifier(),
     HellingerTreeClassifier(),

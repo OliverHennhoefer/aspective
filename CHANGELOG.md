@@ -157,6 +157,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   regression with CV.
 - The benchmark has an `auc` metric: ROC AUC of a binary classifier's
   predicted probability.
+- Twelfth wave, of less common methods. Significantly better than their
+  baselines: `neighbors.ProbabilisticNNClassifier`, Specht's probabilistic
+  neural network (Neural Networks 1990), than k-NN with tuned k on the 68
+  classification datasets, and `linear_model.ELMRegressor`, the regularized
+  extreme learning machine (Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012),
+  than an RBF SVR with tuned C on the 52 regression datasets. Non-inferior
+  to their baselines: `neighbors.CenterBasedNNClassifier` (Gao & Wang,
+  Pattern Recognition 2007) to 1-NN, `neighbors.DualWeightedKNNClassifier`
+  (Gou, Luo & Xiong 2011) to k-NN, and
+  `ensemble.CascadeGeneralizationClassifier` (Gama & Brazdil, Machine
+  Learning 2000) to CART, on the classification datasets;
+  `tree.KSTreeClassifier`, Friedman's Kolmogorov-Smirnov tree (IEEE
+  Transactions on Computers 1977), to an unpruned CART with Laplace leaves
+  by ROC AUC on the 31 binary datasets; and
+  `neighbors.GeneralRegressionNNRegressor` (Specht, IEEE TNN 1991) to k-NN
+  regression and `linear_model.LiuRegressor` (Liu 1993) to ridge regression
+  with CV, on the regression datasets.
 
 ### Fixed
 

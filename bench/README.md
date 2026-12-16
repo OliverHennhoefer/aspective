@@ -383,6 +383,16 @@ These failed at their papers' settings and were removed (code at
 | `AveBoost2Classifier` | Oza, MCS 2003 | inferior to AdaBoost with the same 100 stumps (median accuracy −0.024, worse on 22 of 31); the paper's gains were on data with 10% of the labels flipped |
 | `ProximalSVC` | Fung & Mangasarian, KDD 2001 | inconclusive against a linear SVM with tuned C (median accuracy −0.001, mean −0.011, worse on 10 of 31, better on 4) |
 
+### Twelfth wave
+
+Ten less common methods. `ProbabilisticNNClassifier` is significantly
+better than k-NN with tuned k, and `ELMRegressor` than an RBF SVR with
+tuned C. `CenterBasedNNClassifier` is non-inferior to 1-NN,
+`DualWeightedKNNClassifier` to k-NN, `CascadeGeneralizationClassifier` to
+CART, `KSTreeClassifier` to an unpruned CART with Laplace leaves (ROC AUC),
+`GeneralRegressionNNRegressor` to k-NN regression with tuned k, and
+`LiuRegressor` to ridge regression with CV.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

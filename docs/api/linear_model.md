@@ -48,4 +48,8 @@ regression.
 
 ::: aspective.linear_model.KibriaRidgeRegressor
 
+::: aspective.linear_model.ELMRegressor
+
+::: aspective.linear_model.LiuRegressor
+
 ::: aspective.linear_model.LawlessWangRidgeRegressor

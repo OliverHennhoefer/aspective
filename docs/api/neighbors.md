@@ -26,4 +26,12 @@ Nearest-neighbour methods that adapt the neighbourhood or the local fit.
 
 ::: aspective.neighbors.MLMKHNNClassifier
 
+::: aspective.neighbors.GeneralRegressionNNRegressor
+
+::: aspective.neighbors.ProbabilisticNNClassifier
+
+::: aspective.neighbors.DualWeightedKNNClassifier
+
+::: aspective.neighbors.CenterBasedNNClassifier
+
 ::: aspective.neighbors.LoessRegressor

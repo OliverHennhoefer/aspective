@@ -4,10 +4,13 @@ from ._bolasso import Bolasso
 from ._boosting_variants import PSplineBoostRegressor, TwinBoostRegressor
 from ._cauchy_logistic import CauchyLogisticRegression
 from ._dantzig import DantzigSelectorCV
+from ._elm import ELMRegressor
+from ._elm_classifier import ELMClassifier
 from ._firth import FirthLogisticRegression
 from ._hkb_ridge import HKBRidgeRegressor
 from ._horseshoe import HorseshoeRegressor
 from ._l2boost import L2BoostRegressor
+from ._liu import LiuRegressor
 from ._logf_logistic import LogFLogisticRegression
 from ._mars import MARSRegressor
 from ._nonconvex import NonconvexPenaltyRegression, NonconvexPenaltyRegressionCV
@@ -27,12 +30,15 @@ __all__ = [
     "Bolasso",
     "CauchyLogisticRegression",
     "DantzigSelectorCV",
+    "ELMClassifier",
+    "ELMRegressor",
     "FirthLogisticRegression",
     "HKBRidgeRegressor",
     "HorseshoeRegressor",
     "KibriaRidgeRegressor",
     "L2BoostRegressor",
     "LawlessWangRidgeRegressor",
+    "LiuRegressor",
     "LogFLogisticRegression",
     "MARSRegressor",
     "NonNegativeGarroteCV",
