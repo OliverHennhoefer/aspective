@@ -1,4 +1,4 @@
-"""Arc-x4 (Breiman 1998) and MadaBoost (Domingo & Watanabe 2000)."""
+"""Arc-x4 (Breiman 1998), MadaBoost (Domingo & Watanabe 2000) and AveBoost2 (Oza 2003)."""
 
 from numbers import Integral
 
@@ -215,5 +215,87 @@ class MadaBoostClassifier(_BinaryBoost):
             self.estimators_.append(est)
             weights.append(alpha)
             F += alpha * h
+        self.estimator_weights_ = np.array(weights)
+        return self
+
+
+class AveBoost2Classifier(_BinaryBoost):
+    """AveBoost2: boosting with a running average of the AdaBoost distributions.
+
+    AdaBoost builds the next member's sample weights from the current
+    member's mistakes alone, so a few hard or mislabelled samples can
+    collect most of the weight. AveBoost2 computes the distribution
+    ``c_t`` that AdaBoost would use next, but trains the next member on the
+    running average of the initial uniform distribution and all of
+    ``c_1, ..., c_t``::
+
+        d_{t+1} = (t d_t + c_t) / (t + 1)
+
+    which is AdaBoost with the down-weighting factor ``beta_t =
+    eps_t / (1 - eps_t)`` of correctly classified samples replaced by
+    ``beta_t gamma_t``, ``gamma_t = (2 (1 - eps_t) t + 1) / (2 eps_t t + 1)``.
+    Members vote with weight ``log(1 / (beta_t gamma_t))``. Oza showed the
+    smoother distributions give a better generalization bound and found it
+    more accurate than AdaBoost under label noise. Training stops when a
+    member's weighted error reaches 1/2.
+
+    Prefer it to AdaBoost when labels are noisy. It is binary, which makes
+    it the same as the paper's AdaBoost.M1-based algorithm.
+
+    Parameters
+    ----------
+    estimator : classifier or None, default=None
+        Base learner with ``sample_weight`` support; None uses a decision
+        stump.
+    n_estimators : int, default=100
+    random_state : int, RandomState instance or None, default=None
+
+    Attributes
+    ----------
+    classes_ : ndarray of shape (2,)
+    estimators_ : list of classifiers
+    estimator_weights_ : ndarray of shape (n_members,)
+
+    References
+    ----------
+    N. C. Oza. Boosting with Averaged Weight Vectors. In Multiple Classifier
+    Systems (MCS), LNCS 2709, 15-24, 2003.
+    """
+
+    _parameter_constraints = dict(_BASE_CONSTRAINTS)
+
+    def __init__(self, estimator=None, n_estimators=100, random_state=None):
+        self.estimator = estimator
+        self.n_estimators = n_estimators
+        self.random_state = random_state
+
+    def fit(self, X, y):
+        X, y_idx = self._check_binary(X, y)
+        n = len(X)
+        rng = check_random_state(self.random_state)
+        base = DecisionTreeClassifier(max_depth=1) if self.estimator is None else self.estimator
+        d = np.full(n, 1.0 / n)
+        self.estimators_, weights = [], []
+        for t in range(1, self.n_estimators + 1):
+            est = _seeded(base, rng)
+            est.fit(X, y_idx, sample_weight=d * n)
+            wrong = est.predict(X) != y_idx
+            err = float(d[wrong].sum())
+            if len(self.classes_) == 1 or err <= 0:
+                self.estimators_.append(est)
+                weights.append(10.0)  # a perfect member decides alone, as AdaBoost stops there
+                break
+            if err >= 0.5:
+                if not self.estimators_:
+                    self.estimators_.append(est)
+                    weights.append(1.0)
+                break
+            beta = err / (1.0 - err)
+            gamma = (2.0 * (1.0 - err) * t + 1.0) / (2.0 * err * t + 1.0)
+            c = np.where(wrong, d, d * beta)
+            c /= c.sum()
+            d = (t * d + c) / (t + 1)
+            self.estimators_.append(est)
+            weights.append(np.log(1.0 / (beta * gamma)))
         self.estimator_weights_ = np.array(weights)
         return self

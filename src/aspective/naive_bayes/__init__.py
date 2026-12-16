@@ -1,5 +1,6 @@
 from ._a2de import A2DEClassifier
 from ._aode import AODEClassifier
+from ._dfe import DFENaiveBayes
 from ._flexible import FlexibleNaiveBayes
 from ._gain_ratio import GainRatioWeightedNB
 from ._hnb import HiddenNaiveBayesClassifier
@@ -21,6 +22,7 @@ __all__ = [
     "A2DEClassifier",
     "AODEClassifier",
     "ATANClassifier",
+    "DFENaiveBayes",
     "FlexibleNaiveBayes",
     "GainRatioWeightedNB",
     "HiddenNaiveBayesClassifier",

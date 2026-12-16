@@ -139,6 +139,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   regression with CV and `tree.StackedTreesRegressor` (Breiman, Machine
   Learning 1996) to CART with a tuned leaf size, on the 52 regression
   datasets.
+- Eleventh wave. Significantly better than their baselines:
+  `naive_bayes.DFENaiveBayes`, naive Bayes with discriminative frequency
+  estimates (Su, Zhang, Ling & Matwin, ICML 2008), than naive Bayes on the
+  same 10 bins, and `neighbors.MLMKHNNClassifier`, the multi-local means
+  k-harmonic nearest neighbour rule (Pan, Wang & Ku, ESWA 2017), than
+  k-NN, both on the 68 classification datasets;
+  `tree.HellingerTreeClassifier` (Cieslak et al., DMKD 2012) than an
+  unpruned CART with the same Laplace leaves, by ROC AUC on the 31 binary
+  datasets; and `svm.WeightedLSSVMRegressor` (Suykens et al.,
+  Neurocomputing 2002) than an RBF SVR with tuned C on the 52 regression
+  datasets. Non-inferior to their baselines: `svm.FuzzySVC` (Lin & Wang,
+  IEEE TNN 2002) to an RBF SVM with tuned C and `ensemble.IvoteClassifier`
+  (Breiman, Machine Learning 1999) to bagging, on the 68 classification
+  datasets; and `linear_model.LawlessWangRidgeRegressor` (Lawless & Wang
+  1976) and `linear_model.KibriaRidgeRegressor` (Kibria 2003) to ridge
+  regression with CV.
+- The benchmark has an `auc` metric: ROC AUC of a binary classifier's
+  predicted probability.
 
 ### Fixed
 

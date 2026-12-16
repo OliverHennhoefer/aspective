@@ -33,6 +33,8 @@ METRICS = {
     "r2": (r2_score, "predict", 1, 0.01),
     "brier": (brier_score_loss, "proba", -1, 0.005),
     "roc_auc": (roc_auc_score, "anomaly_score", 1, 0.01),
+    # ROC AUC of a binary classifier's predicted probability of the second class.
+    "auc": (roc_auc_score, "proba", 1, 0.01),
     "average_precision": (average_precision_score, "anomaly_score", 1, 0.01),
     # The probabilistic track (see probabilistic.py). CRPS and NLL are in
     # units of the training target's standard deviation.

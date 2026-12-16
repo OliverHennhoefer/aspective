@@ -9,9 +9,11 @@ from aspective.discriminant_analysis import (
 )
 from aspective.ensemble import (
     ArcX4Classifier,
+    AveBoost2Classifier,
     ForestRCClassifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
+    IvoteClassifier,
     LocalLinearForestRegressor,
     LogitBoostClassifier,
     MadaBoostClassifier,
@@ -35,7 +37,9 @@ from aspective.linear_model import (
     FirthLogisticRegression,
     HKBRidgeRegressor,
     HorseshoeRegressor,
+    KibriaRidgeRegressor,
     L2BoostRegressor,
+    LawlessWangRidgeRegressor,
     LogFLogisticRegression,
     MARSRegressor,
     NonconvexPenaltyRegression,
@@ -51,6 +55,7 @@ from aspective.naive_bayes import (
     A2DEClassifier,
     AODEClassifier,
     ATANClassifier,
+    DFENaiveBayes,
     FlexibleNaiveBayes,
     GainRatioWeightedNB,
     HiddenNaiveBayesClassifier,
@@ -78,15 +83,20 @@ from aspective.neighbors import (
     LMKNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
+    MLMKHNNClassifier,
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import (
+    FuzzySVC,
     KernelFisherDiscriminant,
     LSSVMClassifier,
+    ProximalSVC,
     RelevanceVectorRegressor,
+    WeightedLSSVMRegressor,
 )
 from aspective.tree import (
+    HellingerTreeClassifier,
     HHCARTClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
@@ -94,6 +104,16 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
+    DFENaiveBayes(),
+    MLMKHNNClassifier(),
+    HellingerTreeClassifier(),
+    FuzzySVC(),
+    ProximalSVC(),
+    LawlessWangRidgeRegressor(),
+    KibriaRidgeRegressor(),
+    IvoteClassifier(bite_size=50, max_estimators=20, random_state=0),
+    AveBoost2Classifier(n_estimators=10, random_state=0),
+    WeightedLSSVMRegressor(),
     HKBRidgeRegressor(),
     LMKNCNClassifier(),
     EditedNNClassifier(),

@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 81 |
+| [In aspective](#included) | 89 |
 | [Removed by the benchmark gate](#removed) | 40 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -96,6 +96,14 @@ and the committed benchmark results; do not edit by hand.
 | `PSplineBoostRegressor` | regression | Schmid & Hothorn, CSDA 2008 | P-spline GAM | non-inferior vs P-spline GAM (median R² +0.001, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
 | `LSSVMClassifier` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
+| `WeightedLSSVMRegressor` | regression | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 | SVR | superior vs SVR (tuned C) (median R² +0.008, 52 datasets) |
+| `IvoteClassifier` | classification | Breiman, Machine Learning 1999 | Bagging | non-inferior vs Bagging (200 trees) (median accuracy +0.000, 68 datasets) |
+| `KibriaRidgeRegressor` | regression | Kibria, Communications in Statistics 2003 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |
+| `LawlessWangRidgeRegressor` | regression | Lawless & Wang, Communications in Statistics 1976 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `FuzzySVC` | classification | Lin & Wang, IEEE Transactions on Neural Networks 2002 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy -0.003, 68 datasets) |
+| `HellingerTreeClassifier` | classification | Cieslak, Hoens, Chawla & Kegelmeyer, Data Mining and Knowledge Discovery 2012 | CART | superior vs CART (unpruned, Laplace leaves) (median ROC AUC +0.002, 31 datasets) |
+| `MLMKHNNClassifier` | classification | Pan, Wang & Ku, Expert Systems with Applications 2017 | k-NN | superior vs k-NN (k=5) (median accuracy +0.006, 68 datasets) |
+| `DFENaiveBayes` | classification | Su, Zhang, Ling & Matwin, ICML 2008 | Naive Bayes | superior vs Naive Bayes (10 bins) (median accuracy +0.011, 68 datasets) |
 | `StackedTreesRegressor` | regression | Breiman, Machine Learning 1996 | CART | non-inferior vs CART (tuned leaf size) (median R² +0.003, 52 datasets) |
 | `RandomProjectionEnsembleClassifier` | classification | Cannings & Samworth, JRSS-B 2017 | LDA | non-inferior vs LDA (median accuracy +0.009, 31 datasets) |
 | `KernelFisherDiscriminant` | classification | Mika, Rätsch, Weston, Schölkopf & Müller, NNSP 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy -0.000, 31 datasets) |

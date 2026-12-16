@@ -366,6 +366,16 @@ These failed at their papers' settings and were removed (code at
 | `ENNClassifier` | Tang & He, IEEE Computational Intelligence Magazine 2015 | 8 severe losses against k-NN, both with k tuned by CV as in the paper (median accuracy +0.001, mean −0.015, worse on 22 of 68); the first run with k = 5 had 10 |
 | `NearestShrunkenCentroidClassifier` | Tibshirani, Hastie, Narasimhan & Chu, PNAS 2002 | inconclusive against Gaussian naive Bayes (median accuracy −0.003, worse on 28 of 68, better on 25); it was proposed for far more features than samples |
 
+### Eleventh wave
+
+Ten more candidates. `DFENaiveBayes` is significantly better than naive
+Bayes on the same 10 bins, `MLMKHNNClassifier` than k-NN,
+`HellingerTreeClassifier` than an unpruned CART with Laplace leaves (ROC
+AUC), and `WeightedLSSVMRegressor` than an RBF SVR with tuned C.
+`FuzzySVC` is non-inferior to an RBF SVM with tuned C, `IvoteClassifier` to
+bagging, and `LawlessWangRidgeRegressor` and `KibriaRidgeRegressor` to
+ridge regression with CV.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from
