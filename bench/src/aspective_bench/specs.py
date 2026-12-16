@@ -38,12 +38,11 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.naive_bayes import CategoricalNB, GaussianNB
 from sklearn.neighbors import KernelDensity, KNeighborsClassifier, KNeighborsRegressor, LocalOutlierFactor
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import KBinsDiscretizer, MinMaxScaler, StandardScaler
+from sklearn.preprocessing import KBinsDiscretizer, StandardScaler
 from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
-    HalfSpaceTreesDetector,
     HBOSDetector,
     KNNDistanceDetector,
     FastABODDetector,
@@ -77,7 +76,6 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
-    ELMClassifier,
     ELMRegressor,
     LiuRegressor,
     KibriaRidgeRegressor,
@@ -1194,29 +1192,6 @@ BENCHMARKS = [
         notes="Standardized inputs and target. The ELM has the paper's 1000 sigmoid nodes and picks C "
               "from 2^-24 to 2^25 by exact leave-one-out error; the SVR picks C from 0.1 to 100 by "
               "inner 3-fold CV.",
-    ),
-    Benchmark(
-        name="elm-classification",
-        candidate=("Regularized ELM (1000 nodes)", lambda: make_pipeline(
-            MinMaxScaler(feature_range=(-1, 1)), ELMClassifier(random_state=0))),
-        predecessors={"SVM (RBF, tuned C)": lambda: GridSearchCV(
-            scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="The ELM gets inputs scaled to [-1, 1], as in the paper, has its 1000 sigmoid nodes and "
-              "picks C from 2^-24 to 2^25 by exact leave-one-out error rate; the SVM gets standardized "
-              "inputs and picks C from 0.1 to 100 by inner 3-fold CV. A first run with standardized "
-              "inputs for the ELM had 5 severe losses.",
-    ),
-    Benchmark(
-        name="half-space-trees",
-        candidate=("Half-space trees", lambda: scaled(HalfSpaceTreesDetector(random_state=0))),
-        predecessors=dict([ISOLATION_FOREST]),
-        suite="adbench-classical",
-        metric="roc_auc",
-        notes="The paper's settings: 25 trees of depth 15, a reference window of 250 points (a random "
-              "sample of the training data) and a size limit of 10% of the window. The Isolation "
-              "Forest has 200 trees of 256 points.",
     ),
 ]
 

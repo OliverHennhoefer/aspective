@@ -9,7 +9,6 @@ from sklearn.metrics import roc_auc_score
 from aspective.anomaly import (
     ExtendedIsolationForestDetector,
     FastABODDetector,
-    HalfSpaceTreesDetector,
     HBOSDetector,
     KNNDistanceDetector,
     LeSiNNDetector,
@@ -26,7 +25,6 @@ DETECTORS = [
     FastABODDetector(),
     KNNDistanceDetector(),
     HBOSDetector(),
-    HalfSpaceTreesDetector(random_state=0),
 ]
 # Detectors that score training points leave-one-out (a point is not its own neighbour),
 # so decision_function on the training data differs from decision_scores_.

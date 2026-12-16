@@ -16,7 +16,7 @@ and the committed benchmark results; do not edit by hand.
 | Status | Models |
 |---|---|
 | [In aspective](#included) | 97 |
-| [Removed by the benchmark gate](#removed) | 42 |
+| [Removed by the benchmark gate](#removed) | 44 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
 | [Left out: a maintained home exists, or out of scope](#left-out) | 13 |
@@ -143,6 +143,8 @@ and the committed benchmark results; do not edit by hand.
 | `NearestShrunkenCentroidClassifier` | classification | Tibshirani, Hastie, Narasimhan & Chu, PNAS 2002 | Gaussian naive Bayes | Inconclusive against Gaussian naive Bayes: median accuracy −0.003, worse on 28 of 68, better on 25, with the threshold chosen by 10-fold CV as in pamr. It was proposed for far more features than samples. Code: `8f55c67`. |
 | `AveBoost2Classifier` | classification | Oza, MCS 2003 | AdaBoost | Inferior to AdaBoost with the same 100 decision stumps: median accuracy −0.024, worse on 22 of 31, at the paper's settings (its largest ensemble, stumps as one of its base learners). The paper's gains were on data with 10% of the labels flipped. Code: `b6b755a`. |
 | `ProximalSVC` | classification | Fung & Mangasarian, KDD 2001 | Linear SVM | Inconclusive against a linear SVM with tuned C: median accuracy −0.001, mean −0.011, worse on 10 of 31, better on 4, with nu tuned by inner CV as the paper tunes it. Code: `b6b755a`. |
+| `ELMClassifier` | classification | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | SVM | Fails on severe losses against an RBF SVM with tuned C: 7 severe losses (median accuracy −0.003, worse on 23 of 68), with the paper's 1000 sigmoid nodes, C from 2^-24 to 2^25 and inputs scaled to [-1, 1]. The first run, with standardized inputs, had 5. Code: `1ed1c60`. |
+| `HalfSpaceTreesDetector` | anomaly detection | Tan, Ting & Liu, IJCAI 2011 | Isolation Forest | Inconclusive against Isolation Forest: median ROC AUC −0.006, worse on 20 of 46, 9 severe losses, at the paper's settings (25 trees of depth 15, a 250-point window, size limit 10%). It was proposed for streams. Code: `1ed1c60`. |
 | `ArcGVClassifier` | classification | Breiman, Neural Computation 1999 | AdaBoost | Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found does not improve test error. Code: `92f6a53`. |
 | `HuberAdaptiveLassoCV` | regression | Lambert-Lacroix & Zwald, Electronic Journal of Statistics 2011 | Lasso | Inferior to the lasso with CV: median R² −0.006, worse on 16 of 52, 7 severe losses, with Huber's M = 1.345, a concomitant scale and the penalty chosen by 5-fold CV. Code: `92f6a53`. |
 | `ProjectionPursuitRegressor` | regression | Friedman & Stuetzle, JASA 1981 | P-spline GAM | Inferior to the P-spline GAM: median R² −0.028, worse on 31 of 52, 22 severe losses, with the number of ridge functions tuned by CV. The ridge functions are GCV-tuned P-splines rather than the paper's supersmoother. Code: `2ebc37e`. |

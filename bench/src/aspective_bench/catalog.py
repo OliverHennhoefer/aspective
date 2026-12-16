@@ -217,6 +217,14 @@ ENTRIES = [
     Entry("ProximalSVC", CLF, "Fung & Mangasarian, KDD 2001", "Linear SVM", "removed",
           note="Inconclusive against a linear SVM with tuned C: median accuracy −0.001, mean −0.011, worse on "
                "10 of 31, better on 4, with nu tuned by inner CV as the paper tunes it. Code: `b6b755a`."),
+    Entry("ELMClassifier", CLF, "Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012", "SVM", "removed",
+          note="Fails on severe losses against an RBF SVM with tuned C: 7 severe losses (median accuracy −0.003, "
+               "worse on 23 of 68), with the paper's 1000 sigmoid nodes, C from 2^-24 to 2^25 and inputs scaled "
+               "to [-1, 1]. The first run, with standardized inputs, had 5. Code: `1ed1c60`."),
+    Entry("HalfSpaceTreesDetector", AD, "Tan, Ting & Liu, IJCAI 2011", "Isolation Forest", "removed",
+          note="Inconclusive against Isolation Forest: median ROC AUC −0.006, worse on 20 of 46, 9 severe "
+               "losses, at the paper's settings (25 trees of depth 15, a 250-point window, size limit 10%). "
+               "It was proposed for streams. Code: `1ed1c60`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "

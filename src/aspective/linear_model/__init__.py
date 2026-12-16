@@ -5,7 +5,6 @@ from ._boosting_variants import PSplineBoostRegressor, TwinBoostRegressor
 from ._cauchy_logistic import CauchyLogisticRegression
 from ._dantzig import DantzigSelectorCV
 from ._elm import ELMRegressor
-from ._elm_classifier import ELMClassifier
 from ._firth import FirthLogisticRegression
 from ._hkb_ridge import HKBRidgeRegressor
 from ._horseshoe import HorseshoeRegressor
@@ -30,7 +29,6 @@ __all__ = [
     "Bolasso",
     "CauchyLogisticRegression",
     "DantzigSelectorCV",
-    "ELMClassifier",
     "ELMRegressor",
     "FirthLogisticRegression",
     "HKBRidgeRegressor",

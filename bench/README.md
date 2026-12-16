@@ -392,6 +392,13 @@ tuned C. `CenterBasedNNClassifier` is non-inferior to 1-NN,
 CART, `KSTreeClassifier` to an unpruned CART with Laplace leaves (ROC AUC),
 `GeneralRegressionNNRegressor` to k-NN regression with tuned k, and
 `LiuRegressor` to ridge regression with CV.
+These failed at their papers' settings and were removed (code at
+`1ed1c60`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ELMClassifier` | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | 7 severe losses against an RBF SVM with tuned C, with inputs scaled to [-1, 1] as in the paper (median accuracy −0.003, worse on 23 of 68); the first run, with standardized inputs, had 5 |
+| `HalfSpaceTreesDetector` | Tan, Ting & Liu, IJCAI 2011 | inconclusive against Isolation Forest (median ROC AUC −0.006, worse on 20 of 46, 9 severe losses); it was proposed for streams, with a reference window of 250 points |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
