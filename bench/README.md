@@ -358,6 +358,13 @@ and `MDLDiscretizedNB` than naive Bayes with 5 quantile bins.
 an RBF SVM with tuned C, `RandomProjectionEnsembleClassifier` to LDA,
 `HKBRidgeRegressor` to ridge regression with CV, and
 `StackedTreesRegressor` to CART with a tuned leaf size.
+These failed at their papers' settings and were removed (code at
+`8f55c67`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ENNClassifier` | Tang & He, IEEE Computational Intelligence Magazine 2015 | 8 severe losses against k-NN, both with k tuned by CV as in the paper (median accuracy +0.001, mean −0.015, worse on 22 of 68); the first run with k = 5 had 10 |
+| `NearestShrunkenCentroidClassifier` | Tibshirani, Hastie, Narasimhan & Chu, PNAS 2002 | inconclusive against Gaussian naive Bayes (median accuracy −0.003, worse on 28 of 68, better on 25); it was proposed for far more features than samples |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

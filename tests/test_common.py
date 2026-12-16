@@ -72,14 +72,12 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     EditedNNClassifier,
-    ENNClassifier,
     FuzzyKNNClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     LMKNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
-    NearestShrunkenCentroidClassifier,
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
@@ -97,10 +95,8 @@ from aspective.tree import (
 
 ESTIMATORS = [
     HKBRidgeRegressor(),
-    NearestShrunkenCentroidClassifier(),
     LMKNCNClassifier(),
     EditedNNClassifier(),
-    ENNClassifier(),
     MDLDiscretizedNB(),
     StackedTreesRegressor(max_subtrees=5, cv=3, random_state=0),
     RandomProjectionEnsembleClassifier(n_estimators=10, n_candidates=5, random_state=0),

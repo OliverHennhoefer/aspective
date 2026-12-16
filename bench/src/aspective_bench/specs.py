@@ -113,9 +113,7 @@ from aspective.naive_bayes import (
 )
 from aspective.neighbors import (
     EditedNNClassifier,
-    ENNClassifier,
     LMKNCNClassifier,
-    NearestShrunkenCentroidClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     AdaptiveKNNClassifier,
@@ -928,18 +926,6 @@ BENCHMARKS = [
         notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
     ),
     Benchmark(
-        name="enn",
-        candidate=("ENN (tuned k)", lambda: GridSearchCV(
-            scaled(ENNClassifier()), {"ennclassifier__n_neighbors": [3, 5, 7, 9, 11]}, cv=3)),
-        predecessors={"k-NN (tuned k)": lambda: GridSearchCV(
-            scaled(KNeighborsClassifier()), {"kneighborsclassifier__n_neighbors": [3, 5, 7, 9, 11]}, cv=3)},
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="Retry: the paper chooses k by cross-validation, so both models now pick k from 3 to 11 "
-              "by inner 3-fold CV on standardized inputs. The first run, with k = 5 for both, had "
-              "10 severe losses (median accuracy +0.002, mean -0.012).",
-    ),
-    Benchmark(
         name="wilson-editing",
         candidate=("Edited 1-NN (Wilson)", lambda: scaled(EditedNNClassifier())),
         predecessors={"1-NN": lambda: scaled(KNeighborsClassifier(n_neighbors=1))},
@@ -948,15 +934,6 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Standardized inputs. The training set is edited with 3 neighbours and new points are "
               "classified by 1-NN on what remains, as in the paper.",
-    ),
-    Benchmark(
-        name="shrunken-centroids",
-        candidate=("Nearest shrunken centroids", NearestShrunkenCentroidClassifier),
-        predecessors={"Gaussian NB": GaussianNB},
-        suite="pmlb-classification",
-        metric="accuracy",
-        notes="The shrinkage threshold is chosen by 10-fold CV over 30 values, as in pamr; both "
-              "models use diagonal Gaussian class densities and estimated priors.",
     ),
     Benchmark(
         name="kernel-fisher",

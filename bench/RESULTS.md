@@ -34,7 +34,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [dann](#dann) | DANN (k=5) | k-NN (k=5) | 68 | 28 / 25 / 15 | +0.006 | <0.001 | 7 / 5 | non-inferior | PASS |
 | [dantzig-selector](#dantzig-selector) | Dantzig selector (CV) | LassoCV | 52 | 1 / 50 / 1 | -0.000 | <0.001 | 1 / 0 | non-inferior | PASS |
 | [dudani-knn](#dudani-knn) | Dudani-weighted k-NN (k=5) | k-NN (k=5) | 68 | 19 / 23 / 26 | -0.001 | 0.014 | 7 / 3 | non-inferior | PASS |
-| [enn](#enn) | ENN (tuned k) | k-NN (tuned k) | 68 | 15 / 31 / 22 | +0.001 | 0.031 | 1 / 8 | severe losses | **FAIL** |
 | [extended-iforest](#extended-iforest) | Extended IF | Isolation Forest | 46 | 16 / 20 / 10 | +0.002 | <0.001 | 5 / 5 | non-inferior | PASS |
 | [fastabod](#fastabod) | FastABOD (k=10) | LOF | 46 | 26 / 2 / 18 | +0.024 | 0.033 | 19 / 11 | non-inferior | PASS |
 | [fda](#fda) | FDA/MARS | LDA | 68 | 35 / 14 / 19 | +0.012 | <0.001 | 19 / 3 | superior | PASS |
@@ -99,7 +98,6 @@ recomputed from the per-dataset scores every time the gate is checked.
 | [scad](#scad) | SCAD (CV) | LassoCV | 52 | 0 / 48 / 4 | -0.000 | <0.001 | 0 / 2 | non-inferior | PASS |
 | [selective-kdb](#selective-kdb) | Selective KDB (5 bins) | KDB k=2 (5 bins) | 68 | 18 / 41 / 9 | +0.003 | <0.001 | 2 / 1 | superior | PASS |
 | [selective-nb](#selective-nb) | Selective NB (5 bins) | Naive Bayes (5 bins) | 68 | 26 / 35 / 7 | +0.005 | <0.001 | 7 / 0 | superior | PASS |
-| [shrunken-centroids](#shrunken-centroids) | Nearest shrunken centroids | Gaussian NB | 68 | 25 / 15 / 28 | -0.003 | 0.055 | 15 / 13 | inconclusive | **FAIL** |
 | [stacked-trees](#stacked-trees) | Stacked regression trees | CART (tuned leaf size) | 52 | 22 / 14 / 16 | +0.003 | 0.002 | 8 / 6 | non-inferior | PASS |
 | [superparent-tan](#superparent-tan) | SuperParent TAN (5 bins) | TAN (5 bins) | 68 | 17 / 32 / 19 | +0.000 | <0.001 | 1 / 3 | non-inferior | PASS |
 | [tan](#tan) | TAN (5 bins) | Naive Bayes (5 bins) | 68 | 36 / 19 / 13 | +0.013 | <0.001 | 19 / 1 | superior | PASS |
@@ -173,73 +171,70 @@ predecessors, configured like the candidate's building blocks.
 
 ### `pmlb-classification`, accuracy
 
-63 models on 68 of 68 datasets (Nemenyi critical difference 12.88).
+60 models on 68 of 68 datasets (Nemenyi critical difference 12.21).
 
 | Rank | Model | Role | Average rank | Mean accuracy | Median accuracy |
 |---|---|---|---|---|---|
-| 1 | LS-SVM (LOO C) | candidate | 13.83 | 0.823 | 0.878 |
-| 2 | Forest-RC | candidate | 15.03 | 0.830 | 0.884 |
-| 3 | SVM (RBF, tuned C) | predecessor | 15.04 | 0.825 | 0.880 |
-| 4 | Rotation Forest | candidate | 15.72 | 0.833 | 0.904 |
-| 5 | RotBoost (20 x 10, depth 3) | candidate | 16.54 | 0.824 | 0.878 |
-| 6 | Random forest | predecessor | 16.72 | 0.832 | 0.902 |
-| 7 | Extra trees | standard | 17.82 | 0.829 | 0.910 |
-| 8 | SVM (RBF) | standard | 18.90 | 0.813 | 0.862 |
-| 9 | LMT | candidate | 19.21 | 0.823 | 0.870 |
-| 10 | Histogram gradient boosting | standard | 20.71 | 0.829 | 0.896 |
-| 11 | MultiBoost (depth 3) | candidate | 21.02 | 0.823 | 0.873 |
-| 12 | Gradient boosting (depth 3) | reference | 21.05 | 0.832 | 0.891 |
-| 13 | Bagging (200 trees) | predecessor | 22.26 | 0.827 | 0.893 |
-| 14 | LogitBoost (depth 3) | candidate | 22.55 | 0.831 | 0.901 |
-| 15 | Arc-x4 (depth 3) | candidate | 22.58 | 0.814 | 0.869 |
-| 16 | RDA (tuned) | candidate | 23.22 | 0.811 | 0.862 |
-| 17 | Ordered bagging (40 of 200) | candidate | 24.59 | 0.827 | 0.890 |
-| 18 | AdaBoost (depth 3) | predecessor | 26.06 | 0.818 | 0.865 |
-| 19 | LMKNCN (k=5) | candidate | 26.65 | 0.798 | 0.843 |
-| 20 | Locally weighted NB (5 bins) | candidate | 27.19 | 0.797 | 0.846 |
-| 21 | FDA/MARS | candidate | 27.68 | 0.807 | 0.841 |
-| 22 | Ridge logistic (C=1) | predecessor | 28.65 | 0.788 | 0.816 |
-| 23 | MDA (tuned) | candidate | 29.45 | 0.793 | 0.824 |
-| 24 | KNCN (k=5) | candidate | 30.14 | 0.793 | 0.842 |
-| 25 | Pseudo NN (k=5) | candidate | 31.36 | 0.791 | 0.843 |
-| 26 | h-FNN (k=5) | candidate | 31.59 | 0.784 | 0.830 |
-| 27 | Local mean k-NN (k=5) | candidate | 32.19 | 0.791 | 0.862 |
-| 28 | DANN (k=5) | candidate | 32.66 | 0.788 | 0.833 |
-| 29 | k-NN (tuned k) | predecessor | 32.88 | 0.787 | 0.836 |
-| 30 | Adaptive k-NN (k=5) | candidate | 32.91 | 0.786 | 0.843 |
-| 31 | NBTree (MDL bins) | candidate | 32.94 | 0.792 | 0.829 |
-| 32 | k-NN (k=5, distance-weighted) | reference | 33.07 | 0.790 | 0.849 |
-| 33 | LDA (Ledoit-Wolf) | reference | 33.29 | 0.781 | 0.813 |
-| 34 | LDA | predecessor | 33.38 | 0.778 | 0.811 |
-| 35 | Fuzzy k-NN (k=5) | candidate | 33.65 | 0.787 | 0.834 |
-| 36 | OWNN (k=5) | candidate | 34.33 | 0.788 | 0.843 |
-| 37 | CART (tuned leaf size) | predecessor | 34.90 | 0.793 | 0.847 |
-| 38 | A2DE (5 bins) | candidate | 35.64 | 0.770 | 0.824 |
-| 39 | HHCART(D) | candidate | 35.89 | 0.791 | 0.842 |
-| 40 | WAODE (5 bins) | candidate | 36.05 | 0.768 | 0.822 |
-| 41 | AODE-LE (5 bins) | candidate | 36.50 | 0.768 | 0.820 |
-| 42 | k-NN (k=5) | predecessor | 36.71 | 0.781 | 0.835 |
-| 43 | Dudani-weighted k-NN (k=5) | candidate | 37.04 | 0.782 | 0.830 |
-| 44 | AODE (5 bins) | candidate | 37.21 | 0.766 | 0.815 |
-| 45 | ENN (tuned k) | candidate | 37.72 | 0.773 | 0.818 |
-| 46 | Hidden NB (5 bins) | candidate | 38.00 | 0.765 | 0.807 |
-| 47 | Selective KDB (5 bins) | candidate | 38.21 | 0.765 | 0.812 |
-| 48 | Edited 1-NN (Wilson) | candidate | 39.35 | 0.774 | 0.823 |
-| 49 | Flexible NB | candidate | 39.90 | 0.763 | 0.804 |
-| 50 | Naive Bayes (MDL bins) | candidate | 40.37 | 0.765 | 0.802 |
-| 51 | ATAN (5 bins) | candidate | 41.18 | 0.758 | 0.806 |
-| 52 | 1-NN | predecessor | 41.32 | 0.768 | 0.815 |
-| 53 | CART | standard | 41.83 | 0.783 | 0.808 |
-| 54 | KDB k=2 (5 bins) | candidate | 41.96 | 0.760 | 0.807 |
-| 55 | SuperParent TAN (5 bins) | candidate | 41.99 | 0.756 | 0.805 |
-| 56 | TAN (5 bins) | candidate | 42.12 | 0.757 | 0.806 |
-| 57 | WANBIA (5 bins) | candidate | 43.38 | 0.744 | 0.784 |
-| 58 | Selective NB (5 bins) | candidate | 44.26 | 0.741 | 0.789 |
-| 59 | Nearest shrunken centroids | candidate | 45.14 | 0.734 | 0.771 |
-| 60 | Gaussian NB | predecessor | 45.97 | 0.699 | 0.730 |
-| 61 | Model-averaged NB (5 bins) | candidate | 47.38 | 0.730 | 0.783 |
-| 62 | Naive Bayes (5 bins) | predecessor | 48.20 | 0.727 | 0.772 |
-| 63 | Gain-ratio weighted NB (5 bins) | candidate | 50.90 | 0.720 | 0.758 |
+| 1 | LS-SVM (LOO C) | candidate | 13.58 | 0.823 | 0.878 |
+| 2 | Forest-RC | candidate | 14.48 | 0.830 | 0.884 |
+| 3 | SVM (RBF, tuned C) | predecessor | 14.74 | 0.825 | 0.880 |
+| 4 | Rotation Forest | candidate | 15.19 | 0.833 | 0.904 |
+| 5 | RotBoost (20 x 10, depth 3) | candidate | 15.98 | 0.824 | 0.878 |
+| 6 | Random forest | predecessor | 16.12 | 0.832 | 0.902 |
+| 7 | Extra trees | standard | 17.14 | 0.829 | 0.910 |
+| 8 | SVM (RBF) | standard | 18.47 | 0.813 | 0.862 |
+| 9 | LMT | candidate | 18.61 | 0.823 | 0.870 |
+| 10 | Histogram gradient boosting | standard | 20.01 | 0.829 | 0.896 |
+| 11 | Gradient boosting (depth 3) | reference | 20.24 | 0.832 | 0.891 |
+| 12 | MultiBoost (depth 3) | candidate | 20.39 | 0.823 | 0.873 |
+| 13 | Bagging (200 trees) | predecessor | 21.48 | 0.827 | 0.893 |
+| 14 | LogitBoost (depth 3) | candidate | 21.76 | 0.831 | 0.901 |
+| 15 | Arc-x4 (depth 3) | candidate | 21.82 | 0.814 | 0.869 |
+| 16 | RDA (tuned) | candidate | 22.41 | 0.811 | 0.862 |
+| 17 | Ordered bagging (40 of 200) | candidate | 23.76 | 0.827 | 0.890 |
+| 18 | AdaBoost (depth 3) | predecessor | 25.09 | 0.818 | 0.865 |
+| 19 | LMKNCN (k=5) | candidate | 25.88 | 0.798 | 0.843 |
+| 20 | Locally weighted NB (5 bins) | candidate | 26.23 | 0.797 | 0.846 |
+| 21 | FDA/MARS | candidate | 26.71 | 0.807 | 0.841 |
+| 22 | Ridge logistic (C=1) | predecessor | 27.77 | 0.788 | 0.816 |
+| 23 | MDA (tuned) | candidate | 28.38 | 0.793 | 0.824 |
+| 24 | KNCN (k=5) | candidate | 29.22 | 0.793 | 0.842 |
+| 25 | h-FNN (k=5) | candidate | 30.21 | 0.784 | 0.830 |
+| 26 | Pseudo NN (k=5) | candidate | 30.30 | 0.791 | 0.843 |
+| 27 | Local mean k-NN (k=5) | candidate | 31.22 | 0.791 | 0.862 |
+| 28 | DANN (k=5) | candidate | 31.47 | 0.788 | 0.833 |
+| 29 | Adaptive k-NN (k=5) | candidate | 31.60 | 0.786 | 0.843 |
+| 30 | NBTree (MDL bins) | candidate | 31.79 | 0.792 | 0.829 |
+| 31 | k-NN (k=5, distance-weighted) | reference | 31.91 | 0.790 | 0.849 |
+| 32 | Fuzzy k-NN (k=5) | candidate | 32.19 | 0.787 | 0.834 |
+| 33 | LDA (Ledoit-Wolf) | reference | 32.25 | 0.781 | 0.813 |
+| 34 | LDA | predecessor | 32.29 | 0.778 | 0.811 |
+| 35 | OWNN (k=5) | candidate | 33.03 | 0.788 | 0.843 |
+| 36 | CART (tuned leaf size) | predecessor | 33.59 | 0.793 | 0.847 |
+| 37 | A2DE (5 bins) | candidate | 34.22 | 0.770 | 0.824 |
+| 38 | HHCART(D) | candidate | 34.52 | 0.791 | 0.842 |
+| 39 | WAODE (5 bins) | candidate | 34.64 | 0.768 | 0.822 |
+| 40 | AODE-LE (5 bins) | candidate | 35.04 | 0.768 | 0.820 |
+| 41 | k-NN (k=5) | predecessor | 35.21 | 0.781 | 0.835 |
+| 42 | Dudani-weighted k-NN (k=5) | candidate | 35.64 | 0.782 | 0.830 |
+| 43 | AODE (5 bins) | candidate | 35.74 | 0.766 | 0.815 |
+| 44 | Hidden NB (5 bins) | candidate | 36.53 | 0.765 | 0.807 |
+| 45 | Selective KDB (5 bins) | candidate | 36.61 | 0.765 | 0.812 |
+| 46 | Edited 1-NN (Wilson) | candidate | 37.60 | 0.774 | 0.823 |
+| 47 | Flexible NB | candidate | 38.35 | 0.763 | 0.804 |
+| 48 | Naive Bayes (MDL bins) | candidate | 38.93 | 0.765 | 0.802 |
+| 49 | ATAN (5 bins) | candidate | 39.49 | 0.758 | 0.806 |
+| 50 | 1-NN | predecessor | 39.71 | 0.768 | 0.815 |
+| 51 | KDB k=2 (5 bins) | candidate | 40.24 | 0.760 | 0.807 |
+| 52 | CART | standard | 40.24 | 0.783 | 0.808 |
+| 53 | SuperParent TAN (5 bins) | candidate | 40.32 | 0.756 | 0.805 |
+| 54 | TAN (5 bins) | candidate | 40.40 | 0.757 | 0.806 |
+| 55 | WANBIA (5 bins) | candidate | 41.65 | 0.744 | 0.784 |
+| 56 | Selective NB (5 bins) | candidate | 42.54 | 0.741 | 0.789 |
+| 57 | Gaussian NB | predecessor | 44.08 | 0.699 | 0.730 |
+| 58 | Model-averaged NB (5 bins) | candidate | 45.67 | 0.730 | 0.783 |
+| 59 | Naive Bayes (5 bins) | predecessor | 46.42 | 0.727 | 0.772 |
+| 60 | Gain-ratio weighted NB (5 bins) | candidate | 48.91 | 0.720 | 0.758 |
 
 Not ranked, because they fail on more than a tenth of the datasets: QDA (35 of 68).
 
@@ -307,7 +302,7 @@ rate without loosening the margin.
 | `adbench-classical` (margin 0.01) | 46 | 7 | 2% | 6% | 16% | 37% | 57% |
 | `pmlb-binary` (margin 0.005) | 31 | 3 | 0% | 6% | 80% | 100% | 100% |
 | `pmlb-binary` (margin 0.01) | 31 | 6 | 0% | 6% | 58% | 93% | 100% |
-| `pmlb-classification` (margin 0.01) | 68 | 47 | 0% | 4% | 49% | 76% | 91% |
+| `pmlb-classification` (margin 0.01) | 68 | 45 | 0% | 4% | 50% | 79% | 92% |
 | `pmlb-ctr23-regression` (margin 0.01) | 52 | 24 | 0% | 6% | 70% | 82% | 88% |
 
 ## Details
@@ -1382,91 +1377,6 @@ Standardized inputs and 5 neighbours, as in the DANN benchmark. Dudani's linear 
 | schizo | 0.490 | **0.497** |
 | splice | **0.671** | 0.639 |
 | texture | **0.988** | 0.981 |
-
-</details>
-
-### enn
-
-**ENN (tuned k)** vs k-NN (tuned k). Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
-
-Retry: the paper chooses k by cross-validation, so both models now pick k from 3 to 11 by inner 3-fold CV on standardized inputs. The first run, with k = 5 for both, had 10 severe losses (median accuracy +0.002, mean -0.012).
-
-- vs k-NN (tuned k): **severe losses**. Median difference +0.0008, mean -0.0147 (positive favours the candidate); better on 15, within margin on 31, worse on 22 of 68 datasets; non-inferiority p = 0.031, two-sided Wilcoxon p = 0.266. Severe (beyond 5 margins): 1 wins, 8 losses, p = 0.020.
-- Average ranks over 68 datasets where every model ran: ENN (tuned k) 1.49, k-NN (tuned k) 1.51. Nemenyi critical difference 0.24.
-- Total fit and score time relative to the candidate: k-NN (tuned k) 0.12x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | ENN (tuned k) | k-NN (tuned k) |
-|---|---|---|
-| analcatdata_lawsuit | 0.956 | **0.960** |
-| biomed | **0.866** | 0.854 |
-| breast_cancer | 0.614 | **0.732** |
-| breast_cancer_wisconsin_diagnostic | 0.959 | **0.966** |
-| bupa | **0.596** | 0.591 |
-| churn | 0.879 | **0.891** |
-| congressional_voting_records | **0.932** | 0.923 |
-| credit_approval_germany | 0.699 | **0.743** |
-| glass2 | **0.800** | 0.785 |
-| haberman | 0.649 | **0.743** |
-| hepatitis | 0.784 | **0.832** |
-| hypothyroid | 0.943 | **0.963** |
-| ionosphere | **0.862** | 0.849 |
-| kr_vs_kp | **0.939** | 0.934 |
-| profb | 0.603 | **0.644** |
-| saheart | 0.660 | **0.686** |
-| sonar | **0.875** | 0.832 |
-| spambase | **0.918** | 0.905 |
-| spect | **0.811** | 0.809 |
-| spectf | **0.775** | 0.746 |
-| tic_tac_toe | **0.841** | 0.839 |
-| tokyo1 | **0.920** | 0.918 |
-| adult | 0.816 | **0.832** |
-| analcatdata_boxing2 | 0.671 | **0.696** |
-| analcatdata_creditscore | **0.820** | 0.775 |
-| appendicitis | 0.830 | **0.877** |
-| backache | 0.700 | **0.856** |
-| coil2000 | 0.777 | **0.940** |
-| molecular_biology_promoters | 0.806 | **0.811** |
-| phoneme | **0.885** | 0.882 |
-| prnn_crabs | **0.930** | 0.927 |
-| balance_scale | 0.676 | **0.890** |
-| car_evaluation | 0.959 | **0.960** |
-| cars | 0.775 | **0.792** |
-| contraceptive_method | 0.493 | **0.499** |
-| dermatology | **0.959** | 0.956 |
-| ecoli | **0.876** | **0.876** |
-| iris | **0.957** | 0.953 |
-| led7 | **0.730** | 0.730 |
-| mfeat_morphological | **0.725** | 0.722 |
-| mfeat_zernike | 0.806 | **0.815** |
-| new_thyroid | 0.928 | **0.937** |
-| segmentation | **0.960** | 0.952 |
-| soybean | **0.887** | 0.873 |
-| tae | 0.483 | **0.496** |
-| vehicle | **0.718** | 0.706 |
-| vowel | 0.906 | **0.907** |
-| waveform_21 | **0.842** | 0.832 |
-| wine_quality_red | 0.511 | **0.588** |
-| wine_recognition | **0.972** | 0.961 |
-| yeast | 0.501 | **0.572** |
-| analcatdata_authorship | **0.996** | 0.995 |
-| analcatdata_dmft | 0.205 | **0.215** |
-| analcatdata_germangss | 0.209 | **0.220** |
-| calendarDOW | **0.603** | 0.573 |
-| cloud | **0.244** | 0.221 |
-| collins | 0.585 | **0.596** |
-| flags | 0.447 | **0.452** |
-| letter | **0.895** | 0.874 |
-| movement_libras | **0.778** | 0.764 |
-| nursery | **0.871** | 0.863 |
-| optdigits | **0.981** | 0.977 |
-| page_blocks | 0.959 | **0.963** |
-| pendigits | **0.992** | 0.991 |
-| satimage | **0.904** | 0.900 |
-| schizo | 0.366 | **0.540** |
-| splice | **0.748** | 0.654 |
-| texture | **0.985** | 0.984 |
 
 </details>
 
@@ -5861,91 +5771,6 @@ Same 5-bin discretization. Forward selection by training-set accuracy, as in the
 | schizo | **0.588** | 0.544 |
 | splice | **0.884** | **0.884** |
 | texture | **0.802** | 0.756 |
-
-</details>
-
-### shrunken-centroids
-
-**Nearest shrunken centroids** vs Gaussian NB. Suite `pmlb-classification` (68 real-world PMLB classification datasets (31 binary, 37 multiclass)), 2x repeated 5-fold CV. Metric: accuracy, higher is better; margin 0.01.
-
-The shrinkage threshold is chosen by 10-fold CV over 30 values, as in pamr; both models use diagonal Gaussian class densities and estimated priors.
-
-- vs Gaussian NB: **inconclusive**. Median difference -0.0029, mean +0.0350 (positive favours the candidate); better on 25, within margin on 15, worse on 28 of 68 datasets; non-inferiority p = 0.055, two-sided Wilcoxon p = 0.850. Severe (beyond 5 margins): 15 wins, 13 losses, p = 0.714.
-- Average ranks over 68 datasets where every model ran: Gaussian NB 1.49, Nearest shrunken centroids 1.51. Nemenyi critical difference 0.24.
-- Total fit and score time relative to the candidate: Gaussian NB 0.12x.
-
-<details><summary>Per-dataset scores</summary>
-
-| Dataset | Nearest shrunken centroids | Gaussian NB |
-|---|---|---|
-| analcatdata_lawsuit | 0.928 | **0.960** |
-| biomed | 0.799 | **0.885** |
-| breast_cancer | 0.713 | **0.720** |
-| breast_cancer_wisconsin_diagnostic | 0.920 | **0.937** |
-| bupa | 0.593 | **0.596** |
-| churn | 0.859 | **0.871** |
-| congressional_voting_records | **0.936** | 0.916 |
-| credit_approval_germany | 0.724 | **0.738** |
-| glass2 | 0.625 | **0.638** |
-| haberman | 0.734 | **0.750** |
-| hepatitis | **0.848** | 0.713 |
-| hypothyroid | **0.952** | 0.248 |
-| ionosphere | 0.832 | **0.892** |
-| kr_vs_kp | **0.904** | 0.621 |
-| profb | **0.667** | 0.646 |
-| saheart | 0.689 | **0.718** |
-| sonar | **0.729** | 0.685 |
-| spambase | **0.868** | 0.821 |
-| spect | **0.839** | 0.579 |
-| spectf | **0.785** | 0.731 |
-| tic_tac_toe | 0.653 | **0.710** |
-| tokyo1 | **0.904** | 0.880 |
-| adult | 0.787 | **0.791** |
-| analcatdata_boxing2 | **0.716** | 0.662 |
-| analcatdata_creditscore | 0.770 | **0.990** |
-| appendicitis | 0.848 | **0.853** |
-| backache | **0.858** | 0.233 |
-| coil2000 | **0.940** | 0.124 |
-| molecular_biology_promoters | 0.797 | **0.873** |
-| phoneme | 0.707 | **0.755** |
-| prnn_crabs | **0.647** | 0.618 |
-| balance_scale | 0.873 | **0.903** |
-| car_evaluation | **0.700** | 0.698 |
-| cars | **0.702** | 0.677 |
-| contraceptive_method | **0.474** | 0.470 |
-| dermatology | **0.967** | 0.881 |
-| ecoli | **0.847** | 0.778 |
-| iris | **0.957** | 0.950 |
-| led7 | **0.738** | 0.729 |
-| mfeat_morphological | 0.674 | **0.696** |
-| mfeat_zernike | **0.746** | 0.732 |
-| new_thyroid | 0.842 | **0.967** |
-| segmentation | **0.821** | 0.795 |
-| soybean | **0.854** | 0.851 |
-| tae | 0.338 | **0.527** |
-| vehicle | 0.404 | **0.457** |
-| vowel | 0.572 | **0.656** |
-| waveform_21 | 0.804 | **0.809** |
-| wine_quality_red | **0.558** | 0.542 |
-| wine_recognition | 0.961 | **0.972** |
-| yeast | **0.494** | 0.153 |
-| analcatdata_authorship | **0.984** | 0.983 |
-| analcatdata_dmft | 0.205 | **0.216** |
-| analcatdata_germangss | **0.389** | 0.384 |
-| calendarDOW | 0.395 | **0.446** |
-| cloud | 0.273 | **0.319** |
-| collins | 0.962 | **1.000** |
-| flags | **0.500** | 0.343 |
-| letter | 0.588 | **0.638** |
-| movement_libras | 0.554 | **0.610** |
-| nursery | **0.773** | 0.632 |
-| optdigits | **0.910** | 0.796 |
-| page_blocks | **0.898** | **0.897** |
-| pendigits | 0.813 | **0.860** |
-| satimage | 0.792 | **0.801** |
-| schizo | **0.609** | 0.546 |
-| splice | 0.624 | **0.915** |
-| texture | 0.768 | **0.771** |
 
 </details>
 

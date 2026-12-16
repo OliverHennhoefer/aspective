@@ -82,14 +82,12 @@ from aspective.neighbors import (
     DANNClassifier,
     DistanceWeightedKNNClassifier,
     EditedNNClassifier,
-    ENNClassifier,
     FuzzyKNNClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     LMKNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
-    NearestShrunkenCentroidClassifier,
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
@@ -1455,18 +1453,6 @@ def test_hkb_ridge_uses_the_closed_form_penalty():
     np.testing.assert_allclose(model.coef_ * X.std(axis=0), beta, rtol=1e-8)
 
 
-def test_shrunken_centroids_drop_irrelevant_features():
-    rng = np.random.default_rng(0)
-    y = np.repeat([0, 1, 2], 60)
-    X = rng.normal(size=(180, 20))
-    X[:, 0] += 3 * y
-    X[:, 1] -= 2 * y
-    model = NearestShrunkenCentroidClassifier().fit(X, y)
-    assert model.threshold_ > 0
-    assert model.n_features_used_ < 20
-    assert (model.predict(X) == y).mean() > 0.9
-
-
 def test_lmkncn_with_one_neighbour_is_1nn():
     X, y = make_classification(n_samples=120, n_features=4, random_state=1)
     ours = LMKNCNClassifier(n_neighbors=1).fit(X, y).predict(X[:40] + 0.01)
@@ -1483,28 +1469,6 @@ def test_wilson_editing_removes_mislabelled_points():
     model = EditedNNClassifier().fit(X, y)
     assert not model.kept_[flipped].any()
     assert model.kept_.sum() >= 185
-
-
-def test_enn_matches_a_brute_force_recount():
-    X, y = make_classification(n_samples=60, n_features=3, n_redundant=0, random_state=3)
-    k = 3
-    model = ENNClassifier(n_neighbors=k).fit(X, y)
-    queries = X[:10] + 0.05
-
-    def coherence(Xa, ya):
-        idx = (
-            KNeighborsClassifier(n_neighbors=k + 1)
-            .fit(Xa, ya)
-            .kneighbors(Xa, return_distance=False)
-        )
-        same = ya[idx[:, 1:]] == ya[:, None]
-        return sum(same[ya == c].sum() / ((ya == c).sum() * k) for c in (0, 1))
-
-    expected = []
-    for q in queries:
-        totals = [coherence(np.vstack([X, q]), np.r_[y, c]) for c in (0, 1)]
-        expected.append(int(np.argmax(totals)))
-    np.testing.assert_array_equal(model.predict(queries), expected)
 
 
 def test_mdl_naive_bayes_gives_an_irrelevant_feature_one_bin():
