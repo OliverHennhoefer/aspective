@@ -174,6 +174,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `neighbors.GeneralRegressionNNRegressor` (Specht, IEEE TNN 1991) to k-NN
   regression and `linear_model.LiuRegressor` (Liu 1993) to ridge regression
   with CV, on the regression datasets.
+- Thirteenth wave. Significantly better than their baselines:
+  `neighbors.LMKHNCNClassifier` (Mehta, Shen, Gou & Niu, Information 2018)
+  than k-NN, and `naive_bayes.TreeWeightedNB`, Hall's decision tree-based
+  feature weighting (Knowledge-Based Systems 2007), than Gaussian naive
+  Bayes, on the 68 classification datasets; and
+  `linear_model.IterativeHKBRidgeRegressor` (Hoerl & Kennard 1976) than
+  ridge regression with CV. Non-inferior to their baselines:
+  `neighbors.LMPNNClassifier` (Gou et al., Knowledge-Based Systems 2014) to
+  k-NN; `tree.DKMTreeClassifier` (Dietterich, Kearns & Mansour, ICML 1996)
+  to an unpruned entropy tree and
+  `tree.ProbabilityEstimationTreeClassifier`, C4.4 (Provost & Domingos,
+  Machine Learning 2003), to CART with a tuned leaf size by ROC AUC, on the
+  binary datasets; and `linear_model.JackknifedRidgeRegressor` (Singh,
+  Chaubey & Dwivedi 1986) and `linear_model.AlmostUnbiasedLiuRegressor`
+  (Akdeniz & Kaçıranlar 1995) to ridge regression with CV.
 
 ### Fixed
 

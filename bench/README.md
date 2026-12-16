@@ -400,6 +400,17 @@ These failed at their papers' settings and were removed (code at
 | `ELMClassifier` | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | 7 severe losses against an RBF SVM with tuned C, with inputs scaled to [-1, 1] as in the paper (median accuracy −0.003, worse on 23 of 68); the first run, with standardized inputs, had 5 |
 | `HalfSpaceTreesDetector` | Tan, Ting & Liu, IJCAI 2011 | inconclusive against Isolation Forest (median ROC AUC −0.006, worse on 20 of 46, 9 severe losses); it was proposed for streams, with a reference window of 250 points |
 
+### Thirteenth wave
+
+Ten more candidates, mostly close variants of families already in the
+package. `LMKHNCNClassifier` is significantly better than k-NN,
+`TreeWeightedNB` than Gaussian naive Bayes, and
+`IterativeHKBRidgeRegressor` than ridge regression with CV.
+`LMPNNClassifier` is non-inferior to k-NN, `DKMTreeClassifier` to an
+unpruned entropy tree, `ProbabilityEstimationTreeClassifier` to CART with a
+tuned leaf size (ROC AUC), and `JackknifedRidgeRegressor` and
+`AlmostUnbiasedLiuRegressor` to ridge regression with CV.
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

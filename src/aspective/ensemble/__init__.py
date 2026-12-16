@@ -16,6 +16,7 @@ from ._rotation_forest import RotationForestClassifier
 from ._rotboost import RotBoostClassifier
 from ._rp_ensemble import RandomProjectionEnsembleClassifier
 from ._rulefit import RuleFitRegressor
+from ._smearing import OutputSmearingRegressor
 
 __all__ = [
     "ArcX4Classifier",
@@ -31,6 +32,7 @@ __all__ = [
     "MultiBoostClassifier",
     "ObliqueRandomForestClassifier",
     "OrderedBaggingClassifier",
+    "OutputSmearingRegressor",
     "RandomProjectionEnsembleClassifier",
     "RotBoostClassifier",
     "RotationForestClassifier",

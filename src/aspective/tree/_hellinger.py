@@ -5,7 +5,8 @@ import numpy as np
 from ._distribution_tree import _DistributionSplitTree
 
 
-def _hellinger(tpr, fpr):
+def _hellinger(pos_left, neg_left, n_pos, n_neg):
+    tpr, fpr = pos_left / n_pos, neg_left / n_neg
     return np.sqrt(
         (np.sqrt(tpr) - np.sqrt(fpr)) ** 2 + (np.sqrt(1.0 - tpr) - np.sqrt(1.0 - fpr)) ** 2
     )

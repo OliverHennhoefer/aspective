@@ -46,3 +46,5 @@ keeps them continuous.
 ::: aspective.naive_bayes.MDLDiscretizedNB
 
 ::: aspective.naive_bayes.DFENaiveBayes
+
+::: aspective.naive_bayes.TreeWeightedNB

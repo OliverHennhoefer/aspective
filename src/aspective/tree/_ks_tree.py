@@ -5,8 +5,8 @@ import numpy as np
 from ._distribution_tree import _DistributionSplitTree
 
 
-def _ks(tpr, fpr):
-    return np.abs(tpr - fpr)
+def _ks(pos_left, neg_left, n_pos, n_neg):
+    return np.abs(pos_left / n_pos - neg_left / n_neg)
 
 
 class KSTreeClassifier(_DistributionSplitTree):

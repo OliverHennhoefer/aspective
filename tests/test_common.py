@@ -21,6 +21,7 @@ from aspective.ensemble import (
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     OrderedBaggingClassifier,
+    OutputSmearingRegressor,
     RandomProjectionEnsembleClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
@@ -30,6 +31,7 @@ from aspective.linear_model import (
     AdaptiveElasticNetCV,
     AdaptiveLasso,
     AdaptiveLassoCV,
+    AlmostUnbiasedLiuRegressor,
     BayesianLassoRegressor,
     Bolasso,
     CauchyLogisticRegression,
@@ -38,6 +40,8 @@ from aspective.linear_model import (
     FirthLogisticRegression,
     HKBRidgeRegressor,
     HorseshoeRegressor,
+    IterativeHKBRidgeRegressor,
+    JackknifedRidgeRegressor,
     KibriaRidgeRegressor,
     L2BoostRegressor,
     LawlessWangRidgeRegressor,
@@ -51,6 +55,7 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
+    RidgeLogisticRegression,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -71,6 +76,7 @@ from aspective.naive_bayes import (
     SelectiveNaiveBayes,
     SuperParentTANClassifier,
     TANClassifier,
+    TreeWeightedNB,
     WANBIAClassifier,
     WAODEClassifier,
 )
@@ -85,7 +91,9 @@ from aspective.neighbors import (
     GeneralRegressionNNRegressor,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
+    LMKHNCNClassifier,
     LMKNCNClassifier,
+    LMPNNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
     MLMKHNNClassifier,
@@ -101,15 +109,27 @@ from aspective.svm import (
     WeightedLSSVMRegressor,
 )
 from aspective.tree import (
+    DKMTreeClassifier,
     HellingerTreeClassifier,
     HHCARTClassifier,
     KSTreeClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
+    ProbabilityEstimationTreeClassifier,
     StackedTreesRegressor,
 )
 
 ESTIMATORS = [
+    OutputSmearingRegressor(n_estimators=10, random_state=0),
+    DKMTreeClassifier(),
+    ProbabilityEstimationTreeClassifier(),
+    JackknifedRidgeRegressor(),
+    IterativeHKBRidgeRegressor(),
+    AlmostUnbiasedLiuRegressor(),
+    LMPNNClassifier(),
+    LMKHNCNClassifier(),
+    TreeWeightedNB(random_state=0),
+    RidgeLogisticRegression(),
     CenterBasedNNClassifier(),
     DualWeightedKNNClassifier(),
     ProbabilisticNNClassifier(),

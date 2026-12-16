@@ -1,5 +1,6 @@
 from ._a2de import A2DEClassifier
 from ._aode import AODEClassifier
+from ._awnb import TreeWeightedNB
 from ._dfe import DFENaiveBayes
 from ._flexible import FlexibleNaiveBayes
 from ._gain_ratio import GainRatioWeightedNB
@@ -36,6 +37,7 @@ __all__ = [
     "SelectiveNaiveBayes",
     "SuperParentTANClassifier",
     "TANClassifier",
+    "TreeWeightedNB",
     "WANBIAClassifier",
     "WAODEClassifier",
 ]

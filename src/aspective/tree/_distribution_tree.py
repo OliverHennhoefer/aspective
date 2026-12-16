@@ -1,9 +1,9 @@
 """Binary decision trees that split by a distance between the two class distributions.
 
-Shared by the Hellinger distance tree and Friedman's Kolmogorov-Smirnov tree:
-both grow unpruned trees with Laplace-smoothed leaves and differ only in the
-split criterion, a function of the cumulative class proportions left of
-each candidate cut.
+Shared by the Hellinger distance tree, Friedman's Kolmogorov-Smirnov tree and
+the DKM tree: all grow unpruned trees with Laplace-smoothed leaves and differ
+only in the split criterion, a function of the class counts left of each
+candidate cut and in the node, to be maximized.
 """
 
 from numbers import Integral
@@ -23,7 +23,7 @@ def _best_split(X, y, criterion):
     Xs = np.take_along_axis(X, order, axis=0)
     pos_left = np.cumsum(y[order], axis=0)[:-1]
     neg_left = np.arange(1, len(y))[:, None] - pos_left
-    dist = criterion(pos_left / n_pos, neg_left / n_neg)
+    dist = criterion(pos_left, neg_left, n_pos, n_neg)
     # Only cut between distinct values.
     dist = np.where(Xs[1:] > Xs[:-1], dist, -1.0)
     row, feature = np.unravel_index(np.argmax(dist), dist.shape)

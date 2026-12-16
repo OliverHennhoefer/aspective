@@ -15,7 +15,7 @@ and the committed benchmark results; do not edit by hand.
 
 | Status | Models |
 |---|---|
-| [In aspective](#included) | 97 |
+| [In aspective](#included) | 105 |
 | [Removed by the benchmark gate](#removed) | 44 |
 | [Dropped before benchmarking](#dropped) | 5 |
 | [Shortlisted, not built yet](#not-built) | 0 |
@@ -96,6 +96,14 @@ and the committed benchmark results; do not edit by hand.
 | `PSplineBoostRegressor` | regression | Schmid & Hothorn, CSDA 2008 | P-spline GAM | non-inferior vs P-spline GAM (median R² +0.001, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
 | `LSSVMClassifier` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
+| `TreeWeightedNB` | classification | Hall, Knowledge-Based Systems 2007 | Gaussian naive Bayes | superior vs Gaussian NB (median accuracy +0.009, 68 datasets) |
+| `LMKHNCNClassifier` | classification | Mehta, Shen, Gou & Niu, Information 2018 | k-NN | superior vs k-NN (k=5) (median accuracy +0.016, 68 datasets) |
+| `LMPNNClassifier` | classification | Gou, Zhan, Rao, Shen, Wang & He, Knowledge-Based Systems 2014 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.004, 68 datasets) |
+| `AlmostUnbiasedLiuRegressor` | regression | Akdeniz & Kaçıranlar, Communications in Statistics 1995 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `IterativeHKBRidgeRegressor` | regression | Hoerl & Kennard, Communications in Statistics 1976 | Ridge regression | superior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `JackknifedRidgeRegressor` | regression | Singh, Chaubey & Dwivedi, Sankhya B 1986 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |
+| `ProbabilityEstimationTreeClassifier` | classification | Provost & Domingos, Machine Learning 2003 | CART | non-inferior vs CART (tuned leaf size) (median ROC AUC +0.015, 31 datasets) |
+| `DKMTreeClassifier` | classification | Dietterich, Kearns & Mansour, ICML 1996 | CART | non-inferior vs CART (entropy, unpruned) (median accuracy +0.000, 31 datasets) |
 | `ELMRegressor` | regression | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | SVR | superior vs SVR (tuned C) (median R² +0.011, 52 datasets) |
 | `LiuRegressor` | regression | Liu, Communications in Statistics 1993 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
 | `CascadeGeneralizationClassifier` | classification | Gama & Brazdil, Machine Learning 2000 | CART | non-inferior vs CART (2 per leaf) (median accuracy +0.001, 68 datasets) |

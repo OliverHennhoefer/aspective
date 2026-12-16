@@ -26,6 +26,7 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Naive Bayes | [`ModelAveragedNB`][aspective.naive_bayes.ModelAveragedNB] | Irrelevant features without a search: the exact average over all 2^p feature subsets, in closed form at the cost of one naive Bayes | non-inferior |
 | Naive Bayes | [`MDLDiscretizedNB`][aspective.naive_bayes.MDLDiscretizedNB] | Numeric features that separate the classes at different places: bins follow the class boundaries, and uninformative features get one bin | superior |
 | Naive Bayes | [`DFENaiveBayes`][aspective.naive_bayes.DFENaiveBayes] | Redundant or dependent features: counts are learned by adding each training instance only as much as the model still misclassifies it | superior |
+| Gaussian naive Bayes | [`TreeWeightedNB`][aspective.naive_bayes.TreeWeightedNB] | Redundant or irrelevant features: each feature's density is weighted by how high bagged trees test it | superior |
 | Naive Bayes | [`SelectiveNaiveBayes`][aspective.naive_bayes.SelectiveNaiveBayes] | Redundant or irrelevant features: forward selection keeps only the features that improve accuracy | superior |
 | Naive Bayes | [`HiddenNaiveBayesClassifier`][aspective.naive_bayes.HiddenNaiveBayesClassifier] | Correlated features and one model with AODE's table sizes; each feature's hidden parent weights the others by conditional mutual information | superior |
 | Naive Bayes or CART | [`NBTreeClassifier`][aspective.naive_bayes.NBTreeClassifier] | Larger data where naive Bayes stops improving: a tree splits only where that helps naive Bayes, and every leaf still uses all features | superior to naive Bayes, non-inferior to CART |
@@ -46,6 +47,8 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | k-NN | [`ProbabilisticNNClassifier`][aspective.neighbors.ProbabilisticNNClassifier] | Class probabilities from Gaussian Parzen densities, with the one kernel width chosen by leave-one-out accuracy | superior |
 | k-NN | [`DualWeightedKNNClassifier`][aspective.neighbors.DualWeightedKNNClassifier] | Large or untuned k: neighbours vote with dual distance weights that fall faster than Dudani's | non-inferior |
 | 1-NN | [`CenterBasedNNClassifier`][aspective.neighbors.CenterBasedNNClassifier] | Few samples per class: the nearest line through a training sample and its class centre decides, which fills in each class around its centre | non-inferior |
+| k-NN | [`LMKHNCNClassifier`][aspective.neighbors.LMKHNCNClassifier] | Interleaved classes or an uncertain k: harmonic mean of distances to local means of centroid neighbours | superior |
+| k-NN | [`LMPNNClassifier`][aspective.neighbors.LMPNNClassifier] | Small training sets or outlying neighbours: weighted distances to the local means of 1 to k neighbours | non-inferior |
 | Random forest | [`RotationForestClassifier`][aspective.ensemble.RotationForestClassifier] | Continuous features with informative linear combinations, where axis-parallel splits need many cuts | non-inferior |
 | Random forest (binary) | [`ObliqueRandomForestClassifier`][aspective.ensemble.ObliqueRandomForestClassifier] | Correlated features whose combinations separate the classes: each split is a ridge regression on the node's random feature subset, not a single feature | non-inferior |
 | Random forest | [`ForestRCClassifier`][aspective.ensemble.ForestRCClassifier] | Few informative features, each weak alone: splits on random linear combinations of three features give the forest more diverse trees | non-inferior |
@@ -87,6 +90,9 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Ridge regression | [`KibriaRidgeRegressor`][aspective.linear_model.KibriaRidgeRegressor] | A ridge penalty in closed form from the geometric mean of the per-component optimal penalties | non-inferior |
 | SVR | [`ELMRegressor`][aspective.linear_model.ELMRegressor] | Larger data sets: ridge regression on 1000 random sigmoid features, no n x n kernel matrix | superior |
 | Ridge regression | [`LiuRegressor`][aspective.linear_model.LiuRegressor] | A closed-form shrinkage linear in its parameter, for strongly correlated features | non-inferior |
+| Ridge regression | [`AlmostUnbiasedLiuRegressor`][aspective.linear_model.AlmostUnbiasedLiuRegressor] | Liu's shrinkage with most of its bias removed, in closed form | non-inferior |
+| Ridge regression | [`IterativeHKBRidgeRegressor`][aspective.linear_model.IterativeHKBRidgeRegressor] | The HKB ridge penalty iterated to a fixed point, for strong collinearity | superior |
+| Ridge regression | [`JackknifedRidgeRegressor`][aspective.linear_model.JackknifedRidgeRegressor] | A ridge with most of its bias removed by the jackknife, with the HKB penalty | non-inferior |
 | Ridge regression | [`LawlessWangRidgeRegressor`][aspective.linear_model.LawlessWangRidgeRegressor] | A ridge penalty in closed form that weights each canonical coefficient by its eigenvalue, for strongly correlated features | non-inferior |
 | Lasso | [`L2BoostRegressor`][aspective.linear_model.L2BoostRegressor] | Smoother coefficient paths than the lasso when features are strongly correlated | non-inferior |
 | L2 boosting | [`TwinBoostRegressor`][aspective.linear_model.TwinBoostRegressor] | Sparse signals: a second boosting run, steered by the first, selects fewer noise features | non-inferior |
@@ -97,6 +103,8 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | CART | [`StackedTreesRegressor`][aspective.tree.StackedTreesRegressor] | Instead of the one pruned subtree CART keeps, a nonnegative combination of the subtrees of different sizes, fitted on CV predictions | non-inferior |
 | CART | [`HellingerTreeClassifier`][aspective.tree.HellingerTreeClassifier] | Imbalanced binary classes ranked by ROC AUC: splits on the Hellinger distance, which ignores the class priors | superior |
 | CART | [`KSTreeClassifier`][aspective.tree.KSTreeClassifier] | Imbalanced binary classes ranked by ROC AUC: splits where the two class distributions differ most (Kolmogorov-Smirnov) | non-inferior |
+| CART | [`ProbabilityEstimationTreeClassifier`][aspective.tree.ProbabilityEstimationTreeClassifier] | Ranking by a single tree's probabilities: unpruned, with Laplace-corrected leaves (C4.4) | non-inferior |
+| CART | [`DKMTreeClassifier`][aspective.tree.DKMTreeClassifier] | Binary problems: splits by the impurity 2 sqrt(q(1 - q)), which boosting theory favours over entropy | non-inferior |
 | k-NN regression | [`LoessRegressor`][aspective.neighbors.LoessRegressor] | Smooth signals, especially near the edges of the data where neighbour averages are biased | superior |
 | Random forest | [`LocalLinearForestRegressor`][aspective.ensemble.LocalLinearForestRegressor] | Smooth signals and extrapolation toward the edges of the data, where averaging forests are biased | non-inferior |
 | Bagging | [`IteratedBaggingRegressor`][aspective.ensemble.IteratedBaggingRegressor] | Bagged trees that are biased: later stages fit the out-of-bag residuals of earlier ones, and stop once out-of-bag error rises | non-inferior |

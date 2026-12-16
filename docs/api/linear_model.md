@@ -52,4 +52,10 @@ regression.
 
 ::: aspective.linear_model.LiuRegressor
 
+::: aspective.linear_model.AlmostUnbiasedLiuRegressor
+
+::: aspective.linear_model.IterativeHKBRidgeRegressor
+
+::: aspective.linear_model.JackknifedRidgeRegressor
+
 ::: aspective.linear_model.LawlessWangRidgeRegressor

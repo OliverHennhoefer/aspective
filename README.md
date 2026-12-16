@@ -104,6 +104,7 @@ says which variant helps when.
 | `naive_bayes.ModelAveragedNB` | Naive Bayes | Dash & Cooper, ICML 2002 |
 | `naive_bayes.MDLDiscretizedNB` | Naive Bayes | Fayyad & Irani, IJCAI 1993; Dougherty, Kohavi & Sahami, ICML 1995 |
 | `naive_bayes.DFENaiveBayes` | Naive Bayes | Su, Zhang, Ling & Matwin, ICML 2008 |
+| `naive_bayes.TreeWeightedNB` | Gaussian naive Bayes | Hall, Knowledge-Based Systems 2007 |
 | `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
@@ -126,6 +127,8 @@ says which variant helps when.
 | `neighbors.ProbabilisticNNClassifier` | k-NN | Specht, Neural Networks 1990 |
 | `neighbors.DualWeightedKNNClassifier` | k-NN | Gou, Luo & Xiong, CSEEE 2011 |
 | `neighbors.CenterBasedNNClassifier` | 1-NN | Gao & Wang, Pattern Recognition 2007 |
+| `neighbors.LMKHNCNClassifier` | k-NN | Mehta, Shen, Gou & Niu, Information 2018 |
+| `neighbors.LMPNNClassifier` | k-NN | Gou, Zhan, Rao, Shen, Wang & He, Knowledge-Based Systems 2014 |
 | `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
 | `anomaly.FastABODDetector` | LOF | Kriegel, Schubert & Zimek, KDD 2008 |
 | `anomaly.KNNDistanceDetector` | LOF | Ramaswamy, Rastogi & Shim, SIGMOD 2000 |
@@ -157,6 +160,8 @@ says which variant helps when.
 | `tree.StackedTreesRegressor` | CART | Breiman, Machine Learning 1996 |
 | `tree.HellingerTreeClassifier` | CART | Cieslak, Hoens, Chawla & Kegelmeyer, Data Mining and Knowledge Discovery 2012 |
 | `tree.KSTreeClassifier` | CART | Friedman, IEEE Transactions on Computers 1977 |
+| `tree.ProbabilityEstimationTreeClassifier` | CART | Provost & Domingos, Machine Learning 2003 |
+| `tree.DKMTreeClassifier` | CART | Dietterich, Kearns & Mansour, ICML 1996 |
 | `tree.HHCARTClassifier` | CART | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 |
 | `linear_model.FirthLogisticRegression` | Logistic regression | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 (FLIC/FLAC) |
 | `linear_model.CauchyLogisticRegression` | Logistic regression | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 |
@@ -172,6 +177,9 @@ says which variant helps when.
 | `linear_model.KibriaRidgeRegressor` | Ridge regression | Kibria, Communications in Statistics 2003 |
 | `linear_model.ELMRegressor` | SVR | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 |
 | `linear_model.LiuRegressor` | Ridge regression | Liu, Communications in Statistics 1993 |
+| `linear_model.AlmostUnbiasedLiuRegressor` | Ridge regression | Akdeniz & Kaçıranlar, Communications in Statistics 1995 |
+| `linear_model.IterativeHKBRidgeRegressor` | Ridge regression | Hoerl & Kennard, Communications in Statistics 1976 |
+| `linear_model.JackknifedRidgeRegressor` | Ridge regression | Singh, Chaubey & Dwivedi, Sankhya B 1986 |
 | `linear_model.LawlessWangRidgeRegressor` | Ridge regression | Lawless & Wang, Communications in Statistics 1976 |
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |

@@ -57,6 +57,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    OutputSmearingRegressor,
     CascadeGeneralizationClassifier,
     IvoteClassifier,
     RandomProjectionEnsembleClassifier,
@@ -76,6 +77,10 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    AlmostUnbiasedLiuRegressor,
+    IterativeHKBRidgeRegressor,
+    JackknifedRidgeRegressor,
+    RidgeLogisticRegression,
     ELMRegressor,
     LiuRegressor,
     KibriaRidgeRegressor,
@@ -100,6 +105,7 @@ from aspective.linear_model import (
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    TreeWeightedNB,
     DFENaiveBayes,
     MDLDiscretizedNB,
     ModelAveragedNB,
@@ -121,6 +127,8 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
+    LMKHNCNClassifier,
+    LMPNNClassifier,
     CenterBasedNNClassifier,
     DualWeightedKNNClassifier,
     GeneralRegressionNNRegressor,
@@ -147,6 +155,8 @@ from aspective.svm import (
     RelevanceVectorRegressor,
 )
 from aspective.tree import (
+    DKMTreeClassifier,
+    ProbabilityEstimationTreeClassifier,
     KSTreeClassifier,
     HellingerTreeClassifier,
     HHCARTClassifier,
@@ -1192,6 +1202,97 @@ BENCHMARKS = [
         notes="Standardized inputs and target. The ELM has the paper's 1000 sigmoid nodes and picks C "
               "from 2^-24 to 2^25 by exact leave-one-out error; the SVR picks C from 0.1 to 100 by "
               "inner 3-fold CV.",
+    ),
+    Benchmark(
+        name="output-smearing",
+        candidate=("Output smearing (100 trees)", lambda: OutputSmearingRegressor(random_state=0)),
+        predecessors={"Bagging (100 trees)": lambda: BaggingRegressor(
+            DecisionTreeRegressor(), n_estimators=100, random_state=0)},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="100 maximal trees for both, as in the paper; smearing adds noise with the targets' "
+              "standard deviation (outliers beyond 2.5 sd left out of it), bagging resamples.",
+    ),
+    Benchmark(
+        name="dkm-tree",
+        candidate=("DKM tree", DKMTreeClassifier),
+        predecessors={"CART (entropy, unpruned)": lambda: DecisionTreeClassifier(
+            criterion="entropy", random_state=0)},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Both trees grow to pure leaves, as in the paper's C4.5 runs; only the split criterion "
+              "differs.",
+    ),
+    Benchmark(
+        name="pet",
+        candidate=("C4.4 probability estimation tree", ProbabilityEstimationTreeClassifier),
+        predecessors={"CART (tuned leaf size)": lambda: GridSearchCV(
+            DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3)},
+        suite="pmlb-binary",
+        metric="auc",
+        notes="The paper compares C4.4 with C4.5, which prunes and gives raw leaf frequencies; here the "
+              "baseline is CART with its leaf size tuned by inner 3-fold CV, with raw frequencies.",
+    ),
+    Benchmark(
+        name="jackknifed-ridge",
+        candidate=("Jackknifed ridge (HKB k)", JackknifedRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="iterative-hkb-ridge",
+        candidate=("Ridge (iterated HKB penalty)", IterativeHKBRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="almost-unbiased-liu",
+        candidate=("Almost unbiased Liu", AlmostUnbiasedLiuRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Liu estimator": LiuRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="lmpnn",
+        candidate=("LMPNN (k=5)", lambda: scaled(LMPNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="lmkhncn",
+        candidate=("LMKHNCN (k=5)", lambda: scaled(LMKHNCNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="tree-weighted-nb",
+        candidate=("Tree-weighted Gaussian NB", lambda: TreeWeightedNB(random_state=0)),
+        predecessors={"Gaussian NB": GaussianNB},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Gaussian densities for both, as the paper's naive Bayes uses for numeric features; "
+              "weights from 10 unpruned trees on 50% bootstrap samples, the paper's defaults.",
+    ),
+    Benchmark(
+        name="ridge-logistic",
+        candidate=("Ridge logistic (Schaefer k)", lambda: scaled(RidgeLogisticRegression())),
+        predecessors=dict([ML_LOGISTIC]),
+        suite="pmlb-binary",
+        metric="brier",
+        notes="Features standardized for both; the ridge step uses k = p / ||beta_ML||^2 and leaves "
+              "the intercept unpenalized.",
     ),
 ]
 
