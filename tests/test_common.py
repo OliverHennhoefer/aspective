@@ -19,6 +19,7 @@ from aspective.ensemble import (
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     OrderedBaggingClassifier,
+    RandomProjectionEnsembleClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
     RuleFitRegressor,
@@ -32,6 +33,7 @@ from aspective.linear_model import (
     CauchyLogisticRegression,
     DantzigSelectorCV,
     FirthLogisticRegression,
+    HKBRidgeRegressor,
     HorseshoeRegressor,
     L2BoostRegressor,
     LogFLogisticRegression,
@@ -55,6 +57,7 @@ from aspective.naive_bayes import (
     KDBClassifier,
     LazyEliminationAODEClassifier,
     LocallyWeightedNBClassifier,
+    MDLDiscretizedNB,
     ModelAveragedNB,
     NBTreeClassifier,
     SelectiveKDBClassifier,
@@ -68,22 +71,36 @@ from aspective.neighbors import (
     AdaptiveKNNClassifier,
     DANNClassifier,
     DistanceWeightedKNNClassifier,
+    EditedNNClassifier,
     FuzzyKNNClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
+    LMKNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
-from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
+from aspective.svm import (
+    KernelFisherDiscriminant,
+    LSSVMClassifier,
+    RelevanceVectorRegressor,
+)
 from aspective.tree import (
     HHCARTClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
+    StackedTreesRegressor,
 )
 
 ESTIMATORS = [
+    HKBRidgeRegressor(),
+    LMKNCNClassifier(),
+    EditedNNClassifier(),
+    MDLDiscretizedNB(),
+    StackedTreesRegressor(max_subtrees=5, cv=3, random_state=0),
+    RandomProjectionEnsembleClassifier(n_estimators=10, n_candidates=5, random_state=0),
+    KernelFisherDiscriminant(),
     RuleFitRegressor(n_rules=50, cv=3, random_state=0),
     LogFLogisticRegression(),
     OrderedBaggingClassifier(n_estimators=10, random_state=0),

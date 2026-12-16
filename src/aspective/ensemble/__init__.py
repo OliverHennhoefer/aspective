@@ -12,6 +12,7 @@ from ._oblique_forest import ObliqueRandomForestClassifier
 from ._ordered_bagging import OrderedBaggingClassifier
 from ._rotation_forest import RotationForestClassifier
 from ._rotboost import RotBoostClassifier
+from ._rp_ensemble import RandomProjectionEnsembleClassifier
 from ._rulefit import RuleFitRegressor
 
 __all__ = [
@@ -26,6 +27,7 @@ __all__ = [
     "MultiBoostClassifier",
     "ObliqueRandomForestClassifier",
     "OrderedBaggingClassifier",
+    "RandomProjectionEnsembleClassifier",
     "RotBoostClassifier",
     "RotationForestClassifier",
     "RuleFitRegressor",

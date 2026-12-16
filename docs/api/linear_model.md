@@ -43,3 +43,5 @@ regression.
 ::: aspective.linear_model.BayesianLassoRegressor
 
 ::: aspective.linear_model.DantzigSelectorCV
+
+::: aspective.linear_model.HKBRidgeRegressor

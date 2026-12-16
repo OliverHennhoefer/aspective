@@ -29,6 +29,7 @@ from aspective.ensemble import (
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     OrderedBaggingClassifier,
+    RandomProjectionEnsembleClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
     RuleFitRegressor,
@@ -42,6 +43,7 @@ from aspective.linear_model import (
     CauchyLogisticRegression,
     DantzigSelectorCV,
     FirthLogisticRegression,
+    HKBRidgeRegressor,
     HorseshoeRegressor,
     L2BoostRegressor,
     LogFLogisticRegression,
@@ -65,6 +67,7 @@ from aspective.naive_bayes import (
     KDBClassifier,
     LazyEliminationAODEClassifier,
     LocallyWeightedNBClassifier,
+    MDLDiscretizedNB,
     ModelAveragedNB,
     NBTreeClassifier,
     SelectiveKDBClassifier,
@@ -78,19 +81,26 @@ from aspective.neighbors import (
     AdaptiveKNNClassifier,
     DANNClassifier,
     DistanceWeightedKNNClassifier,
+    EditedNNClassifier,
     FuzzyKNNClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
+    LMKNCNClassifier,
     LocalMeanKNNClassifier,
     LoessRegressor,
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
-from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
+from aspective.svm import (
+    KernelFisherDiscriminant,
+    LSSVMClassifier,
+    RelevanceVectorRegressor,
+)
 from aspective.tree import (
     HHCARTClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
+    StackedTreesRegressor,
 )
 
 
@@ -1429,3 +1439,73 @@ def test_rulefit_captures_an_interaction_the_lasso_misses():
         cross_val_score(model, X, y, cv=3).mean()
         > cross_val_score(LassoCV(), X, y, cv=3).mean() + 0.1
     )
+
+
+def test_hkb_ridge_uses_the_closed_form_penalty():
+    X, y = make_regression(n_samples=100, n_features=5, noise=10, random_state=0)
+    model = HKBRidgeRegressor().fit(X, y)
+    Z = (X - X.mean(axis=0)) / X.std(axis=0)
+    yc = y - y.mean()
+    ols = np.linalg.lstsq(Z, yc, rcond=None)[0]
+    sigma2 = np.sum((yc - Z @ ols) ** 2) / (100 - 5 - 1)
+    assert model.alpha_ == pytest.approx(5 * sigma2 / (ols @ ols))
+    beta = np.linalg.solve(Z.T @ Z + model.alpha_ * np.eye(5), Z.T @ yc)
+    np.testing.assert_allclose(model.coef_ * X.std(axis=0), beta, rtol=1e-8)
+
+
+def test_lmkncn_with_one_neighbour_is_1nn():
+    X, y = make_classification(n_samples=120, n_features=4, random_state=1)
+    ours = LMKNCNClassifier(n_neighbors=1).fit(X, y).predict(X[:40] + 0.01)
+    knn = KNeighborsClassifier(n_neighbors=1).fit(X, y).predict(X[:40] + 0.01)
+    np.testing.assert_array_equal(ours, knn)
+
+
+def test_wilson_editing_removes_mislabelled_points():
+    rng = np.random.default_rng(2)
+    X = np.r_[rng.normal(0, 0.5, size=(100, 2)), rng.normal(4, 0.5, size=(100, 2))]
+    y = np.repeat([0, 1], 100)
+    flipped = rng.choice(200, size=10, replace=False)
+    y[flipped] = 1 - y[flipped]
+    model = EditedNNClassifier().fit(X, y)
+    assert not model.kept_[flipped].any()
+    assert model.kept_.sum() >= 185
+
+
+def test_mdl_naive_bayes_gives_an_irrelevant_feature_one_bin():
+    rng = np.random.default_rng(4)
+    y = rng.integers(0, 2, 400)
+    X = np.column_stack([y + rng.normal(0, 0.3, 400), rng.normal(size=400)])
+    model = MDLDiscretizedNB().fit(X, y)
+    assert len(model.cut_points_[0]) >= 1
+    assert len(model.cut_points_[1]) == 0
+    assert (model.predict(X) == y).mean() > 0.9
+
+
+def test_stacked_trees_weights_are_nonnegative_and_fit_well():
+    rng = np.random.default_rng(5)
+    X = rng.uniform(-2, 2, size=(300, 3))
+    y = np.sin(2 * X[:, 0]) + X[:, 1] ** 2 + 0.2 * rng.normal(size=300)
+    model = StackedTreesRegressor(random_state=0).fit(X, y)
+    assert np.all(model.weights_ >= 0)
+    assert len(model.estimators_) >= 1
+    assert model.score(X, y) > 0.8
+
+
+def test_random_projection_ensemble_separates_a_low_dimensional_signal():
+    X, y = make_classification(
+        n_samples=200, n_features=30, n_informative=2, n_redundant=0, class_sep=2.0, random_state=6
+    )
+    model = RandomProjectionEnsembleClassifier(n_estimators=50, random_state=0).fit(X, y)
+    assert 0 < model.alpha_ < 1
+    assert cross_val_score(model, X, y, cv=3).mean() > 0.85
+
+
+def test_kernel_fisher_discriminant_separates_rings():
+    rng = np.random.default_rng(7)
+    angle = rng.uniform(0, 2 * np.pi, 200)
+    radius = np.r_[np.full(100, 1.0), np.full(100, 3.0)] + 0.1 * rng.normal(size=200)
+    X = np.column_stack([radius * np.cos(angle), radius * np.sin(angle)])
+    y = np.repeat([0, 1], 100)
+    model = KernelFisherDiscriminant().fit(X, y)
+    assert model.mu_ in model.mu_grid
+    assert (model.predict(X) == y).mean() > 0.95

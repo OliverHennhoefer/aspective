@@ -125,6 +125,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `linear_model.DantzigSelectorCV` (Candès & Tao 2007) and
   `linear_model.BayesianLassoRegressor` (Park & Casella, JASA 2008) to the
   lasso on the 52 regression datasets.
+- Tenth wave. `neighbors.LMKNCNClassifier`, the local mean-based k-nearest
+  centroid neighbour rule (Gou, Yi, Du & Xiong, The Computer Journal 2012),
+  is significantly better than k-NN, and `naive_bayes.MDLDiscretizedNB`,
+  naive Bayes on features discretized by Fayyad and Irani's MDL criterion
+  (IJCAI 1993), than naive Bayes with 5 quantile bins, both on the 68
+  classification datasets. Non-inferior to their baselines:
+  `neighbors.EditedNNClassifier` (Wilson, IEEE TSMC 1972) to 1-NN;
+  `svm.KernelFisherDiscriminant` (Mika et al., NNSP 1999) to an RBF SVM
+  with tuned C and `ensemble.RandomProjectionEnsembleClassifier` (Cannings &
+  Samworth, JRSS-B 2017) to LDA, both on the 31 binary datasets; and
+  `linear_model.HKBRidgeRegressor` (Hoerl, Kennard & Baldwin 1975) to ridge
+  regression with CV and `tree.StackedTreesRegressor` (Breiman, Machine
+  Learning 1996) to CART with a tuned leaf size, on the 52 regression
+  datasets.
 
 ### Fixed
 

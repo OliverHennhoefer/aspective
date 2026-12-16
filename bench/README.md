@@ -350,6 +350,22 @@ These failed at their papers' settings and were removed (code at
 | `GLVQClassifier` | Sato & Yamada, NeurIPS 1995 | inconclusive against k-NN (median accuracy −0.009, worse on 31 of 68) |
 | `CBLOFDetector` | He, Xu & Deng, Pattern Recognition Letters 2003 | inferior to LOF (median ROC AUC −0.126, worse on 34 of 46); the paper's size weighting ranks small outlying clusters low |
 
+### Tenth wave
+
+Nine more candidates. `LMKNCNClassifier` is significantly better than k-NN,
+and `MDLDiscretizedNB` than naive Bayes with 5 quantile bins.
+`EditedNNClassifier` is non-inferior to 1-NN, `KernelFisherDiscriminant` to
+an RBF SVM with tuned C, `RandomProjectionEnsembleClassifier` to LDA,
+`HKBRidgeRegressor` to ridge regression with CV, and
+`StackedTreesRegressor` to CART with a tuned leaf size.
+These failed at their papers' settings and were removed (code at
+`8f55c67`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ENNClassifier` | Tang & He, IEEE Computational Intelligence Magazine 2015 | 8 severe losses against k-NN, both with k tuned by CV as in the paper (median accuracy +0.001, mean −0.015, worse on 22 of 68); the first run with k = 5 had 10 |
+| `NearestShrunkenCentroidClassifier` | Tibshirani, Hastie, Narasimhan & Chu, PNAS 2002 | inconclusive against Gaussian naive Bayes (median accuracy −0.003, worse on 28 of 68, better on 25); it was proposed for far more features than samples |
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

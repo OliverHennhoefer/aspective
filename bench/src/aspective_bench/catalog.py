@@ -153,6 +153,13 @@ ENTRIES = [
           "included", "rvm-regression"),
     Entry("LSSVMClassifier", CLF, "Suykens & Vandewalle, Neural Processing Letters 1999", "SVM", "included",
           "lssvm"),
+    Entry("StackedTreesRegressor", REG, "Breiman, Machine Learning 1996", "CART", "included", "stacked-trees"),
+    Entry("RandomProjectionEnsembleClassifier", CLF, "Cannings & Samworth, JRSS-B 2017", "LDA", "included", "rp-ensemble"),
+    Entry("KernelFisherDiscriminant", CLF, "Mika, Rätsch, Weston, Schölkopf & Müller, NNSP 1999", "SVM", "included", "kernel-fisher"),
+    Entry("MDLDiscretizedNB", CLF, "Fayyad & Irani, IJCAI 1993; Dougherty, Kohavi & Sahami, ICML 1995", "Naive Bayes", "included", "mdl-nb"),
+    Entry("EditedNNClassifier", CLF, "Wilson, IEEE TSMC 1972", "1-NN", "included", "wilson-editing"),
+    Entry("HKBRidgeRegressor", REG, "Hoerl, Kennard & Baldwin, Communications in Statistics 1975", "Ridge regression", "included", "hkb-ridge"),
+    Entry("LMKNCNClassifier", CLF, "Gou, Yi, Du & Xiong, The Computer Journal 2012", "k-NN", "included", "lmkncn"),
     Entry("RSHashDetector", AD, "Sathe & Aggarwal, ICDM 2016", "Isolation Forest", "included", "rshash"),
     Entry("LeSiNNDetector", AD, "Pang, Ting & Albrecht, ICDM Workshops 2015", "Isolation Forest", "included",
           "lesinn"),
@@ -178,6 +185,15 @@ ENTRIES = [
           note="Inferior to LOF: median ROC AUC −0.126, worse on 34 of 46, with k-means (8 clusters), "
                "alpha = 0.9 and beta = 5. The paper multiplies distances by cluster size, which ranks points "
                "in small outlying clusters low. Code: `fa4334a`."),
+    Entry("ENNClassifier", CLF, "Tang & He, IEEE Computational Intelligence Magazine 2015", "k-NN", "removed",
+          note="Fails on severe losses against k-NN: 8 severe losses (median accuracy +0.001, mean −0.015, "
+               "worse on 22 of 68), with k chosen from 3 to 11 by inner CV for both, as the paper chooses k. "
+               "The first run, with k = 5 for both, had 10 severe losses. Code: `8f55c67`."),
+    Entry("NearestShrunkenCentroidClassifier", CLF, "Tibshirani, Hastie, Narasimhan & Chu, PNAS 2002",
+          "Gaussian naive Bayes", "removed",
+          note="Inconclusive against Gaussian naive Bayes: median accuracy −0.003, worse on 28 of 68, better on "
+               "25, with the threshold chosen by 10-fold CV as in pamr. It was proposed for far more features "
+               "than samples. Code: `8f55c67`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "
