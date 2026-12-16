@@ -28,7 +28,7 @@ def _best_split(X, y, criterion):
     dist = np.where(Xs[1:] > Xs[:-1], dist, -1.0)
     row, feature = np.unravel_index(np.argmax(dist), dist.shape)
     best = dist[row, feature]
-    threshold = (Xs[row, feature] + Xs[row + 1, feature]) / 2
+    threshold = Xs[row, feature] / 2 + Xs[row + 1, feature] / 2  # no overflow near the float max
     if threshold == Xs[row + 1, feature]:  # adjacent floats
         threshold = Xs[row, feature]
     return int(feature), float(threshold), float(best)

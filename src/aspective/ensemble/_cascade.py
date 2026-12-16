@@ -29,7 +29,7 @@ class CascadeGeneralizationClassifier(ClassifierMixin, BaseEstimator):
     ----------
     first : classifier with ``predict_proba`` or None, default=None
         Low-level classifier; None uses Gaussian naive Bayes.
-    second : classifier or None, default=None
+    second : classifier with ``predict_proba`` or None, default=None
         High-level classifier; None uses a decision tree with at least 2
         samples per leaf, as C4.5.
 
@@ -47,7 +47,7 @@ class CascadeGeneralizationClassifier(ClassifierMixin, BaseEstimator):
 
     _parameter_constraints = {
         "first": [HasMethods(["fit", "predict_proba"]), None],
-        "second": [HasMethods(["fit", "predict"]), None],
+        "second": [HasMethods(["fit", "predict_proba"]), None],
     }
 
     def __init__(self, first=None, second=None):

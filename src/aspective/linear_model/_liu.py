@@ -21,7 +21,8 @@ class LiuRegressor(RegressorMixin, BaseEstimator):
         d = sum (alpha_i^2 - sigma^2) / (lam_i + 1)^2
             / sum (sigma^2 + lam_i alpha_i^2) / (lam_i (lam_i + 1)^2)
 
-    estimated here from the least-squares fit, as in the paper. The
+    estimated here from the least-squares fit, as in the paper, and clipped
+    to [0, 1], the range in which the estimator is defined. The
     features are centred and scaled to unit length, so ``Z'Z`` is their
     correlation matrix; components with a numerically zero eigenvalue get
     no coefficient. ``coef_`` is reported on the original scale.
@@ -61,7 +62,7 @@ class LiuRegressor(RegressorMixin, BaseEstimator):
         if r:
             num = np.sum((alpha**2 - sigma2) / (lam_k + 1) ** 2)
             den = np.sum((sigma2 + lam_k * alpha**2) / (lam_k * (lam_k + 1) ** 2))
-            d = float(num / den) if den > 0 else 1.0
+            d = float(np.clip(num / den, 0.0, 1.0)) if den > 0 else 1.0
         else:
             d = 1.0
         coef_z = Q[:, keep] @ (alpha * (lam_k + d) / (lam_k + 1))

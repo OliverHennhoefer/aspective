@@ -1144,7 +1144,7 @@ The same tree (at least 2 samples per leaf, as C4.5) for both; the cascade adds 
 
 - vs CART (2 per leaf): **non-inferior**. Median difference +0.0014, mean +0.0092 (positive favours the candidate); better on 26, within margin on 29, worse on 13 of 68 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.077. Severe (beyond 5 margins): 5 wins, 1 losses, p = 0.984.
 - Average ranks over 68 datasets where every model ran: Cascade (tree over NB) 1.76, CART (2 per leaf) 1.94, Gaussian NB 2.30. Nemenyi critical difference 0.40, Friedman p = 0.005.
-- Total fit and score time relative to the candidate: CART (2 per leaf) 0.56x.
+- Total fit and score time relative to the candidate: CART (2 per leaf) 0.67x.
 
 <details><summary>Per-dataset scores</summary>
 
@@ -3967,7 +3967,7 @@ The Liu estimator scales the features to unit length itself and estimates d in c
 
 - vs RidgeCV: **non-inferior**. Median difference +0.0000, mean +0.0022 (positive favours the candidate); better on 2, within margin on 49, worse on 1 of 52 datasets; non-inferiority p = <0.001, two-sided Wilcoxon p = 0.341. Severe (beyond 5 margins): 1 wins, 0 losses, p = 1.000.
 - Average ranks over 52 datasets where every model ran: Ridge (HKB penalty) 1.90, Liu estimator 1.94, RidgeCV 2.15. Nemenyi critical difference 0.46, Friedman p = 0.390.
-- Total fit and score time relative to the candidate: RidgeCV 2.3x.
+- Total fit and score time relative to the candidate: RidgeCV 3.1x.
 
 <details><summary>Per-dataset scores</summary>
 
