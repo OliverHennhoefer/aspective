@@ -55,6 +55,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    RandomProjectionEnsembleClassifier,
     RuleFitRegressor,
     OrderedBaggingClassifier,
     ModestAdaBoostClassifier,
@@ -71,6 +72,7 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    HKBRidgeRegressor,
     BayesianLassoRegressor,
     DantzigSelectorCV,
     LogFLogisticRegression,
@@ -90,6 +92,7 @@ from aspective.linear_model import (
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    MDLDiscretizedNB,
     ModelAveragedNB,
     GainRatioWeightedNB,
     LazyEliminationAODEClassifier,
@@ -109,6 +112,10 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
+    EditedNNClassifier,
+    ENNClassifier,
+    LMKNCNClassifier,
+    NearestShrunkenCentroidClassifier,
     HubnessFuzzyKNNClassifier,
     KNCNClassifier,
     AdaptiveKNNClassifier,
@@ -120,8 +127,17 @@ from aspective.neighbors import (
     OptimallyWeightedNNClassifier,
     PseudoNearestNeighborClassifier,
 )
-from aspective.svm import LSSVMClassifier, RelevanceVectorRegressor
-from aspective.tree import HHCARTClassifier, LogisticModelTreeClassifier, M5ModelTreeRegressor
+from aspective.svm import (
+    KernelFisherDiscriminant,
+    LSSVMClassifier,
+    RelevanceVectorRegressor,
+)
+from aspective.tree import (
+    HHCARTClassifier,
+    LogisticModelTreeClassifier,
+    M5ModelTreeRegressor,
+    StackedTreesRegressor,
+)
 
 from .protocol import Benchmark
 
@@ -902,6 +918,92 @@ BENCHMARKS = [
               "average, learning rate 0.01 and subsamples of min(n/2, 100 + 6 sqrt(n)); linear terms "
               "winsorized at 2.5%; lasso penalty by 5-fold CV. Gradient boosting at scikit-learn's "
               "defaults (100 depth-3 trees, learning rate 0.1).",
+    ),
+    Benchmark(
+        name="lmkncn",
+        candidate=("LMKNCN (k=5)", lambda: scaled(LMKNCNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="enn",
+        candidate=("ENN (tuned k)", lambda: GridSearchCV(
+            scaled(ENNClassifier()), {"ennclassifier__n_neighbors": [3, 5, 7, 9, 11]}, cv=3)),
+        predecessors={"k-NN (tuned k)": lambda: GridSearchCV(
+            scaled(KNeighborsClassifier()), {"kneighborsclassifier__n_neighbors": [3, 5, 7, 9, 11]}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Retry: the paper chooses k by cross-validation, so both models now pick k from 3 to 11 "
+              "by inner 3-fold CV on standardized inputs. The first run, with k = 5 for both, had "
+              "10 severe losses (median accuracy +0.002, mean -0.012).",
+    ),
+    Benchmark(
+        name="wilson-editing",
+        candidate=("Edited 1-NN (Wilson)", lambda: scaled(EditedNNClassifier())),
+        predecessors={"1-NN": lambda: scaled(KNeighborsClassifier(n_neighbors=1))},
+        references={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs. The training set is edited with 3 neighbours and new points are "
+              "classified by 1-NN on what remains, as in the paper.",
+    ),
+    Benchmark(
+        name="shrunken-centroids",
+        candidate=("Nearest shrunken centroids", NearestShrunkenCentroidClassifier),
+        predecessors={"Gaussian NB": GaussianNB},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The shrinkage threshold is chosen by 10-fold CV over 30 values, as in pamr; both "
+              "models use diagonal Gaussian class densities and estimated priors.",
+    ),
+    Benchmark(
+        name="kernel-fisher",
+        candidate=("Kernel Fisher discriminant", lambda: scaled(KernelFisherDiscriminant())),
+        predecessors={"SVM (RBF, tuned C)": lambda: GridSearchCV(
+            scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Standardized inputs and the RBF kernel with gamma = 1 / (n_features * Var(X)) for both. "
+              "The SVM picks C from 0.1 to 100 and KFD its ridge from six values by inner 3-fold CV.",
+    ),
+    Benchmark(
+        name="rp-ensemble",
+        candidate=("Random projection ensemble (LDA)", lambda: scaled(
+            RandomProjectionEnsembleClassifier(random_state=0))),
+        predecessors={"LDA": LinearDiscriminantAnalysis},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="The paper's settings: 2-dimensional Haar projections, B1 = 500 members each chosen "
+              "from B2 = 50 by LDA training error, and the voting threshold fitted on the training data. "
+              "Inputs standardized for the ensemble; LDA is invariant to scaling.",
+    ),
+    Benchmark(
+        name="mdl-nb",
+        candidate=("Naive Bayes (MDL bins)", MDLDiscretizedNB),
+        predecessors=dict([NB_5_BINS]),
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use Laplace smoothing; only the discretization differs.",
+    ),
+    Benchmark(
+        name="hkb-ridge",
+        candidate=("Ridge (HKB penalty)", HKBRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="HKB standardizes the features itself; RidgeCV at scikit-learn's defaults (efficient "
+              "leave-one-out over penalties 0.1, 1 and 10) on standardized features.",
+    ),
+    Benchmark(
+        name="stacked-trees",
+        candidate=("Stacked regression trees", lambda: StackedTreesRegressor(random_state=0)),
+        predecessors=dict([CART_TUNED]),
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Up to 30 subtrees of one cost-complexity pruning sequence, combined by nonnegative "
+              "least squares on 10-fold CV predictions, as in the paper.",
     ),
 ]
 

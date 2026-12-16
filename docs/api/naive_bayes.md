@@ -42,3 +42,5 @@ keeps them continuous.
 ::: aspective.naive_bayes.GainRatioWeightedNB
 
 ::: aspective.naive_bayes.ModelAveragedNB
+
+::: aspective.naive_bayes.MDLDiscretizedNB

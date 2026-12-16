@@ -5,6 +5,7 @@ from ._boosting_variants import PSplineBoostRegressor, TwinBoostRegressor
 from ._cauchy_logistic import CauchyLogisticRegression
 from ._dantzig import DantzigSelectorCV
 from ._firth import FirthLogisticRegression
+from ._hkb_ridge import HKBRidgeRegressor
 from ._horseshoe import HorseshoeRegressor
 from ._l2boost import L2BoostRegressor
 from ._logf_logistic import LogFLogisticRegression
@@ -26,6 +27,7 @@ __all__ = [
     "CauchyLogisticRegression",
     "DantzigSelectorCV",
     "FirthLogisticRegression",
+    "HKBRidgeRegressor",
     "HorseshoeRegressor",
     "L2BoostRegressor",
     "LogFLogisticRegression",

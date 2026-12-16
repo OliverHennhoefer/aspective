@@ -20,4 +20,8 @@ Nearest-neighbour methods that adapt the neighbourhood or the local fit.
 
 ::: aspective.neighbors.HubnessFuzzyKNNClassifier
 
+::: aspective.neighbors.EditedNNClassifier
+
+::: aspective.neighbors.LMKNCNClassifier
+
 ::: aspective.neighbors.LoessRegressor

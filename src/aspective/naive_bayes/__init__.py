@@ -5,6 +5,7 @@ from ._gain_ratio import GainRatioWeightedNB
 from ._hnb import HiddenNaiveBayesClassifier
 from ._kdb import KDBClassifier
 from ._lazy_elimination import LazyEliminationAODEClassifier
+from ._mdl_discretized import MDLDiscretizedNB
 from ._model_averaged import ModelAveragedNB
 from ._nbtree import NBTreeClassifier
 from ._selective import SelectiveKDBClassifier, SelectiveNaiveBayes, SuperParentTANClassifier
@@ -26,6 +27,7 @@ __all__ = [
     "KDBClassifier",
     "LazyEliminationAODEClassifier",
     "LocallyWeightedNBClassifier",
+    "MDLDiscretizedNB",
     "ModelAveragedNB",
     "NBTreeClassifier",
     "SelectiveKDBClassifier",
