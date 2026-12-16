@@ -44,3 +44,5 @@ keeps them continuous.
 ::: aspective.naive_bayes.ModelAveragedNB
 
 ::: aspective.naive_bayes.MDLDiscretizedNB
+
+::: aspective.naive_bayes.DFENaiveBayes

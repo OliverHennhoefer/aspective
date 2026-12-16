@@ -4,6 +4,7 @@ from ._arcing import ArcX4Classifier, MadaBoostClassifier
 from ._forest_rc import ForestRCClassifier
 from ._gentleboost import GentleAdaBoostClassifier
 from ._iterated_bagging import IteratedBaggingRegressor
+from ._ivote import IvoteClassifier
 from ._llf import LocalLinearForestRegressor
 from ._logitboost import LogitBoostClassifier
 from ._modestboost import ModestAdaBoostClassifier
@@ -20,6 +21,7 @@ __all__ = [
     "ForestRCClassifier",
     "GentleAdaBoostClassifier",
     "IteratedBaggingRegressor",
+    "IvoteClassifier",
     "LocalLinearForestRegressor",
     "LogitBoostClassifier",
     "MadaBoostClassifier",

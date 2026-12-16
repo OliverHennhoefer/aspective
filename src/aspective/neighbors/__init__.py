@@ -12,6 +12,7 @@ from ._knn_variants import (
 )
 from ._lmkncn import LMKNCNClassifier
 from ._loess import LoessRegressor
+from ._mlm_khnn import MLMKHNNClassifier
 
 __all__ = [
     "AdaptiveKNNClassifier",
@@ -24,6 +25,7 @@ __all__ = [
     "LMKNCNClassifier",
     "LocalMeanKNNClassifier",
     "LoessRegressor",
+    "MLMKHNNClassifier",
     "OptimallyWeightedNNClassifier",
     "PseudoNearestNeighborClassifier",
 ]

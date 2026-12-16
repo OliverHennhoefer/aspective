@@ -13,6 +13,7 @@ from ._mars import MARSRegressor
 from ._nonconvex import NonconvexPenaltyRegression, NonconvexPenaltyRegressionCV
 from ._pspline_gam import PSplineGAMRegressor
 from ._relaxed_lasso import RelaxedLasso, RelaxedLassoCV
+from ._ridge_rules import KibriaRidgeRegressor, LawlessWangRidgeRegressor
 from ._sparse_variants import (
     AdaptiveElasticNetCV,
     NonNegativeGarroteCV,
@@ -29,7 +30,9 @@ __all__ = [
     "FirthLogisticRegression",
     "HKBRidgeRegressor",
     "HorseshoeRegressor",
+    "KibriaRidgeRegressor",
     "L2BoostRegressor",
+    "LawlessWangRidgeRegressor",
     "LogFLogisticRegression",
     "MARSRegressor",
     "NonNegativeGarroteCV",

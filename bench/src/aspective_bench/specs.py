@@ -15,6 +15,8 @@ number of trees, same discretization, same bandwidth rule), so a comparison
 measures the paper's idea and not a tuning difference.
 """
 
+import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
 from sklearn.ensemble import (
@@ -55,6 +57,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    IvoteClassifier,
     RandomProjectionEnsembleClassifier,
     RuleFitRegressor,
     OrderedBaggingClassifier,
@@ -72,6 +75,8 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    KibriaRidgeRegressor,
+    LawlessWangRidgeRegressor,
     HKBRidgeRegressor,
     BayesianLassoRegressor,
     DantzigSelectorCV,
@@ -92,6 +97,7 @@ from aspective.linear_model import (
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    DFENaiveBayes,
     MDLDiscretizedNB,
     ModelAveragedNB,
     GainRatioWeightedNB,
@@ -112,6 +118,7 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
+    MLMKHNNClassifier,
     EditedNNClassifier,
     LMKNCNClassifier,
     HubnessFuzzyKNNClassifier,
@@ -126,11 +133,14 @@ from aspective.neighbors import (
     PseudoNearestNeighborClassifier,
 )
 from aspective.svm import (
+    FuzzySVC,
+    WeightedLSSVMRegressor,
     KernelFisherDiscriminant,
     LSSVMClassifier,
     RelevanceVectorRegressor,
 )
 from aspective.tree import (
+    HellingerTreeClassifier,
     HHCARTClassifier,
     LogisticModelTreeClassifier,
     M5ModelTreeRegressor,
@@ -196,6 +206,35 @@ def svr():
 
 
 SVM_C_GRID = [0.1, 1, 10, 100]
+
+class LaplaceCART(ClassifierMixin, BaseEstimator):
+    """Unpruned CART whose leaves give Laplace-smoothed probabilities, like C4.4."""
+
+    def fit(self, X, y):
+        self.tree_ = DecisionTreeClassifier(random_state=0).fit(X, y)
+        self.classes_ = self.tree_.classes_
+        t = self.tree_.tree_
+        counts = t.value[:, 0, :] * t.n_node_samples[:, None]
+        self._proba = (counts + 1.0) / (t.n_node_samples[:, None] + len(self.classes_))
+        return self
+
+    def predict_proba(self, X):
+        return self._proba[self.tree_.apply(X)]
+
+    def predict(self, X):
+        return self.classes_[np.argmax(self.predict_proba(X), axis=1)]
+
+
+def binned_nb_10():
+    binner = KBinsDiscretizer(n_bins=10, encode="ordinal", strategy="quantile",
+                              quantile_method="averaged_inverted_cdf")
+    return make_pipeline(binner, CategoricalNB(min_categories=10))
+
+
+def tuned_svr():
+    return TransformedTargetRegressor(
+        GridSearchCV(scaled(SVR()), {"svr__C": SVM_C_GRID}, cv=3), transformer=StandardScaler())
+
 
 BENCHMARKS = [
     Benchmark(
@@ -981,6 +1020,87 @@ BENCHMARKS = [
         metric="r2",
         notes="Up to 30 subtrees of one cost-complexity pruning sequence, combined by nonnegative "
               "least squares on 10-fold CV predictions, as in the paper.",
+    ),
+    Benchmark(
+        name="dfe-nb",
+        candidate=("DFE naive Bayes (10 bins)", lambda: DFENaiveBayes(n_bins=10)),
+        predecessors={"Naive Bayes (10 bins)": binned_nb_10},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Both use the same 10-bin quantile discretization (the paper's 10 bins) and Laplace "
+              "smoothing. DFE makes the paper's 4 passes over the training data.",
+    ),
+    Benchmark(
+        name="mlm-khnn",
+        candidate=("MLM-KHNN (k=5)", lambda: scaled(MLMKHNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="hellinger-tree",
+        candidate=("Hellinger distance tree", HellingerTreeClassifier),
+        predecessors={"CART (unpruned, Laplace leaves)": LaplaceCART},
+        suite="pmlb-binary",
+        metric="auc",
+        notes="Both trees are unpruned with Laplace-smoothed leaf probabilities, as in the paper, "
+              "which compares with C4.4; only the split criterion differs. ROC AUC of the "
+              "predicted probability, the paper's measure.",
+    ),
+    Benchmark(
+        name="fuzzy-svm",
+        candidate=("Fuzzy SVM (RBF, tuned C)", lambda: GridSearchCV(
+            scaled(FuzzySVC()), {"fuzzysvc__C": SVM_C_GRID}, cv=3)),
+        predecessors={"SVM (RBF, tuned C)": lambda: GridSearchCV(
+            scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs, gamma = 1 / (n_features * Var(X)) and C from 0.1 to 100 by "
+              "inner 3-fold CV for both. Memberships fall linearly with the distance to the class "
+              "mean, with delta 0.1% of the class radius.",
+    ),
+    Benchmark(
+        name="lawless-wang-ridge",
+        candidate=("Ridge (Lawless-Wang penalty)", LawlessWangRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The closed-form rule scales the features to unit length itself; RidgeCV at "
+              "scikit-learn's defaults on standardized features, as for HKB.",
+    ),
+    Benchmark(
+        name="kibria-ridge",
+        candidate=("Ridge (Kibria GM penalty)", KibriaRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The closed-form rule scales the features to unit length itself; RidgeCV at "
+              "scikit-learn's defaults on standardized features, as for HKB.",
+    ),
+    Benchmark(
+        name="ivote",
+        candidate=("Ivote (bites of 200)", lambda: IvoteClassifier(random_state=0)),
+        predecessors={"Bagging (200 trees)": lambda: BaggingClassifier(
+            DecisionTreeClassifier(), n_estimators=N_TREES, random_state=0)},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Unpruned trees for both. Ivote uses bites of 200 (the paper's range is 100 to 800), "
+              "p = 0.75, and stops when the smoothed out-of-bag error has made no new minimum in "
+              "50 trees, keeping the trees up to that minimum (at most 1000).",
+    ),
+    Benchmark(
+        name="weighted-lssvm",
+        candidate=("Weighted LS-SVM (LOO C)", lambda: scaled(WeightedLSSVMRegressor())),
+        predecessors={"SVR (tuned C)": tuned_svr},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs and target, RBF kernel with gamma = 1 / (n_features * Var(X)) "
+              "for both. The SVR picks C from 0.1 to 100 by inner 3-fold CV; the LS-SVM picks "
+              "its C from 0.01 to 1000 by exact leave-one-out error, then reweights once with "
+              "Hampel weights (c1 = 2.5, c2 = 3).",
     ),
 ]
 

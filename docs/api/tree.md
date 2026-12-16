@@ -6,6 +6,8 @@ Decision trees with oblique splits or with models in the leaves.
 
 ::: aspective.tree.StackedTreesRegressor
 
+::: aspective.tree.HellingerTreeClassifier
+
 ::: aspective.tree.LogisticModelTreeClassifier
 
 ::: aspective.tree.HHCARTClassifier

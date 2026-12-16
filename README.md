@@ -103,6 +103,7 @@ says which variant helps when.
 | `naive_bayes.GainRatioWeightedNB` | Naive Bayes | Zhang & Sheng, ICDM 2004 |
 | `naive_bayes.ModelAveragedNB` | Naive Bayes | Dash & Cooper, ICML 2002 |
 | `naive_bayes.MDLDiscretizedNB` | Naive Bayes | Fayyad & Irani, IJCAI 1993; Dougherty, Kohavi & Sahami, ICML 1995 |
+| `naive_bayes.DFENaiveBayes` | Naive Bayes | Su, Zhang, Ling & Matwin, ICML 2008 |
 | `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
@@ -120,6 +121,7 @@ says which variant helps when.
 | `neighbors.HubnessFuzzyKNNClassifier` | k-NN | Tomašev, Radovanović, Mladenić & Ivanović, IJMLC 2014 |
 | `neighbors.EditedNNClassifier` | 1-NN | Wilson, IEEE TSMC 1972 |
 | `neighbors.LMKNCNClassifier` | k-NN | Gou, Yi, Du & Xiong, The Computer Journal 2012 |
+| `neighbors.MLMKHNNClassifier` | k-NN | Pan, Wang & Ku, Expert Systems with Applications 2017 |
 | `anomaly.RBDADetector` | LOF | Huang, Mehrotra & Mohan, J. Statistical Computation and Simulation 2013 |
 | `anomaly.FastABODDetector` | LOF | Kriegel, Schubert & Zimek, KDD 2008 |
 | `anomaly.KNNDistanceDetector` | LOF | Ramaswamy, Rastogi & Shim, SIGMOD 2000 |
@@ -137,14 +139,18 @@ says which variant helps when.
 | `ensemble.ForestRCClassifier` | Random forest | Breiman, Machine Learning 2001 |
 | `ensemble.OrderedBaggingClassifier` | Bagging | Martínez-Muñoz & Suárez, ICML 2006 |
 | `ensemble.RandomProjectionEnsembleClassifier` | LDA | Cannings & Samworth, JRSS-B 2017 |
+| `ensemble.IvoteClassifier` | Bagging | Breiman, Machine Learning 1999 |
 | `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
 | `ensemble.RuleFitRegressor` | Gradient boosting, lasso | Friedman & Popescu, Annals of Applied Statistics 2008 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
 | `svm.LSSVMClassifier` | SVM | Suykens & Vandewalle, Neural Processing Letters 1999 |
 | `svm.KernelFisherDiscriminant` | SVM | Mika, Rätsch, Weston, Schölkopf & Müller, NNSP 1999 |
+| `svm.WeightedLSSVMRegressor` | SVR | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 |
+| `svm.FuzzySVC` | SVM | Lin & Wang, IEEE Transactions on Neural Networks 2002 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |
 | `tree.M5ModelTreeRegressor` | Regression tree (CART) | Quinlan 1992; Wang & Witten, ECML 1997 |
 | `tree.StackedTreesRegressor` | CART | Breiman, Machine Learning 1996 |
+| `tree.HellingerTreeClassifier` | CART | Cieslak, Hoens, Chawla & Kegelmeyer, Data Mining and Knowledge Discovery 2012 |
 | `tree.HHCARTClassifier` | CART | Wickramarachchi, Robertson, Reale, Price & Brown, CSDA 2016 |
 | `linear_model.FirthLogisticRegression` | Logistic regression | Firth, Biometrika 1993; Puhr et al., Statistics in Medicine 2017 (FLIC/FLAC) |
 | `linear_model.CauchyLogisticRegression` | Logistic regression | Gelman, Jakulin, Pittau & Su, Annals of Applied Statistics 2008 |
@@ -157,6 +163,8 @@ says which variant helps when.
 | `linear_model.BayesianLassoRegressor` | Lasso | Park & Casella, JASA 2008 |
 | `linear_model.DantzigSelectorCV` | Lasso | Candès & Tao, Annals of Statistics 2007 |
 | `linear_model.HKBRidgeRegressor` | Ridge regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 |
+| `linear_model.KibriaRidgeRegressor` | Ridge regression | Kibria, Communications in Statistics 2003 |
+| `linear_model.LawlessWangRidgeRegressor` | Ridge regression | Lawless & Wang, Communications in Statistics 1976 |
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |
 | `linear_model.PSplineGAMRegressor` | Linear regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 |

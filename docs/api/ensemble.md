@@ -30,4 +30,6 @@ Tree ensembles and boosting variants.
 
 ::: aspective.ensemble.RandomProjectionEnsembleClassifier
 
+::: aspective.ensemble.IvoteClassifier
+
 ::: aspective.ensemble.ModestAdaBoostClassifier

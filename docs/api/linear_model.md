@@ -45,3 +45,7 @@ regression.
 ::: aspective.linear_model.DantzigSelectorCV
 
 ::: aspective.linear_model.HKBRidgeRegressor
+
+::: aspective.linear_model.KibriaRidgeRegressor
+
+::: aspective.linear_model.LawlessWangRidgeRegressor
