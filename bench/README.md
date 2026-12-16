@@ -375,6 +375,13 @@ AUC), and `WeightedLSSVMRegressor` than an RBF SVR with tuned C.
 `FuzzySVC` is non-inferior to an RBF SVM with tuned C, `IvoteClassifier` to
 bagging, and `LawlessWangRidgeRegressor` and `KibriaRidgeRegressor` to
 ridge regression with CV.
+These failed at their papers' settings and were removed (code at
+`b6b755a`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `AveBoost2Classifier` | Oza, MCS 2003 | inferior to AdaBoost with the same 100 stumps (median accuracy −0.024, worse on 22 of 31); the paper's gains were on data with 10% of the labels flipped |
+| `ProximalSVC` | Fung & Mangasarian, KDD 2001 | inconclusive against a linear SVM with tuned C (median accuracy −0.001, mean −0.011, worse on 10 of 31, better on 4) |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

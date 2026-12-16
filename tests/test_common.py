@@ -9,7 +9,6 @@ from aspective.discriminant_analysis import (
 )
 from aspective.ensemble import (
     ArcX4Classifier,
-    AveBoost2Classifier,
     ForestRCClassifier,
     GentleAdaBoostClassifier,
     IteratedBaggingRegressor,
@@ -91,7 +90,6 @@ from aspective.svm import (
     FuzzySVC,
     KernelFisherDiscriminant,
     LSSVMClassifier,
-    ProximalSVC,
     RelevanceVectorRegressor,
     WeightedLSSVMRegressor,
 )
@@ -108,11 +106,9 @@ ESTIMATORS = [
     MLMKHNNClassifier(),
     HellingerTreeClassifier(),
     FuzzySVC(),
-    ProximalSVC(),
     LawlessWangRidgeRegressor(),
     KibriaRidgeRegressor(),
     IvoteClassifier(bite_size=50, max_estimators=20, random_state=0),
-    AveBoost2Classifier(n_estimators=10, random_state=0),
     WeightedLSSVMRegressor(),
     HKBRidgeRegressor(),
     LMKNCNClassifier(),

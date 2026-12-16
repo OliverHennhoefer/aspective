@@ -202,6 +202,13 @@ ENTRIES = [
           note="Inconclusive against Gaussian naive Bayes: median accuracy −0.003, worse on 28 of 68, better on "
                "25, with the threshold chosen by 10-fold CV as in pamr. It was proposed for far more features "
                "than samples. Code: `8f55c67`."),
+    Entry("AveBoost2Classifier", CLF, "Oza, MCS 2003", "AdaBoost", "removed",
+          note="Inferior to AdaBoost with the same 100 decision stumps: median accuracy −0.024, worse on 22 "
+               "of 31, at the paper's settings (its largest ensemble, stumps as one of its base learners). "
+               "The paper's gains were on data with 10% of the labels flipped. Code: `b6b755a`."),
+    Entry("ProximalSVC", CLF, "Fung & Mangasarian, KDD 2001", "Linear SVM", "removed",
+          note="Inconclusive against a linear SVM with tuned C: median accuracy −0.001, mean −0.011, worse on "
+               "10 of 31, better on 4, with nu tuned by inner CV as the paper tunes it. Code: `b6b755a`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "

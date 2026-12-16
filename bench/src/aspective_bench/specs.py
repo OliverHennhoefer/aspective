@@ -39,7 +39,7 @@ from sklearn.naive_bayes import CategoricalNB, GaussianNB
 from sklearn.neighbors import KernelDensity, KNeighborsClassifier, KNeighborsRegressor, LocalOutlierFactor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import KBinsDiscretizer, StandardScaler
-from sklearn.svm import SVC, SVR, LinearSVC, OneClassSVM
+from sklearn.svm import SVC, SVR, OneClassSVM
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from aspective.anomaly import (
@@ -57,7 +57,6 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
-    AveBoost2Classifier,
     IvoteClassifier,
     RandomProjectionEnsembleClassifier,
     RuleFitRegressor,
@@ -135,7 +134,6 @@ from aspective.neighbors import (
 )
 from aspective.svm import (
     FuzzySVC,
-    ProximalSVC,
     WeightedLSSVMRegressor,
     KernelFisherDiscriminant,
     LSSVMClassifier,
@@ -1063,17 +1061,6 @@ BENCHMARKS = [
               "mean, with delta 0.1% of the class radius.",
     ),
     Benchmark(
-        name="proximal-svm",
-        candidate=("Proximal SVM (tuned nu)", lambda: GridSearchCV(
-            scaled(ProximalSVC()), {"proximalsvc__nu": SVM_C_GRID}, cv=3)),
-        predecessors={"Linear SVM (tuned C)": lambda: GridSearchCV(
-            scaled(LinearSVC()), {"linearsvc__C": SVM_C_GRID}, cv=3)},
-        suite="pmlb-binary",
-        metric="accuracy",
-        notes="Standardized inputs; nu and C each from 0.1 to 100 by inner 3-fold CV. Binary, "
-              "as in the paper.",
-    ),
-    Benchmark(
         name="lawless-wang-ridge",
         candidate=("Ridge (Lawless-Wang penalty)", LawlessWangRidgeRegressor),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
@@ -1103,17 +1090,6 @@ BENCHMARKS = [
         notes="Unpruned trees for both. Ivote uses bites of 200 (the paper's range is 100 to 800), "
               "p = 0.75, and stops when the smoothed out-of-bag error has made no new minimum in "
               "50 trees, keeping the trees up to that minimum (at most 1000).",
-    ),
-    Benchmark(
-        name="aveboost2",
-        candidate=("AveBoost2 (100 stumps)", lambda: AveBoost2Classifier(
-            DecisionTreeClassifier(max_depth=1), n_estimators=100, random_state=0)),
-        predecessors={"AdaBoost (100 stumps)": lambda: AdaBoostClassifier(
-            DecisionTreeClassifier(max_depth=1), n_estimators=100, random_state=0)},
-        suite="pmlb-binary",
-        metric="accuracy",
-        notes="100 decision stumps for both, the paper's largest ensemble and one of its base "
-              "learners. Binary, where AdaBoost.M1 and SAMME agree.",
     ),
     Benchmark(
         name="weighted-lssvm",
