@@ -57,7 +57,6 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
-    OutputSmearingRegressor,
     CascadeGeneralizationClassifier,
     IvoteClassifier,
     RandomProjectionEnsembleClassifier,
@@ -80,7 +79,6 @@ from aspective.linear_model import (
     AlmostUnbiasedLiuRegressor,
     IterativeHKBRidgeRegressor,
     JackknifedRidgeRegressor,
-    RidgeLogisticRegression,
     ELMRegressor,
     LiuRegressor,
     KibriaRidgeRegressor,
@@ -1204,16 +1202,6 @@ BENCHMARKS = [
               "inner 3-fold CV.",
     ),
     Benchmark(
-        name="output-smearing",
-        candidate=("Output smearing (100 trees)", lambda: OutputSmearingRegressor(random_state=0)),
-        predecessors={"Bagging (100 trees)": lambda: BaggingRegressor(
-            DecisionTreeRegressor(), n_estimators=100, random_state=0)},
-        suite="pmlb-ctr23-regression",
-        metric="r2",
-        notes="100 maximal trees for both, as in the paper; smearing adds noise with the targets' "
-              "standard deviation (outliers beyond 2.5 sd left out of it), bagging resamples.",
-    ),
-    Benchmark(
         name="dkm-tree",
         candidate=("DKM tree", DKMTreeClassifier),
         predecessors={"CART (entropy, unpruned)": lambda: DecisionTreeClassifier(
@@ -1284,15 +1272,6 @@ BENCHMARKS = [
         metric="accuracy",
         notes="Gaussian densities for both, as the paper's naive Bayes uses for numeric features; "
               "weights from 10 unpruned trees on 50% bootstrap samples, the paper's defaults.",
-    ),
-    Benchmark(
-        name="ridge-logistic",
-        candidate=("Ridge logistic (Schaefer k)", lambda: scaled(RidgeLogisticRegression())),
-        predecessors=dict([ML_LOGISTIC]),
-        suite="pmlb-binary",
-        metric="brier",
-        notes="Features standardized for both; the ridge step uses k = p / ||beta_ML||^2 and leaves "
-              "the intercept unpenalized.",
     ),
 ]
 

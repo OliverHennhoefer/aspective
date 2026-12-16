@@ -21,7 +21,6 @@ from aspective.ensemble import (
     MultiBoostClassifier,
     ObliqueRandomForestClassifier,
     OrderedBaggingClassifier,
-    OutputSmearingRegressor,
     RandomProjectionEnsembleClassifier,
     RotationForestClassifier,
     RotBoostClassifier,
@@ -55,7 +54,6 @@ from aspective.linear_model import (
     PSplineGAMRegressor,
     RelaxedLasso,
     RelaxedLassoCV,
-    RidgeLogisticRegression,
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
@@ -120,7 +118,6 @@ from aspective.tree import (
 )
 
 ESTIMATORS = [
-    OutputSmearingRegressor(n_estimators=10, random_state=0),
     DKMTreeClassifier(),
     ProbabilityEstimationTreeClassifier(),
     JackknifedRidgeRegressor(),
@@ -129,7 +126,6 @@ ESTIMATORS = [
     LMPNNClassifier(),
     LMKHNCNClassifier(),
     TreeWeightedNB(random_state=0),
-    RidgeLogisticRegression(),
     CenterBasedNNClassifier(),
     DualWeightedKNNClassifier(),
     ProbabilisticNNClassifier(),

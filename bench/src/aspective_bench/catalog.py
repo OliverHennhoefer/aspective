@@ -233,6 +233,15 @@ ENTRIES = [
           note="Inconclusive against Isolation Forest: median ROC AUC −0.006, worse on 20 of 46, 9 severe "
                "losses, at the paper's settings (25 trees of depth 15, a 250-point window, size limit 10%). "
                "It was proposed for streams. Code: `1ed1c60`."),
+    Entry("OutputSmearingRegressor", REG, "Breiman, Machine Learning 2000", "Bagging", "removed",
+          note="Inferior to bagging with the same 100 maximal trees: median R² −0.007, worse on 21 of 52, 8 severe "
+               "losses, at the paper's settings (noise with the targets' standard deviation). Code: `6ac129d`."),
+    Entry("RidgeLogisticRegression", CLF, "Schaefer, Roi & Wolfe, Communications in Statistics 1984",
+          "ML logistic", "removed",
+          note="Inconclusive against maximum-likelihood logistic regression: median Brier score 0.000, mean worse "
+               "by 0.042, worse on 9 of 31, 8 severe losses, with the paper's k = p / ||beta_ML||^2. The ridge "
+               "step starts from the maximum-likelihood fit, which does not exist on separable data sets. "
+               "Code: `6ac129d`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "

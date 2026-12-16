@@ -410,6 +410,13 @@ package. `LMKHNCNClassifier` is significantly better than k-NN,
 unpruned entropy tree, `ProbabilityEstimationTreeClassifier` to CART with a
 tuned leaf size (ROC AUC), and `JackknifedRidgeRegressor` and
 `AlmostUnbiasedLiuRegressor` to ridge regression with CV.
+These failed at their papers' settings and were removed (code at
+`6ac129d`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `OutputSmearingRegressor` | Breiman, Machine Learning 2000 | inferior to bagging with the same 100 trees (median R² −0.007, worse on 21 of 52, 8 severe losses) |
+| `RidgeLogisticRegression` | Schaefer, Roi & Wolfe, Communications in Statistics 1984 | inconclusive against maximum-likelihood logistic regression (median Brier score 0.000, mean worse by 0.042, worse on 9 of 31, 8 severe losses); the ridge step starts from the maximum-likelihood fit, which does not exist on separable data sets |
 
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in

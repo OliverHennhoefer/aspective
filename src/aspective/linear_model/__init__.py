@@ -20,7 +20,6 @@ from ._ridge_family import (
     IterativeHKBRidgeRegressor,
     JackknifedRidgeRegressor,
 )
-from ._ridge_logistic import RidgeLogisticRegression
 from ._ridge_rules import KibriaRidgeRegressor, LawlessWangRidgeRegressor
 from ._sparse_variants import (
     AdaptiveElasticNetCV,
@@ -55,6 +54,5 @@ __all__ = [
     "PSplineGAMRegressor",
     "RelaxedLasso",
     "RelaxedLassoCV",
-    "RidgeLogisticRegression",
     "TwinBoostRegressor",
 ]
