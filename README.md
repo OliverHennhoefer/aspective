@@ -96,25 +96,25 @@ says which variant helps when.
 | `naive_bayes.WAODEClassifier` | AODE | Jiang & Zhang, PRICAI 2006 |
 | `naive_bayes.ATANClassifier` | TAN | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 |
 | `naive_bayes.WANBIAClassifier` | Naive Bayes | Zaidi, Cerquides, Carman & Webb, JMLR 2013 |
-| `naive_bayes.SelectiveNaiveBayes` | Naive Bayes | Langley & Sage, UAI 1994 |
+| `naive_bayes.SelectiveNB` | Naive Bayes | Langley & Sage, UAI 1994 |
 | `naive_bayes.SuperParentTANClassifier` | TAN | Keogh & Pazzani, Int. J. on AI Tools 2002 |
 | `naive_bayes.SelectiveKDBClassifier` | KDB | Martínez, Webb, Chen & Zaidi, JMLR 2016 |
 | `naive_bayes.LazyEliminationAODEClassifier` | AODE | Zheng & Webb, ICML 2006 |
 | `naive_bayes.GainRatioWeightedNB` | Naive Bayes | Zhang & Sheng, ICDM 2004 |
 | `naive_bayes.ModelAveragedNB` | Naive Bayes | Dash & Cooper, ICML 2002 |
 | `naive_bayes.MDLDiscretizedNB` | Naive Bayes | Fayyad & Irani, IJCAI 1993; Dougherty, Kohavi & Sahami, ICML 1995 |
-| `naive_bayes.DFENaiveBayes` | Naive Bayes | Su, Zhang, Ling & Matwin, ICML 2008 |
+| `naive_bayes.DiscriminativeFrequencyNB` | Naive Bayes | Su, Zhang, Ling & Matwin, ICML 2008 |
 | `naive_bayes.TreeWeightedNB` | Gaussian naive Bayes | Hall, Knowledge-Based Systems 2007 |
-| `naive_bayes.LocallyWeightedNBClassifier` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
+| `naive_bayes.LocallyWeightedNB` | Naive Bayes | Frank, Hall & Pfahringer, UAI 2003 |
 | `naive_bayes.KDBClassifier` | Naive Bayes | Sahami, KDD 1996 |
 | `naive_bayes.NBTreeClassifier` | Naive Bayes, C4.5 / CART | Kohavi, KDD 1996 |
-| `naive_bayes.HiddenNaiveBayesClassifier` | Naive Bayes | Zhang, Jiang & Su, AAAI 2005 |
-| `naive_bayes.FlexibleNaiveBayes` | Gaussian naive Bayes | John & Langley, UAI 1995 |
+| `naive_bayes.HiddenNB` | Naive Bayes | Zhang, Jiang & Su, AAAI 2005 |
+| `naive_bayes.FlexibleNB` | Gaussian naive Bayes | John & Langley, UAI 1995 |
 | `neighbors.DANNClassifier` | k-NN classification | Hastie & Tibshirani, IEEE TPAMI 1996 |
 | `neighbors.LoessRegressor` | k-NN regression | Cleveland & Devlin, JASA 1988 |
 | `neighbors.FuzzyKNNClassifier` | k-NN | Keller, Gray & Givens, IEEE TSMC 1985 |
 | `neighbors.LocalMeanKNNClassifier` | k-NN | Mitani & Hamamoto, Pattern Recognition Letters 2006 |
-| `neighbors.PseudoNearestNeighborClassifier` | k-NN | Zeng, Yang & Zhao, Expert Systems with Applications 2009 |
+| `neighbors.PseudoNNClassifier` | k-NN | Zeng, Yang & Zhao, Expert Systems with Applications 2009 |
 | `neighbors.DistanceWeightedKNNClassifier` | k-NN | Dudani, IEEE TSMC 1976 |
 | `neighbors.AdaptiveKNNClassifier` | k-NN | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 |
 | `neighbors.OptimallyWeightedNNClassifier` | k-NN | Samworth, Annals of Statistics 2012 |
@@ -123,8 +123,8 @@ says which variant helps when.
 | `neighbors.EditedNNClassifier` | 1-NN | Wilson, IEEE TSMC 1972 |
 | `neighbors.LMKNCNClassifier` | k-NN | Gou, Yi, Du & Xiong, The Computer Journal 2012 |
 | `neighbors.MLMKHNNClassifier` | k-NN | Pan, Wang & Ku, Expert Systems with Applications 2017 |
-| `neighbors.GeneralRegressionNNRegressor` | k-NN regression | Specht, IEEE Transactions on Neural Networks 1991 |
-| `neighbors.ProbabilisticNNClassifier` | k-NN | Specht, Neural Networks 1990 |
+| `neighbors.GRNNRegressor` | k-NN regression | Specht, IEEE Transactions on Neural Networks 1991 |
+| `neighbors.PNNClassifier` | k-NN | Specht, Neural Networks 1990 |
 | `neighbors.DualWeightedKNNClassifier` | k-NN | Gou, Luo & Xiong, CSEEE 2011 |
 | `neighbors.CenterBasedNNClassifier` | 1-NN | Gao & Wang, Pattern Recognition 2007 |
 | `neighbors.LMKHNCNClassifier` | k-NN | Mehta, Shen, Gou & Niu, Information 2018 |
@@ -151,9 +151,9 @@ says which variant helps when.
 | `ensemble.IteratedBaggingRegressor` | Bagging | Breiman, Machine Learning 2001 |
 | `ensemble.RuleFitRegressor` | Gradient boosting, lasso | Friedman & Popescu, Annals of Applied Statistics 2008 |
 | `svm.RelevanceVectorRegressor` | Support vector regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 |
-| `svm.LSSVMClassifier` | SVM | Suykens & Vandewalle, Neural Processing Letters 1999 |
+| `svm.LSSVC` | SVM | Suykens & Vandewalle, Neural Processing Letters 1999 |
 | `svm.KernelFisherDiscriminant` | SVM | Mika, Rätsch, Weston, Schölkopf & Müller, NNSP 1999 |
-| `svm.WeightedLSSVMRegressor` | SVR | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 |
+| `svm.WeightedLSSVR` | SVR | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 |
 | `svm.FuzzySVC` | SVM | Lin & Wang, IEEE Transactions on Neural Networks 2002 |
 | `tree.LogisticModelTreeClassifier` | C4.5 / CART, logistic regression | Landwehr, Hall & Frank, Machine Learning 2005 |
 | `tree.M5ModelTreeRegressor` | Regression tree (CART) | Quinlan 1992; Wang & Witten, ECML 1997 |
@@ -171,16 +171,16 @@ says which variant helps when.
 | `linear_model.NonconvexPenaltyRegression`, `NonconvexPenaltyRegressionCV` (MCP, SCAD) | Lasso | Zhang, Annals of Statistics 2010; Fan & Li, JASA 2001 |
 | `linear_model.Bolasso` | Lasso (variable selection) | Bach, ICML 2008 |
 | `linear_model.HorseshoeRegressor` | Lasso | Carvalho, Polson & Scott, Biometrika 2010 |
-| `linear_model.BayesianLassoRegressor` | Lasso | Park & Casella, JASA 2008 |
+| `linear_model.BayesianLasso` | Lasso | Park & Casella, JASA 2008 |
 | `linear_model.DantzigSelectorCV` | Lasso | Candès & Tao, Annals of Statistics 2007 |
-| `linear_model.HKBRidgeRegressor` | Ridge regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 |
-| `linear_model.KibriaRidgeRegressor` | Ridge regression | Kibria, Communications in Statistics 2003 |
+| `linear_model.HKBRidge` | Ridge regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 |
+| `linear_model.KibriaRidge` | Ridge regression | Kibria, Communications in Statistics 2003 |
 | `linear_model.ELMRegressor` | SVR | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 |
 | `linear_model.LiuRegressor` | Ridge regression | Liu, Communications in Statistics 1993 |
 | `linear_model.AlmostUnbiasedLiuRegressor` | Ridge regression | Akdeniz & Kaçıranlar, Communications in Statistics 1995 |
-| `linear_model.IterativeHKBRidgeRegressor` | Ridge regression | Hoerl & Kennard, Communications in Statistics 1976 |
-| `linear_model.JackknifedRidgeRegressor` | Ridge regression | Singh, Chaubey & Dwivedi, Sankhya B 1986 |
-| `linear_model.LawlessWangRidgeRegressor` | Ridge regression | Lawless & Wang, Communications in Statistics 1976 |
+| `linear_model.IterativeHKBRidge` | Ridge regression | Hoerl & Kennard, Communications in Statistics 1976 |
+| `linear_model.JackknifedRidge` | Ridge regression | Singh, Chaubey & Dwivedi, Sankhya B 1986 |
+| `linear_model.LawlessWangRidge` | Ridge regression | Lawless & Wang, Communications in Statistics 1976 |
 | `linear_model.L2BoostRegressor` | Lasso | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 |
 | `linear_model.MARSRegressor` | Linear regression, CART | Friedman, Annals of Statistics 1991 |
 | `linear_model.PSplineGAMRegressor` | Linear regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 |

@@ -9,7 +9,7 @@ from sklearn.utils._param_validation import Interval
 from ._weighted import _COMMON_CONSTRAINTS, _DiscreteNBBase
 
 
-class DFENaiveBayes(_DiscreteNBBase):
+class DiscriminativeFrequencyNB(_DiscreteNBBase):
     """Naive Bayes with frequencies learned by discriminative frequency estimate.
 
     Naive Bayes counts how often each feature value occurs with each class,

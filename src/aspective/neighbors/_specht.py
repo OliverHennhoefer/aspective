@@ -23,10 +23,10 @@ def _base_scale(X):
 
 
 class _ParzenBase(BaseEstimator):
-    _parameter_constraints = {"sigma_grid": [tuple, list]}
+    _parameter_constraints = {"sigmas": [tuple, list]}
 
-    def __init__(self, sigma_grid=_SIGMA_GRID):
-        self.sigma_grid = sigma_grid
+    def __init__(self, sigmas=_SIGMA_GRID):
+        self.sigmas = sigmas
 
     def _log_kernel(self, D2, sigma):
         return -D2 / (2.0 * sigma**2)
@@ -38,10 +38,10 @@ class _ParzenBase(BaseEstimator):
         D2 = euclidean_distances(X, squared=True)
         np.fill_diagonal(D2, np.inf)  # leave each sample out of its own estimate
         losses = []
-        for f in self.sigma_grid:
+        for f in self.sigmas:
             losses.append(loss(self._log_kernel(D2, f * self.scale_)))
         self.loo_losses_ = np.array(losses)
-        self.sigma_ = self.sigma_grid[int(np.argmin(losses))] * self.scale_
+        self.sigma_ = self.sigmas[int(np.argmin(losses))] * self.scale_
         self._X = X
 
     def _test_log_kernel(self, X):
@@ -50,14 +50,14 @@ class _ParzenBase(BaseEstimator):
         return self._log_kernel(euclidean_distances(X, self._X, squared=True), self.sigma_)
 
 
-class ProbabilisticNNClassifier(ClassifierMixin, _ParzenBase):
+class PNNClassifier(ClassifierMixin, _ParzenBase):
     """Specht's probabilistic neural network: a Bayes rule on Parzen densities.
 
     The probabilistic neural network estimates each class density with a
     Gaussian kernel on every training sample of the class (Parzen windows)
     and picks the class of largest prior times density, which approaches the
     Bayes rule as samples grow. Its one parameter, the kernel width
-    ``sigma``, is chosen here from ``sigma_grid`` times the mean
+    ``sigma``, is chosen here from ``sigmas`` times the mean
     nearest-neighbour distance by leave-one-out accuracy, as Specht chose it
     by testing held-out samples.
 
@@ -66,14 +66,14 @@ class ProbabilisticNNClassifier(ClassifierMixin, _ParzenBase):
 
     Parameters
     ----------
-    sigma_grid : tuple of float, default=(0.125, ..., 8)
+    sigmas : tuple of float, default=(0.125, ..., 8)
         Candidate kernel widths, in mean nearest-neighbour distances.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
     sigma_ : float
-    loo_losses_ : ndarray of shape (len(sigma_grid),)
+    loo_losses_ : ndarray of shape (len(sigmas),)
         Leave-one-out error rate of each width.
 
     References
@@ -113,7 +113,7 @@ class ProbabilisticNNClassifier(ClassifierMixin, _ParzenBase):
         return self.classes_[np.argmax(proba, axis=1)]
 
 
-class GeneralRegressionNNRegressor(RegressorMixin, _ParzenBase):
+class GRNNRegressor(RegressorMixin, _ParzenBase):
     """Specht's general regression neural network: Gaussian kernel regression.
 
     The general regression neural network predicts the conditional mean of
@@ -121,20 +121,20 @@ class GeneralRegressionNNRegressor(RegressorMixin, _ParzenBase):
     Nadaraya-Watson estimate: a weighted mean of all training targets, each
     weighted by a Gaussian kernel of its distance to the query. Its one
     parameter, the kernel width ``sigma``, is chosen here from
-    ``sigma_grid`` times the mean nearest-neighbour distance by
+    ``sigmas`` times the mean nearest-neighbour distance by
     leave-one-out mean squared error, as Specht chose it by held-out error.
 
     Prefer it to k-NN regression for a smooth fit with one width to tune.
 
     Parameters
     ----------
-    sigma_grid : tuple of float, default=(0.125, ..., 8)
+    sigmas : tuple of float, default=(0.125, ..., 8)
         Candidate kernel widths, in mean nearest-neighbour distances.
 
     Attributes
     ----------
     sigma_ : float
-    loo_losses_ : ndarray of shape (len(sigma_grid),)
+    loo_losses_ : ndarray of shape (len(sigmas),)
         Leave-one-out mean squared error of each width.
 
     References

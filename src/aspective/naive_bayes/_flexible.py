@@ -10,7 +10,7 @@ from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 
-class FlexibleNaiveBayes(ClassifierMixin, BaseEstimator):
+class FlexibleNB(ClassifierMixin, BaseEstimator):
     """Naive Bayes with a kernel density estimate per feature and class.
 
     Gaussian naive Bayes models each feature within each class by a single

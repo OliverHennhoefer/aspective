@@ -40,13 +40,13 @@ regression.
 
 ::: aspective.linear_model.HorseshoeRegressor
 
-::: aspective.linear_model.BayesianLassoRegressor
+::: aspective.linear_model.BayesianLasso
 
 ::: aspective.linear_model.DantzigSelectorCV
 
-::: aspective.linear_model.HKBRidgeRegressor
+::: aspective.linear_model.HKBRidge
 
-::: aspective.linear_model.KibriaRidgeRegressor
+::: aspective.linear_model.KibriaRidge
 
 ::: aspective.linear_model.ELMRegressor
 
@@ -54,8 +54,8 @@ regression.
 
 ::: aspective.linear_model.AlmostUnbiasedLiuRegressor
 
-::: aspective.linear_model.IterativeHKBRidgeRegressor
+::: aspective.linear_model.IterativeHKBRidge
 
-::: aspective.linear_model.JackknifedRidgeRegressor
+::: aspective.linear_model.JackknifedRidge
 
-::: aspective.linear_model.LawlessWangRidgeRegressor
+::: aspective.linear_model.LawlessWangRidge

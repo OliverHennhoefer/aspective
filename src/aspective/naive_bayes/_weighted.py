@@ -328,7 +328,7 @@ class WANBIAClassifier(_DiscreteNBBase):
         return self._log_prior + L @ self.weights_
 
 
-class LocallyWeightedNBClassifier(_DiscreteNBBase):
+class LocallyWeightedNB(_DiscreteNBBase):
     """Locally weighted naive Bayes.
 
     Naive Bayes fits one global model, so its independence assumption must

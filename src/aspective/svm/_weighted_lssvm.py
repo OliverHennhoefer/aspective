@@ -16,7 +16,7 @@ def _hampel(r, c1, c2):
     return np.where(a <= c1, 1.0, np.where(a <= c2, (c2 - a) / (c2 - c1), 1e-4))
 
 
-class WeightedLSSVMRegressor(RegressorMixin, BaseEstimator):
+class WeightedLSSVR(RegressorMixin, BaseEstimator):
     """Weighted LS-SVM regression: one robust reweighting of an LS-SVM fit.
 
     LS-SVM regression is kernel ridge regression with an unpenalized bias:
@@ -26,7 +26,7 @@ class WeightedLSSVMRegressor(RegressorMixin, BaseEstimator):
     robustly as ``s = 1.483 MAD(e)``, and refit with each squared residual
     weighted by Hampel's weight of ``e_k / s``: 1 up to ``c1 = 2.5``,
     falling linearly to 0 at ``c2 = 3``, and ``1e-4`` beyond. The
-    regularization of the unweighted fit is chosen from ``C_grid`` by exact
+    regularization of the unweighted fit is chosen from ``Cs`` by exact
     leave-one-out mean squared error from one eigendecomposition of the
     kernel matrix, and reused for the weighted fit; the target is
     standardized internally.
@@ -38,7 +38,7 @@ class WeightedLSSVMRegressor(RegressorMixin, BaseEstimator):
     ----------
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``.
-    C_grid : tuple of float, default=11 values from 0.01 to 1000
+    Cs : tuple of float, default=11 values from 0.01 to 1000
     c1, c2 : float, default=2.5, 3.0
         Hampel weight cut-offs, in robust standard deviations.
 
@@ -59,14 +59,14 @@ class WeightedLSSVMRegressor(RegressorMixin, BaseEstimator):
 
     _parameter_constraints = {
         "gamma": [StrOptions({"scale"}), Interval(Real, 0, None, closed="neither")],
-        "C_grid": [tuple, list],
+        "Cs": [tuple, list],
         "c1": [Interval(Real, 0, None, closed="neither")],
         "c2": [Interval(Real, 0, None, closed="neither")],
     }
 
-    def __init__(self, gamma="scale", C_grid=_C_GRID, c1=2.5, c2=3.0):
+    def __init__(self, gamma="scale", Cs=_C_GRID, c1=2.5, c2=3.0):
         self.gamma = gamma
-        self.C_grid = C_grid
+        self.Cs = Cs
         self.c1 = c1
         self.c2 = c2
 
@@ -89,7 +89,7 @@ class WeightedLSSVMRegressor(RegressorMixin, BaseEstimator):
         lam = np.maximum(lam, 0.0)
         Qt1, Qtt, Q2 = Q.sum(axis=0), Q.T @ t, Q**2
         best = None
-        for C in self.C_grid:
+        for C in self.Cs:
             d = 1.0 / (lam + 1.0 / C)
             a1 = Q @ (d * Qt1)
             s = Qt1 @ (d * Qt1)

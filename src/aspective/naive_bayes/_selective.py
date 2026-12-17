@@ -130,7 +130,7 @@ _COMMON = {
 }
 
 
-class SelectiveNaiveBayes(_SelectedStructureNB):
+class SelectiveNB(_SelectedStructureNB):
     """Selective naive Bayes: naive Bayes on greedily selected features.
 
     Naive Bayes counts every feature as independent evidence, so redundant

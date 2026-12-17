@@ -13,7 +13,7 @@ from ._discrete import _DiscreteEncoderMixin
 from ._tan import _conditional_mutual_information
 
 
-class HiddenNaiveBayesClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
+class HiddenNB(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     """Hidden naive Bayes (HNB).
 
     Naive Bayes treats the features as independent given the class. HNB

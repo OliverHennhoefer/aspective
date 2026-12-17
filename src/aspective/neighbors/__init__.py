@@ -10,13 +10,13 @@ from ._knn_variants import (
     DistanceWeightedKNNClassifier,
     LocalMeanKNNClassifier,
     OptimallyWeightedNNClassifier,
-    PseudoNearestNeighborClassifier,
+    PseudoNNClassifier,
 )
 from ._lmkncn import LMKNCNClassifier
 from ._local_mean_variants import LMKHNCNClassifier, LMPNNClassifier
 from ._loess import LoessRegressor
 from ._mlm_khnn import MLMKHNNClassifier
-from ._specht import GeneralRegressionNNRegressor, ProbabilisticNNClassifier
+from ._specht import GRNNRegressor, PNNClassifier
 
 __all__ = [
     "AdaptiveKNNClassifier",
@@ -26,7 +26,7 @@ __all__ = [
     "DualWeightedKNNClassifier",
     "EditedNNClassifier",
     "FuzzyKNNClassifier",
-    "GeneralRegressionNNRegressor",
+    "GRNNRegressor",
     "HubnessFuzzyKNNClassifier",
     "KNCNClassifier",
     "LMKHNCNClassifier",
@@ -36,6 +36,6 @@ __all__ = [
     "LoessRegressor",
     "MLMKHNNClassifier",
     "OptimallyWeightedNNClassifier",
-    "ProbabilisticNNClassifier",
-    "PseudoNearestNeighborClassifier",
+    "PNNClassifier",
+    "PseudoNNClassifier",
 ]

@@ -60,7 +60,7 @@ class KernelFisherDiscriminant(ClassifierMixin, BaseEstimator):
     with ``M_c`` the class means of the kernel columns and ``N`` the
     within-class scatter of the expansion. The ridge ``mu`` keeps the
     problem well posed and is chosen, relative to the mean diagonal of
-    ``N``, from ``mu_grid`` by stratified 3-fold cross-validated accuracy.
+    ``N``, from ``mus`` by stratified 3-fold cross-validated accuracy.
     New points are classified by one-dimensional LDA on their projections,
     which also gives class probabilities.
 
@@ -74,7 +74,7 @@ class KernelFisherDiscriminant(ClassifierMixin, BaseEstimator):
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``, as in
         scikit-learn's SVC.
-    mu_grid : array-like, default=(1e-4, 1e-3, 1e-2, 1e-1, 1, 10)
+    mus : array-like, default=(1e-4, 1e-3, 1e-2, 1e-1, 1, 10)
         Candidate regularizations, as multiples of the mean diagonal of N.
     cv : int, default=3
 
@@ -94,13 +94,13 @@ class KernelFisherDiscriminant(ClassifierMixin, BaseEstimator):
 
     _parameter_constraints = {
         "gamma": [StrOptions({"scale"}), Interval(Real, 0, None, closed="neither")],
-        "mu_grid": ["array-like"],
+        "mus": ["array-like"],
         "cv": [Interval(Integral, 2, None, closed="left")],
     }
 
-    def __init__(self, gamma="scale", mu_grid=(1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0), cv=3):
+    def __init__(self, gamma="scale", mus=(1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0), cv=3):
         self.gamma = gamma
-        self.mu_grid = mu_grid
+        self.mus = mus
         self.cv = cv
 
     def __sklearn_tags__(self):
@@ -125,7 +125,7 @@ class KernelFisherDiscriminant(ClassifierMixin, BaseEstimator):
             self._gamma = 1.0 / (X.shape[1] * var) if var > 0 else 1.0
         else:
             self._gamma = float(self.gamma)
-        ratios = np.asarray(self.mu_grid, dtype=float)
+        ratios = np.asarray(self.mus, dtype=float)
         K = rbf_kernel(X, X, gamma=self._gamma)
         n_splits = min(self.cv, int(np.bincount(y01).min()))
         correct = np.zeros(len(ratios))

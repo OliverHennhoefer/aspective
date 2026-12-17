@@ -38,12 +38,12 @@ from aspective.linear_model import (
     AdaptiveElasticNetCV,
     AdaptiveLasso,
     AdaptiveLassoCV,
-    BayesianLassoRegressor,
+    BayesianLasso,
     Bolasso,
     CauchyLogisticRegression,
     DantzigSelectorCV,
     FirthLogisticRegression,
-    HKBRidgeRegressor,
+    HKBRidge,
     HorseshoeRegressor,
     L2BoostRegressor,
     LogFLogisticRegression,
@@ -61,17 +61,17 @@ from aspective.naive_bayes import (
     A2DEClassifier,
     AODEClassifier,
     ATANClassifier,
-    FlexibleNaiveBayes,
+    FlexibleNB,
     GainRatioWeightedNB,
-    HiddenNaiveBayesClassifier,
+    HiddenNB,
     KDBClassifier,
     LazyEliminationAODEClassifier,
-    LocallyWeightedNBClassifier,
+    LocallyWeightedNB,
     MDLDiscretizedNB,
     ModelAveragedNB,
     NBTreeClassifier,
     SelectiveKDBClassifier,
-    SelectiveNaiveBayes,
+    SelectiveNB,
     SuperParentTANClassifier,
     TANClassifier,
     WANBIAClassifier,
@@ -89,11 +89,11 @@ from aspective.neighbors import (
     LocalMeanKNNClassifier,
     LoessRegressor,
     OptimallyWeightedNNClassifier,
-    PseudoNearestNeighborClassifier,
+    PseudoNNClassifier,
 )
 from aspective.svm import (
+    LSSVC,
     KernelFisherDiscriminant,
-    LSSVMClassifier,
     RelevanceVectorRegressor,
 )
 from aspective.tree import (
@@ -499,17 +499,17 @@ def test_kdb_learns_a_dependency_naive_bayes_misses():
 
 def test_hnb_weights_are_a_mixture_and_capture_dependency():
     X, y = _xor_data()
-    model = HiddenNaiveBayesClassifier().fit(X, y)
+    model = HiddenNB().fit(X, y)
     np.testing.assert_allclose(model.weights_.sum(axis=1), 1.0)
     assert np.all(np.diag(model.weights_) == 0)
     assert model.weights_[0, 1] > 0.9 and model.weights_[1, 0] > 0.9
-    assert cross_val_score(HiddenNaiveBayesClassifier(), X, y, cv=5).mean() > 0.95
+    assert cross_val_score(HiddenNB(), X, y, cv=5).mean() > 0.95
 
 
 def test_hnb_single_feature_is_naive_bayes():
     X = np.array([[0], [1], [1], [0], [1], [2]])
     y = np.array([0, 1, 1, 0, 1, 0])
-    hnb = HiddenNaiveBayesClassifier().fit(X, y)
+    hnb = HiddenNB().fit(X, y)
     prior = (np.bincount(y) + 1) / (len(y) + 2)
     nb = CategoricalNB(alpha=1.0, min_categories=hnb.n_categories_, class_prior=prior).fit(X, y)
     np.testing.assert_allclose(hnb.predict_proba(X), nb.predict_proba(X))
@@ -524,7 +524,7 @@ def test_flexible_nb_handles_bimodal_features():
     X = np.r_[x0, x1][:, None]
     y = np.r_[np.zeros(300), np.ones(300)]
     assert cross_val_score(GaussianNB(), X, y, cv=5).mean() < 0.8
-    assert cross_val_score(FlexibleNaiveBayes(), X, y, cv=5).mean() > 0.95
+    assert cross_val_score(FlexibleNB(), X, y, cv=5).mean() > 0.95
 
 
 # --- DANN --------------------------------------------------------------------
@@ -999,7 +999,7 @@ def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
 # --- k-NN variants -----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("model", [LocalMeanKNNClassifier, PseudoNearestNeighborClassifier])
+@pytest.mark.parametrize("model", [LocalMeanKNNClassifier, PseudoNNClassifier])
 def test_per_class_rules_reduce_to_one_nearest_neighbour(model):
     from sklearn.neighbors import KNeighborsClassifier
 
@@ -1024,7 +1024,7 @@ def test_local_mean_knn_uses_class_means():
 def test_pseudo_nn_weights_distances_by_rank():
     X = np.array([[1.0], [3.0], [-1.6], [-2.0]])
     y = np.array([0, 0, 1, 1])
-    model = PseudoNearestNeighborClassifier(n_neighbors=2).fit(X, y)
+    model = PseudoNNClassifier(n_neighbors=2).fit(X, y)
     # Class 0: 1 + 3/2 = 2.5; class 1: 1.6 + 2/2 = 2.6.
     np.testing.assert_allclose(model._class_scores(np.array([[0.0]])), [[2.5, 2.6]])
     assert model.predict([[0.0]])[0] == 0
@@ -1122,7 +1122,7 @@ def test_locally_weighted_nb_matches_a_weighted_naive_bayes_by_hand():
     rng = np.random.default_rng(3)
     X = rng.integers(0, 3, size=(60, 3)).astype(float)
     y = rng.integers(0, 2, 60)
-    model = LocallyWeightedNBClassifier(n_neighbors=10).fit(X, y)
+    model = LocallyWeightedNB(n_neighbors=10).fit(X, y)
     q = X[:1]
     d = np.linalg.norm((X - q) / (X.max(axis=0) - X.min(axis=0)), axis=1)
     idx = np.argsort(d, kind="stable")[:10]
@@ -1264,7 +1264,7 @@ def test_rotboost_matches_adaboost_or_better():
 
 def test_selective_nb_drops_noise_features():
     X, y = _discrete()
-    model = SelectiveNaiveBayes().fit(X, y)
+    model = SelectiveNB().fit(X, y)
     assert {0, 1} <= set(model.selected_.tolist())
     assert model.score(X, y) >= CategoricalNB().fit(X, y).score(X, y) - 0.01
 
@@ -1371,12 +1371,12 @@ def test_horseshoe_shrinks_noise_and_keeps_large_effects():
 def test_lssvm_leave_one_out_matches_refits():
     X, y = make_classification(n_samples=40, n_features=4, random_state=3)
     C = 1.0
-    model = LSSVMClassifier(C_grid=(C,)).fit(X, y)
+    model = LSSVC(Cs=(C,)).fit(X, y)
     wrong = 0
     for i in range(len(X)):
         keep = np.arange(len(X)) != i
         # The closed form keeps the kernel width of the full data.
-        refit = LSSVMClassifier(gamma=model._gamma, C_grid=(C,)).fit(X[keep], y[keep])
+        refit = LSSVC(gamma=model._gamma, Cs=(C,)).fit(X[keep], y[keep])
         wrong += refit.predict(X[i : i + 1])[0] != y[i]
     assert model.loo_errors_[0] == pytest.approx(wrong / len(X))
 
@@ -1415,7 +1415,7 @@ def test_bayesian_lasso_recovers_a_sparse_signal():
     beta = np.zeros(10)
     beta[:3] = [3.0, -2.0, 1.5]
     y = X @ beta + rng.normal(size=200)
-    model = BayesianLassoRegressor(random_state=0).fit(X, y)
+    model = BayesianLasso(random_state=0).fit(X, y)
     np.testing.assert_allclose(model.coef_[:3], beta[:3], atol=0.3)
     assert np.abs(model.coef_[3:]).max() < 0.3
     assert abs(model.sigma_ - 1.0) < 0.2
@@ -1443,14 +1443,15 @@ def test_rulefit_captures_an_interaction_the_lasso_misses():
 
 def test_hkb_ridge_uses_the_closed_form_penalty():
     X, y = make_regression(n_samples=100, n_features=5, noise=10, random_state=0)
-    model = HKBRidgeRegressor().fit(X, y)
-    Z = (X - X.mean(axis=0)) / X.std(axis=0)
+    model = HKBRidge().fit(X, y)
+    scale = np.sqrt(100) * X.std(axis=0)  # unit length, as in the paper
+    Z = (X - X.mean(axis=0)) / scale
     yc = y - y.mean()
     ols = np.linalg.lstsq(Z, yc, rcond=None)[0]
     sigma2 = np.sum((yc - Z @ ols) ** 2) / (100 - 5 - 1)
     assert model.alpha_ == pytest.approx(5 * sigma2 / (ols @ ols))
     beta = np.linalg.solve(Z.T @ Z + model.alpha_ * np.eye(5), Z.T @ yc)
-    np.testing.assert_allclose(model.coef_ * X.std(axis=0), beta, rtol=1e-8)
+    np.testing.assert_allclose(model.coef_ * scale, beta, rtol=1e-8)
 
 
 def test_lmkncn_with_one_neighbour_is_1nn():
@@ -1507,5 +1508,5 @@ def test_kernel_fisher_discriminant_separates_rings():
     X = np.column_stack([radius * np.cos(angle), radius * np.sin(angle)])
     y = np.repeat([0, 1], 100)
     model = KernelFisherDiscriminant().fit(X, y)
-    assert model.mu_ in model.mu_grid
+    assert model.mu_ in model.mus
     assert (model.predict(X) == y).mean() > 0.95

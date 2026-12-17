@@ -142,7 +142,7 @@ class RotationForestClassifier(ClassifierMixin, BaseEstimator):
         X = validate_data(self, X, reset=False, dtype=np.float64)
         Z = (X - self._mean) / self._sd
         proba = np.zeros((len(X), len(self.classes_)))
-        for tree, R in zip(self.estimators_, self.rotations_):
+        for tree, R in zip(self.estimators_, self.rotations_, strict=True):
             proba[:, tree.classes_] += tree.predict_proba(Z @ R)
         return proba / len(self.estimators_)
 

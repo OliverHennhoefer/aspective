@@ -8,7 +8,7 @@ Nearest-neighbour methods that adapt the neighbourhood or the local fit.
 
 ::: aspective.neighbors.LocalMeanKNNClassifier
 
-::: aspective.neighbors.PseudoNearestNeighborClassifier
+::: aspective.neighbors.PseudoNNClassifier
 
 ::: aspective.neighbors.DistanceWeightedKNNClassifier
 
@@ -26,9 +26,9 @@ Nearest-neighbour methods that adapt the neighbourhood or the local fit.
 
 ::: aspective.neighbors.MLMKHNNClassifier
 
-::: aspective.neighbors.GeneralRegressionNNRegressor
+::: aspective.neighbors.GRNNRegressor
 
-::: aspective.neighbors.ProbabilisticNNClassifier
+::: aspective.neighbors.PNNClassifier
 
 ::: aspective.neighbors.DualWeightedKNNClassifier
 

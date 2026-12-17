@@ -15,13 +15,13 @@ _C_GRID = tuple(2.0 ** np.arange(-24, 26))
 class _ELMBase(BaseEstimator):
     _parameter_constraints = {
         "n_hidden": [Interval(Integral, 1, None, closed="left")],
-        "C_grid": [tuple, list],
+        "Cs": [tuple, list],
         "random_state": ["random_state"],
     }
 
-    def __init__(self, n_hidden=1000, C_grid=_C_GRID, random_state=None):
+    def __init__(self, n_hidden=1000, Cs=_C_GRID, random_state=None):
         self.n_hidden = n_hidden
-        self.C_grid = C_grid
+        self.Cs = Cs
         self.random_state = random_state
 
     def _hidden(self, X):
@@ -38,7 +38,7 @@ class _ELMBase(BaseEstimator):
         UtT = U.T @ T
         U2 = U**2
         best, losses = None, []
-        for C in self.C_grid:
+        for C in self.Cs:
             f = s**2 / (s**2 + 1.0 / C)
             fitted = U @ (f[:, None] * UtT)
             h = U2 @ f
@@ -78,14 +78,14 @@ class ELMRegressor(RegressorMixin, _ELMBase):
     Parameters
     ----------
     n_hidden : int, default=1000
-    C_grid : tuple of float, default=2^-24 ... 2^25
+    Cs : tuple of float, default=2^-24 ... 2^25
     random_state : int, RandomState instance or None, default=None
 
     Attributes
     ----------
     C_ : float
     coef_ : ndarray of shape (n_hidden, 1)
-    loo_losses_ : ndarray of shape (len(C_grid),)
+    loo_losses_ : ndarray of shape (len(Cs),)
 
     References
     ----------

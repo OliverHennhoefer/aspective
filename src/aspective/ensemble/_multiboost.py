@@ -128,7 +128,7 @@ class MultiBoostClassifier(ClassifierMixin, BaseEstimator):
         X = validate_data(self, X, reset=False)
         votes = np.zeros((len(X), len(self.classes_)))
         rows = np.arange(len(X))
-        for est, a in zip(self.estimators_, self.estimator_weights_):
+        for est, a in zip(self.estimators_, self.estimator_weights_, strict=True):
             votes[rows, est.predict(X)] += a
         return votes / self.estimator_weights_.sum()
 

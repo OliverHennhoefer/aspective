@@ -6,7 +6,7 @@ ones (AODE, WAODE, lazy-elimination AODE, A2DE, TAN, ATAN, SuperParent TAN,
 KDB, selective KDB, HNB, WANBIA, locally weighted, selective and gain-ratio weighted naive Bayes)
 treat every distinct value as a category, or
 cut continuous features into `n_bins` quantile bins; `NBTreeClassifier` cuts
-them by Fayyad and Irani's entropy method by default, and `FlexibleNaiveBayes`
+them by Fayyad and Irani's entropy method by default, and `FlexibleNB`
 keeps them continuous.
 
 ::: aspective.naive_bayes.AODEClassifier
@@ -21,17 +21,17 @@ keeps them continuous.
 
 ::: aspective.naive_bayes.WANBIAClassifier
 
-::: aspective.naive_bayes.LocallyWeightedNBClassifier
+::: aspective.naive_bayes.LocallyWeightedNB
 
 ::: aspective.naive_bayes.KDBClassifier
 
-::: aspective.naive_bayes.HiddenNaiveBayesClassifier
+::: aspective.naive_bayes.HiddenNB
 
 ::: aspective.naive_bayes.NBTreeClassifier
 
-::: aspective.naive_bayes.FlexibleNaiveBayes
+::: aspective.naive_bayes.FlexibleNB
 
-::: aspective.naive_bayes.SelectiveNaiveBayes
+::: aspective.naive_bayes.SelectiveNB
 
 ::: aspective.naive_bayes.SuperParentTANClassifier
 
@@ -45,6 +45,6 @@ keeps them continuous.
 
 ::: aspective.naive_bayes.MDLDiscretizedNB
 
-::: aspective.naive_bayes.DFENaiveBayes
+::: aspective.naive_bayes.DiscriminativeFrequencyNB
 
 ::: aspective.naive_bayes.TreeWeightedNB

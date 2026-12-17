@@ -9,7 +9,7 @@ from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 
-class BayesianLassoRegressor(RegressorMixin, BaseEstimator):
+class BayesianLasso(RegressorMixin, BaseEstimator):
     """Bayesian linear regression with Laplace priors, by Gibbs sampling.
 
     The lasso estimate is the posterior mode under independent Laplace

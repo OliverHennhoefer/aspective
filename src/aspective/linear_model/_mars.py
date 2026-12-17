@@ -139,7 +139,6 @@ class MARSRegressor(RegressorMixin, BaseEstimator):
                 parents[idx] = (col, norms, cy, np.vstack([proj, row]))
 
         add_parent(0)
-        rss = tss
         while len(terms) + 1 < max_terms + 1 and len(terms) < max_terms:
             best = None
             qy = np.array(Qy)
@@ -207,7 +206,6 @@ class MARSRegressor(RegressorMixin, BaseEstimator):
                 terms.append(term)
                 if len(term) < self.max_degree:
                     add_parent(len(terms) - 1)
-            rss = tss - float(np.sum(np.array(Qy[1:]) ** 2))
 
         self._prune(X, y, terms)
         return self

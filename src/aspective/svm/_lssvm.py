@@ -10,7 +10,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 _C_GRID = tuple(np.logspace(-2, 3, 11))
 
 
-class LSSVMClassifier(ClassifierMixin, BaseEstimator):
+class LSSVC(ClassifierMixin, BaseEstimator):
     """Least-squares SVM with the regularization chosen by exact leave-one-out.
 
     The SVM's hinge loss makes training a quadratic program and leaves C to
@@ -19,7 +19,7 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
     linear system ``[[0, 1'], [1, K + I / C]] [b; alpha] = [0; y]``. One
     eigendecomposition of the kernel matrix then gives the solution for
     every C, and the leave-one-out residuals in closed form (Cawley and
-    Talbot), so C is chosen from ``C_grid`` by exact leave-one-out error at
+    Talbot), so C is chosen from ``Cs`` by exact leave-one-out error at
     the cost of a single fit. More than two classes are handled one versus
     rest, sharing the decomposition.
 
@@ -33,7 +33,7 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``, as in
         :class:`sklearn.svm.SVC`.
-    C_grid : tuple of float, default=11 values from 0.01 to 1000
+    Cs : tuple of float, default=11 values from 0.01 to 1000
         Candidate regularization values.
 
     Attributes
@@ -41,7 +41,7 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
     classes_ : ndarray of shape (n_classes,)
     C_ : float
         Value chosen by leave-one-out error.
-    loo_errors_ : ndarray of shape (len(C_grid),)
+    loo_errors_ : ndarray of shape (len(Cs),)
     dual_coef_ : ndarray of shape (n_samples, n_outputs)
     intercept_ : ndarray of shape (n_outputs,)
 
@@ -56,12 +56,12 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
 
     _parameter_constraints = {
         "gamma": [StrOptions({"scale"}), float],
-        "C_grid": [tuple, list],
+        "Cs": [tuple, list],
     }
 
-    def __init__(self, gamma="scale", C_grid=_C_GRID):
+    def __init__(self, gamma="scale", Cs=_C_GRID):
         self.gamma = gamma
-        self.C_grid = C_grid
+        self.Cs = Cs
 
     def fit(self, X, y):
         self._validate_params()
@@ -83,7 +83,7 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
         Qt1, QtY, Q2 = Q.sum(axis=0), Q.T @ Y, Q**2
         best = None
         errors = []
-        for C in self.C_grid:
+        for C in self.Cs:
             d = 1.0 / (lam + 1.0 / C)
             a1 = Q @ (d * Qt1)  # A^-1 1
             aY = Q @ (d[:, None] * QtY)  # A^-1 Y

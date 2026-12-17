@@ -260,7 +260,7 @@ their reference packages' defaults and were removed (code at `156a1b5`):
 
 The sixth wave works through a shortlist of 30 further candidates in four
 batches. Batch A: the five k-NN classifiers pass against k-NN with the same
-5 neighbours (`LocalMeanKNNClassifier` and `PseudoNearestNeighborClassifier`
+5 neighbours (`LocalMeanKNNClassifier` and `PseudoNNClassifier`
 are significantly better), and `RBDADetector` passes against LOF. These
 failed at their papers' settings and were removed (code at `90c0152`):
 
@@ -272,7 +272,7 @@ failed at their papers' settings and were removed (code at `90c0152`):
 | `NOFDetector` | Huang, Zhu, Yang & Feng, Knowledge-Based Systems 2016 | inferior to LOF (median −0.020, worse on 27 of 46) |
 
 Batch B: four naive Bayes variants pass on the 68 classification datasets.
-`WANBIAClassifier` and `LocallyWeightedNBClassifier` are significantly
+`WANBIAClassifier` and `LocallyWeightedNB` are significantly
 better than naive Bayes, `ATANClassifier` than TAN, and `WAODEClassifier`
 is non-inferior to AODE. Penalized LDA failed and was removed (code at
 `27c3722`):
@@ -305,7 +305,7 @@ and were removed (code at `ea6e213`):
 Ten further candidates, found by a second, deeper search of the
 literature. On the 68 classification datasets, `FlexibleDiscriminantAnalysis`
 (FDA with additive MARS) is significantly better than LDA,
-`SelectiveNaiveBayes` than naive Bayes, `SelectiveKDBClassifier` than KDB
+`SelectiveNB` than naive Bayes, `SelectiveKDBClassifier` than KDB
 and `RotBoostClassifier` than AdaBoost; `SuperParentTANClassifier` is
 non-inferior to TAN, `LazyEliminationAODEClassifier` to AODE,
 `HHCARTClassifier` to tuned CART and `ForestRCClassifier` to a random
@@ -323,7 +323,7 @@ Ten more candidates. `KNCNClassifier` is significantly better than k-NN
 with the same 5 neighbours. `HubnessFuzzyKNNClassifier` is non-inferior to
 k-NN, `GainRatioWeightedNB` to naive Bayes, `ModestAdaBoostClassifier` to
 AdaBoost, `HorseshoeRegressor` to the lasso, `FastABODDetector` to LOF and
-`LSSVMClassifier` to an RBF SVM with tuned C. `RuleFitRegressor` is
+`LSSVC` to an RBF SVM with tuned C. `RuleFitRegressor` is
 significantly better than gradient boosting at scikit-learn's defaults.
 These failed at their papers' settings and were removed (code at
 `a23fca1`):
@@ -340,7 +340,7 @@ maximum-likelihood logistic regression (Brier score), and
 `KNNDistanceDetector` and `HBOSDetector` are significantly better than LOF.
 `ModelAveragedNB` is non-inferior to naive Bayes, `OrderedBaggingClassifier`
 to bagging with five times as many trees, and `DantzigSelectorCV` and
-`BayesianLassoRegressor` to the lasso.
+`BayesianLasso` to the lasso.
 These failed at their papers' settings and were removed (code at
 `fa4334a`):
 
@@ -356,7 +356,7 @@ Nine more candidates. `LMKNCNClassifier` is significantly better than k-NN,
 and `MDLDiscretizedNB` than naive Bayes with 5 quantile bins.
 `EditedNNClassifier` is non-inferior to 1-NN, `KernelFisherDiscriminant` to
 an RBF SVM with tuned C, `RandomProjectionEnsembleClassifier` to LDA,
-`HKBRidgeRegressor` to ridge regression with CV, and
+`HKBRidge` to ridge regression with CV, and
 `StackedTreesRegressor` to CART with a tuned leaf size.
 These failed at their papers' settings and were removed (code at
 `8f55c67`):
@@ -368,12 +368,12 @@ These failed at their papers' settings and were removed (code at
 
 ### Eleventh wave
 
-Ten more candidates. `DFENaiveBayes` is significantly better than naive
+Ten more candidates. `DiscriminativeFrequencyNB` is significantly better than naive
 Bayes on the same 10 bins, `MLMKHNNClassifier` than k-NN,
 `HellingerTreeClassifier` than an unpruned CART with Laplace leaves (ROC
-AUC), and `WeightedLSSVMRegressor` than an RBF SVR with tuned C.
+AUC), and `WeightedLSSVR` than an RBF SVR with tuned C.
 `FuzzySVC` is non-inferior to an RBF SVM with tuned C, `IvoteClassifier` to
-bagging, and `LawlessWangRidgeRegressor` and `KibriaRidgeRegressor` to
+bagging, and `LawlessWangRidge` and `KibriaRidge` to
 ridge regression with CV.
 These failed at their papers' settings and were removed (code at
 `b6b755a`):
@@ -385,12 +385,12 @@ These failed at their papers' settings and were removed (code at
 
 ### Twelfth wave
 
-Ten less common methods. `ProbabilisticNNClassifier` is significantly
+Ten less common methods. `PNNClassifier` is significantly
 better than k-NN with tuned k, and `ELMRegressor` than an RBF SVR with
 tuned C. `CenterBasedNNClassifier` is non-inferior to 1-NN,
 `DualWeightedKNNClassifier` to k-NN, `CascadeGeneralizationClassifier` to
 CART, `KSTreeClassifier` to an unpruned CART with Laplace leaves (ROC AUC),
-`GeneralRegressionNNRegressor` to k-NN regression with tuned k, and
+`GRNNRegressor` to k-NN regression with tuned k, and
 `LiuRegressor` to ridge regression with CV.
 These failed at their papers' settings and were removed (code at
 `1ed1c60`):
@@ -405,10 +405,10 @@ These failed at their papers' settings and were removed (code at
 Ten more candidates, mostly close variants of families already in the
 package. `LMKHNCNClassifier` is significantly better than k-NN,
 `TreeWeightedNB` than Gaussian naive Bayes, and
-`IterativeHKBRidgeRegressor` than ridge regression with CV.
+`IterativeHKBRidge` than ridge regression with CV.
 `LMPNNClassifier` is non-inferior to k-NN, `DKMTreeClassifier` to an
 unpruned entropy tree, `ProbabilityEstimationTreeClassifier` to CART with a
-tuned leaf size (ROC AUC), and `JackknifedRidgeRegressor` and
+tuned leaf size (ROC AUC), and `JackknifedRidge` and
 `AlmostUnbiasedLiuRegressor` to ridge regression with CV.
 These failed at their papers' settings and were removed (code at
 `6ac129d`):

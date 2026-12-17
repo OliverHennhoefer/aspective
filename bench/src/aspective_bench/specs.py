@@ -77,14 +77,14 @@ from aspective.ensemble import (
 )
 from aspective.linear_model import (
     AlmostUnbiasedLiuRegressor,
-    IterativeHKBRidgeRegressor,
-    JackknifedRidgeRegressor,
+    IterativeHKBRidge,
+    JackknifedRidge,
     ELMRegressor,
     LiuRegressor,
-    KibriaRidgeRegressor,
-    LawlessWangRidgeRegressor,
-    HKBRidgeRegressor,
-    BayesianLassoRegressor,
+    KibriaRidge,
+    LawlessWangRidge,
+    HKBRidge,
+    BayesianLasso,
     DantzigSelectorCV,
     LogFLogisticRegression,
     HorseshoeRegressor,
@@ -104,21 +104,21 @@ from aspective.linear_model import (
 )
 from aspective.naive_bayes import (
     TreeWeightedNB,
-    DFENaiveBayes,
+    DiscriminativeFrequencyNB,
     MDLDiscretizedNB,
     ModelAveragedNB,
     GainRatioWeightedNB,
     LazyEliminationAODEClassifier,
     SelectiveKDBClassifier,
-    SelectiveNaiveBayes,
+    SelectiveNB,
     SuperParentTANClassifier,
     A2DEClassifier,
     AODEClassifier,
     ATANClassifier,
-    FlexibleNaiveBayes,
-    HiddenNaiveBayesClassifier,
+    FlexibleNB,
+    HiddenNB,
     KDBClassifier,
-    LocallyWeightedNBClassifier,
+    LocallyWeightedNB,
     NBTreeClassifier,
     TANClassifier,
     WANBIAClassifier,
@@ -129,8 +129,8 @@ from aspective.neighbors import (
     LMPNNClassifier,
     CenterBasedNNClassifier,
     DualWeightedKNNClassifier,
-    GeneralRegressionNNRegressor,
-    ProbabilisticNNClassifier,
+    GRNNRegressor,
+    PNNClassifier,
     MLMKHNNClassifier,
     EditedNNClassifier,
     LMKNCNClassifier,
@@ -143,13 +143,13 @@ from aspective.neighbors import (
     LocalMeanKNNClassifier,
     LoessRegressor,
     OptimallyWeightedNNClassifier,
-    PseudoNearestNeighborClassifier,
+    PseudoNNClassifier,
 )
 from aspective.svm import (
     FuzzySVC,
-    WeightedLSSVMRegressor,
+    WeightedLSSVR,
     KernelFisherDiscriminant,
-    LSSVMClassifier,
+    LSSVC,
     RelevanceVectorRegressor,
 )
 from aspective.tree import (
@@ -390,7 +390,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="hnb",
-        candidate=("Hidden NB (5 bins)", lambda: HiddenNaiveBayesClassifier(n_bins=5)),
+        candidate=("Hidden NB (5 bins)", lambda: HiddenNB(n_bins=5)),
         predecessors=dict([NB_5_BINS]),
         references={"AODE (5 bins)": lambda: AODEClassifier(n_bins=5)},
         suite="pmlb-classification",
@@ -408,7 +408,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="flexible-nb",
-        candidate=("Flexible NB", FlexibleNaiveBayes),
+        candidate=("Flexible NB", FlexibleNB),
         predecessors={"Gaussian NB": GaussianNB},
         suite="pmlb-classification",
         metric="accuracy",
@@ -588,7 +588,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="pseudo-nn",
-        candidate=("Pseudo NN (k=5)", lambda: scaled(PseudoNearestNeighborClassifier(n_neighbors=5))),
+        candidate=("Pseudo NN (k=5)", lambda: scaled(PseudoNNClassifier(n_neighbors=5))),
         predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
         suite="pmlb-classification",
         metric="accuracy",
@@ -657,7 +657,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="lwnb",
-        candidate=("Locally weighted NB (5 bins)", lambda: LocallyWeightedNBClassifier(n_bins=5)),
+        candidate=("Locally weighted NB (5 bins)", lambda: LocallyWeightedNB(n_bins=5)),
         predecessors=dict([NB_5_BINS]),
         references={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
         suite="pmlb-classification",
@@ -781,7 +781,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="selective-nb",
-        candidate=("Selective NB (5 bins)", lambda: SelectiveNaiveBayes(n_bins=5)),
+        candidate=("Selective NB (5 bins)", lambda: SelectiveNB(n_bins=5)),
         predecessors=dict([NB_5_BINS]),
         suite="pmlb-classification",
         metric="accuracy",
@@ -890,7 +890,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="lssvm",
-        candidate=("LS-SVM (LOO C)", lambda: scaled(LSSVMClassifier())),
+        candidate=("LS-SVM (LOO C)", lambda: scaled(LSSVC())),
         predecessors={"SVM (RBF, tuned C)": lambda: GridSearchCV(
             scaled(SVC()), {"svc__C": SVM_C_GRID}, cv=3)},
         suite="pmlb-classification",
@@ -925,7 +925,7 @@ BENCHMARKS = [
         name="model-averaged-nb",
         candidate=("Model-averaged NB (5 bins)", lambda: ModelAveragedNB(n_bins=5)),
         predecessors=dict([NB_5_BINS]),
-        references={"Selective NB (5 bins)": lambda: SelectiveNaiveBayes(n_bins=5)},
+        references={"Selective NB (5 bins)": lambda: SelectiveNB(n_bins=5)},
         suite="pmlb-classification",
         metric="accuracy",
         notes="Both use the same 5-bin quantile discretization and Laplace smoothing; uniform "
@@ -933,7 +933,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="bayesian-lasso",
-        candidate=("Bayesian lasso (posterior mean)", lambda: scaled(BayesianLassoRegressor(random_state=0))),
+        candidate=("Bayesian lasso (posterior mean)", lambda: scaled(BayesianLasso(random_state=0))),
         predecessors=dict([LASSO_CV]),
         suite="pmlb-ctr23-regression",
         metric="r2",
@@ -1026,7 +1026,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="hkb-ridge",
-        candidate=("Ridge (HKB penalty)", HKBRidgeRegressor),
+        candidate=("Ridge (HKB penalty)", HKBRidge),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
         suite="pmlb-ctr23-regression",
         metric="r2",
@@ -1044,7 +1044,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="dfe-nb",
-        candidate=("DFE naive Bayes (10 bins)", lambda: DFENaiveBayes(n_bins=10)),
+        candidate=("DFE naive Bayes (10 bins)", lambda: DiscriminativeFrequencyNB(n_bins=10)),
         predecessors={"Naive Bayes (10 bins)": binned_nb_10},
         suite="pmlb-classification",
         metric="accuracy",
@@ -1083,9 +1083,9 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="lawless-wang-ridge",
-        candidate=("Ridge (Lawless-Wang penalty)", LawlessWangRidgeRegressor),
+        candidate=("Ridge (Lawless-Wang penalty)", LawlessWangRidge),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
-        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        references={"Ridge (HKB penalty)": HKBRidge},
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="The closed-form rule scales the features to unit length itself; RidgeCV at "
@@ -1093,9 +1093,9 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="kibria-ridge",
-        candidate=("Ridge (Kibria GM penalty)", KibriaRidgeRegressor),
+        candidate=("Ridge (Kibria GM penalty)", KibriaRidge),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
-        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        references={"Ridge (HKB penalty)": HKBRidge},
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="The closed-form rule scales the features to unit length itself; RidgeCV at "
@@ -1114,7 +1114,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="weighted-lssvm",
-        candidate=("Weighted LS-SVM (LOO C)", lambda: scaled(WeightedLSSVMRegressor())),
+        candidate=("Weighted LS-SVM (LOO C)", lambda: scaled(WeightedLSSVR())),
         predecessors={"SVR (tuned C)": tuned_svr},
         suite="pmlb-ctr23-regression",
         metric="r2",
@@ -1142,7 +1142,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="pnn",
-        candidate=("Probabilistic NN (LOO sigma)", lambda: scaled(ProbabilisticNNClassifier())),
+        candidate=("Probabilistic NN (LOO sigma)", lambda: scaled(PNNClassifier())),
         predecessors={"k-NN (tuned k)": knn_classification},
         suite="pmlb-classification",
         metric="accuracy",
@@ -1152,7 +1152,7 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="grnn",
-        candidate=("General regression NN (LOO sigma)", lambda: scaled(GeneralRegressionNNRegressor())),
+        candidate=("General regression NN (LOO sigma)", lambda: scaled(GRNNRegressor())),
         predecessors={"k-NN (tuned k)": knn_regression},
         suite="pmlb-ctr23-regression",
         metric="r2",
@@ -1185,7 +1185,7 @@ BENCHMARKS = [
         name="liu",
         candidate=("Liu estimator", LiuRegressor),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
-        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        references={"Ridge (HKB penalty)": HKBRidge},
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="The Liu estimator scales the features to unit length itself and estimates d in closed "
@@ -1223,18 +1223,18 @@ BENCHMARKS = [
     ),
     Benchmark(
         name="jackknifed-ridge",
-        candidate=("Jackknifed ridge (HKB k)", JackknifedRidgeRegressor),
+        candidate=("Jackknifed ridge (HKB k)", JackknifedRidge),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
-        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        references={"Ridge (HKB penalty)": HKBRidge},
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
     ),
     Benchmark(
         name="iterative-hkb-ridge",
-        candidate=("Ridge (iterated HKB penalty)", IterativeHKBRidgeRegressor),
+        candidate=("Ridge (iterated HKB penalty)", IterativeHKBRidge),
         predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
-        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        references={"Ridge (HKB penalty)": HKBRidge},
         suite="pmlb-ctr23-regression",
         metric="r2",
         notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",

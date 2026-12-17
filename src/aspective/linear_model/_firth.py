@@ -69,7 +69,9 @@ def _firth_newton(X, y, w, max_iter, tol, max_step, max_halfstep):
             break
     else:
         warnings.warn(
-            "Firth logistic regression did not converge; increase max_iter.", ConvergenceWarning
+            "Firth logistic regression did not converge; increase max_iter.",
+            ConvergenceWarning,
+            stacklevel=2,
         )
 
     info_inv = np.linalg.pinv(info, hermitian=True)

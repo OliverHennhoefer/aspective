@@ -98,7 +98,7 @@ class LocalMeanKNNClassifier(_PerClassBase):
         return out
 
 
-class PseudoNearestNeighborClassifier(_PerClassBase):
+class PseudoNNClassifier(_PerClassBase):
     """Pseudo nearest neighbour classifier.
 
     For each class, the query's k nearest neighbours in that class are

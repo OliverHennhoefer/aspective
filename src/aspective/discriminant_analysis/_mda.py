@@ -91,7 +91,7 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
     def _shared_covariance(self, X, y_idx, resp, means):
         n, p = X.shape
         cov = np.zeros((p, p))
-        for k, (r, mu) in enumerate(zip(resp, means)):
+        for k, (r, mu) in enumerate(zip(resp, means, strict=True)):
             Xk = X[y_idx == k]
             for s in range(len(mu)):
                 d = Xk - mu[s]
@@ -168,7 +168,7 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
     def _joint_log_likelihood(self, X):
         Z = (X - self._shift) / self._scale
         jll = np.empty((len(Z), len(self.classes_)))
-        for k, (mu, logw) in enumerate(zip(self._means_z, self._log_weights)):
+        for k, (mu, logw) in enumerate(zip(self._means_z, self._log_weights, strict=True)):
             jll[:, k] = logsumexp(self._component_log_density(Z, mu, self._chol) + logw, axis=1)
         return jll + np.log(self.priors_)
 

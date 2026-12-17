@@ -1,6 +1,6 @@
 """Additive model with P-splines (Hastie & Tibshirani, 1986; Eilers & Marx, 1996)."""
 
-from numbers import Integral, Real
+from numbers import Integral
 
 import numpy as np
 from scipy import linalg
