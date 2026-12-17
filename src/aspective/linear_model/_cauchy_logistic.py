@@ -41,7 +41,7 @@ class CauchyLogisticRegression(ClassifierMixin, BaseEstimator):
 
     Prefer it over maximum-likelihood or ridge logistic regression for
     small or sparse data, separation, and when you want a default with no
-    penalty to tune. :class:`FirthLogisticRegression` is the alternative
+    penalty to tune. [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] is the alternative
     that targets bias of the coefficients rather than a prior belief.
 
     Parameters

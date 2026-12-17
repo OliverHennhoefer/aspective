@@ -1,72 +1,69 @@
-# aspective
+---
+hide:
+  - navigation
+  - toc
+---
 
-**Peer-reviewed variants of classic estimators that never made it into
-scikit-learn, with the scikit-learn API.**
+# aspective { .asp-sr-only }
 
-Naive Bayes, LDA, k-NN, CART, random forests, AdaBoost, the lasso, logistic
-regression and Isolation Forest are the workhorses of applied machine
-learning. Over decades, the statistics and machine learning literature
-published variants of each that fix a known weakness, and compared them
-carefully with the original. Most of them never reached a mainstream Python
-library. aspective collects them.
+<div class="asp-hero" markdown>
 
-<div class="grid cards" markdown>
+![aspective](img/aspective.png)
 
--   :material-file-document-check-outline: **From the literature**
+<p class="asp-tagline">Variants of classic estimators from the literature, each benchmarked against the model it improves on, with the scikit-learn API.</p>
 
-    ---
-
-    Every estimator comes from a paper in a strong venue that compared it
-    with its vanilla version in a principled way, and its docstring cites
-    that paper and says when to prefer it.
-
--   :material-scale-balance: **Benchmark-gated**
-
-    ---
-
-    An estimator is only included if, on dozens of public datasets, it is
-    statistically non-inferior to the model it improves on. Candidates that
-    fail are removed, and the [benchmarks](benchmarks.md) say which.
-
--   :material-puzzle-check-outline: **Drop-in**
-
-    ---
-
-    Supervised estimators pass scikit-learn's `check_estimator`, so they
-    work with pipelines, grid search and cross-validation. Anomaly detectors
-    are genuine PyOD detectors when PyOD is installed.
-
--   :material-compass-outline: **Easy to choose**
-
-    ---
-
-    Start from the model you already use, and the
-    [guide](user_guide/choosing.md) lists its variants and when each helps.
+[Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
+[Choose an estimator](user_guide/choosing.md){ .md-button }
 
 </div>
 
-## A first example
+Naive Bayes, LDA, k-NN, CART, random forests, AdaBoost, the lasso, ridge,
+logistic regression and Isolation Forest are the workhorses of applied
+machine learning. The literature has published variants of each that fix a
+known weakness. aspective collects the ones that hold up.
+
+<div class="grid cards" markdown>
+
+-   **From the literature**
+
+    ---
+
+    Each estimator implements a peer-reviewed paper that compared it with
+    the vanilla model. Its docstring cites the paper and says when to use it.
+
+-   **Benchmark-gated**
+
+    ---
+
+    On dozens of public datasets, each estimator is statistically
+    non-inferior to its vanilla model. Those that fail are
+    [removed](models.md).
+
+-   **Drop-in**
+
+    ---
+
+    Supervised estimators pass `check_estimator`, so pipelines, grid search
+    and cross-validation work. Detectors follow PyOD's API.
+
+</div>
 
 ```python
 from sklearn.datasets import load_wine
-from sklearn.model_selection import GridSearchCV
-from aspective.discriminant_analysis import RegularizedDiscriminantAnalysis
+from sklearn.model_selection import cross_val_score
+from aspective.naive_bayes import AODEClassifier
 
 X, y = load_wine(return_X_y=True)
-search = GridSearchCV(
-    RegularizedDiscriminantAnalysis(),
-    {"lam": [0, 0.25, 0.5, 0.75, 1], "gamma": [0, 0.1, 0.5]},
-).fit(X, y)
-print(search.best_params_, search.best_score_)
+cross_val_score(AODEClassifier(n_bins=5), X, y).mean()
 ```
 
-`lam=0, gamma=0` is QDA and `lam=1, gamma=0` is LDA, so the grid search
-picks between them and everything in between.
-
-## Next steps
-
-- [Installation](installation.md)
-- [Quickstart](quickstart.md)
-- [Choosing an estimator](user_guide/choosing.md)
-- [Benchmarks](benchmarks.md)
-- [API reference](api/index.md)
+| Module | Variants of | Estimators |
+|---|---|---|
+| [`discriminant_analysis`](api/discriminant_analysis.md) | LDA, QDA | 3 |
+| [`naive_bayes`](api/naive_bayes.md) | Naive Bayes | 20 |
+| [`neighbors`](api/neighbors.md) | k-NN | 19 |
+| [`ensemble`](api/ensemble.md) | Random forests, bagging, AdaBoost | 17 |
+| [`tree`](api/tree.md) | CART | 8 |
+| [`svm`](api/svm.md) | SVM, SVR | 5 |
+| [`linear_model`](api/linear_model.md) | Ridge, lasso, logistic regression | 28 |
+| [`anomaly`](api/anomaly.md) | LOF, Isolation Forest | 7 |

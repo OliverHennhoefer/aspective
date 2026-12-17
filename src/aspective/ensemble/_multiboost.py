@@ -27,7 +27,7 @@ class MultiBoostClassifier(ClassifierMixin, BaseEstimator):
 
     The weights follow the multiclass SAMME rule (Zhu et al., 2009), so
     with a single committee and no restarts MultiBoost is
-    :class:`~sklearn.ensemble.AdaBoostClassifier`.
+    ``AdaBoostClassifier``.
 
     Parameters
     ----------

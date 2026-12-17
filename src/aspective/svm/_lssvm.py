@@ -1,13 +1,15 @@
 """Least-squares support vector machines (Suykens & Vandewalle, Neural Processing Letters 1999)."""
 
+from numbers import Integral
+
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.metrics.pairwise import rbf_kernel
-from sklearn.utils._param_validation import StrOptions
+from sklearn.utils._param_validation import Interval, StrOptions
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-_C_GRID = tuple(np.logspace(-2, 3, 11))
+from .._utils import _grid
 
 
 class LSSVC(ClassifierMixin, BaseEstimator):
@@ -32,9 +34,10 @@ class LSSVC(ClassifierMixin, BaseEstimator):
     ----------
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``, as in
-        :class:`sklearn.svm.SVC`.
-    Cs : tuple of float, default=11 values from 0.01 to 1000
-        Candidate regularization values.
+        ``sklearn.svm.SVC``.
+    Cs : int or array-like of float, default=11
+        Candidate regularization values, or how many to space log-uniformly
+        from 0.01 to 1000. The best by leave-one-out error is used.
 
     Attributes
     ----------
@@ -80,10 +83,10 @@ class LSSVC(ClassifierMixin, BaseEstimator):
 
     _parameter_constraints = {
         "gamma": [StrOptions({"scale"}), float],
-        "Cs": [tuple, list],
+        "Cs": [Interval(Integral, 1, None, closed="left"), "array-like"],
     }
 
-    def __init__(self, gamma="scale", Cs=_C_GRID):
+    def __init__(self, gamma="scale", Cs=11):
         self.gamma = gamma
         self.Cs = Cs
 
@@ -107,7 +110,7 @@ class LSSVC(ClassifierMixin, BaseEstimator):
         Qt1, QtY, Q2 = Q.sum(axis=0), Q.T @ Y, Q**2
         best = None
         errors = []
-        for C in self.Cs:
+        for C in _grid(self.Cs, -2, 3):
             d = 1.0 / (lam + 1.0 / C)
             a1 = Q @ (d * Qt1)  # A^-1 1
             aY = Q @ (d[:, None] * QtY)  # A^-1 Y

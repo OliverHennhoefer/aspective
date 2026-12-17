@@ -46,13 +46,13 @@ class RelaxedLasso(RegressorMixin, BaseEstimator):
     penalty ``phi * alpha``. ``phi=1`` is the lasso and ``phi=0`` is least
     squares on the lasso support.
 
-    Use :class:`RelaxedLassoCV` to choose ``alpha`` and ``phi`` by
+    Use [`RelaxedLassoCV`][aspective.linear_model.RelaxedLassoCV] to choose ``alpha`` and ``phi`` by
     cross-validation.
 
     Parameters
     ----------
     alpha : float, default=1.0
-        Selection penalty, as in :class:`sklearn.linear_model.Lasso`.
+        Selection penalty, as in ``sklearn.linear_model.Lasso``.
     phi : float in [0, 1], default=0.5
         Relaxation factor for the refit.
     fit_intercept : bool, default=True

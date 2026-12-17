@@ -9,17 +9,17 @@ from sklearn.utils import check_random_state
 from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-_C_GRID = tuple(2.0 ** np.arange(-24, 26))
+from .._utils import _grid
 
 
 class _ELMBase(BaseEstimator):
     _parameter_constraints = {
         "n_hidden": [Interval(Integral, 1, None, closed="left")],
-        "Cs": [tuple, list],
+        "Cs": [Interval(Integral, 1, None, closed="left"), "array-like"],
         "random_state": ["random_state"],
     }
 
-    def __init__(self, n_hidden=1000, Cs=_C_GRID, random_state=None):
+    def __init__(self, n_hidden=1000, Cs=50, random_state=None):
         self.n_hidden = n_hidden
         self.Cs = Cs
         self.random_state = random_state
@@ -38,7 +38,7 @@ class _ELMBase(BaseEstimator):
         UtT = U.T @ T
         U2 = U**2
         best, losses = None, []
-        for C in self.Cs:
+        for C in _grid(self.Cs, -24, 25, base=2.0):
             f = s**2 / (s**2 + 1.0 / C)
             fitted = U @ (f[:, None] * UtT)
             h = U2 @ f
@@ -79,8 +79,10 @@ class ELMRegressor(RegressorMixin, _ELMBase):
     ----------
     n_hidden : int, default=1000
         Number of random hidden units.
-    Cs : tuple of float, default=2^-24 ... 2^25
-        Candidate regularization parameters; the best by leave-one-out error is used.
+    Cs : int or array-like of float, default=50
+        Candidate regularization values, or how many to space log-uniformly
+        from 2^-24 to 2^25, as in the paper. The best by leave-one-out error
+        is used.
     random_state : int, RandomState instance or None, default=None
         Seed or random number generator for reproducible results.
 

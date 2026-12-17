@@ -30,7 +30,7 @@ class A2DEClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     lower error: it beat AODE, naive Bayes, TAN and KDB in zero-one loss on
     most of 62 UCI data sets, above all the larger ones.
 
-    Prefer A2DE over :class:`AODEClassifier` on data sets with thousands of
+    Prefer A2DE over [`AODEClassifier`][aspective.naive_bayes.AODEClassifier] on data sets with thousands of
     rows; on small ones its larger tables gain less. Prediction costs one
     pass over the training data per parent pair, so it grows with the
     square of the number of features.

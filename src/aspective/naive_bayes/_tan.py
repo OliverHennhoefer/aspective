@@ -44,7 +44,7 @@ class TANClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     is found in time quadratic in the number of features with no search.
 
     Prefer TAN over naive Bayes when features are correlated within classes.
-    :class:`AODEClassifier` averages over all one-parent structures instead of
+    [`AODEClassifier`][aspective.naive_bayes.AODEClassifier] averages over all one-parent structures instead of
     learning one; TAN is cheaper to predict with and gives one readable
     dependency tree (``parents_``).
 

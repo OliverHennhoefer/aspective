@@ -1,6 +1,6 @@
 """Weighted LS-SVM regression (Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002)."""
 
-from numbers import Real
+from numbers import Integral, Real
 
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin
@@ -8,7 +8,7 @@ from sklearn.metrics.pairwise import rbf_kernel
 from sklearn.utils._param_validation import Interval, StrOptions
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-from ._lssvm import _C_GRID
+from .._utils import _grid
 
 
 def _hampel(r, c1, c2):
@@ -38,8 +38,9 @@ class WeightedLSSVR(RegressorMixin, BaseEstimator):
     ----------
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``.
-    Cs : tuple of float, default=11 values from 0.01 to 1000
-        Candidate regularization parameters; the best by leave-one-out error is used.
+    Cs : int or array-like of float, default=11
+        Candidate regularization values, or how many to space log-uniformly
+        from 0.01 to 1000. The best by leave-one-out error is used.
     c1, c2 : float, default=2.5, 3.0
         Hampel weight cut-offs, in robust standard deviations.
 
@@ -83,12 +84,12 @@ class WeightedLSSVR(RegressorMixin, BaseEstimator):
 
     _parameter_constraints = {
         "gamma": [StrOptions({"scale"}), Interval(Real, 0, None, closed="neither")],
-        "Cs": [tuple, list],
+        "Cs": [Interval(Integral, 1, None, closed="left"), "array-like"],
         "c1": [Interval(Real, 0, None, closed="neither")],
         "c2": [Interval(Real, 0, None, closed="neither")],
     }
 
-    def __init__(self, gamma="scale", Cs=_C_GRID, c1=2.5, c2=3.0):
+    def __init__(self, gamma="scale", Cs=11, c1=2.5, c2=3.0):
         self.gamma = gamma
         self.Cs = Cs
         self.c1 = c1
@@ -113,7 +114,7 @@ class WeightedLSSVR(RegressorMixin, BaseEstimator):
         lam = np.maximum(lam, 0.0)
         Qt1, Qtt, Q2 = Q.sum(axis=0), Q.T @ t, Q**2
         best = None
-        for C in self.Cs:
+        for C in _grid(self.Cs, -2, 3):
             d = 1.0 / (lam + 1.0 / C)
             a1 = Q @ (d * Qt1)
             s = Qt1 @ (d * Qt1)

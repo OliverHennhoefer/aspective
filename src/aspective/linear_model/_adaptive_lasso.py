@@ -55,12 +55,12 @@ class AdaptiveLasso(_AdaptiveLassoMixin, RegressorMixin, BaseEstimator):
     with probability tending to one and estimates them as efficiently as if
     the true model were known. It is solved as a lasso on rescaled inputs.
 
-    Use :class:`AdaptiveLassoCV` to choose ``alpha`` and ``gamma``.
+    Use [`AdaptiveLassoCV`][aspective.linear_model.AdaptiveLassoCV] to choose ``alpha`` and ``gamma``.
 
     Parameters
     ----------
     alpha : float, default=1.0
-        Penalty, as in :class:`sklearn.linear_model.Lasso`.
+        Penalty, as in ``sklearn.linear_model.Lasso``.
     gamma : float, default=1.0
         Exponent of the adaptive weights.
     initial : {"ridge", "ols"}, default="ridge"

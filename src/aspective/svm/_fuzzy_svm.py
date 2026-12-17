@@ -25,7 +25,7 @@ class FuzzySVC(ClassifierMixin, BaseEstimator):
     with ``r_c`` the largest such distance in the class and ``delta`` a
     small constant that keeps every membership positive. The problem is the
     SVM dual with per-sample bounds ``0 <= alpha_i <= s_i C``, solved here by
-    :class:`sklearn.svm.SVC` with ``sample_weight = s_i``.
+    ``sklearn.svm.SVC`` with ``sample_weight = s_i``.
 
     Prefer it to an SVM when the training data contain outliers or label
     noise far from the class centres.
@@ -35,7 +35,7 @@ class FuzzySVC(ClassifierMixin, BaseEstimator):
     C : float, default=1.0
         Regularization parameter of the SVM.
     gamma : {"scale", "auto"} or float, default="scale"
-        RBF kernel width, as in :class:`sklearn.svm.SVC`.
+        RBF kernel width, as in ``sklearn.svm.SVC``.
     delta : float, default=1e-3
         Added to each class radius, relative to the radius.
 

@@ -27,7 +27,7 @@ class FlexibleNB(ClassifierMixin, BaseEstimator):
     that scale as in the paper (``bandwidth="john-langley"``), or
     Silverman's rule per feature and class (``bandwidth="silverman"``).
 
-    Prefer it over :class:`~sklearn.naive_bayes.GaussianNB` when features
+    Prefer it over ``GaussianNB`` when features
     are far from normal. Prediction costs one pass over the training data
     per query, like a nearest-neighbour method.
 

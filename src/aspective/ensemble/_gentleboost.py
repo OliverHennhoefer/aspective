@@ -26,12 +26,12 @@ class GentleAdaBoostClassifier(ClassifierMixin, BaseEstimator):
     single round can dominate. The paper found it as accurate as Discrete
     and Real AdaBoost or better, and numerically the most stable of them.
 
-    Prefer it over :class:`sklearn.ensemble.AdaBoostClassifier` with the
+    Prefer it over ``sklearn.ensemble.AdaBoostClassifier`` with the
     same trees when you want bounded, stable steps, for example with deep
     trees whose nearly pure leaves make Real AdaBoost's steps explode, or a
     score ``F`` that estimates half the log-odds. It is binary, like the
     paper's algorithm; wrap it in
-    :class:`~sklearn.multiclass.OneVsRestClassifier` for more classes.
+    ``OneVsRestClassifier`` for more classes.
 
     Parameters
     ----------

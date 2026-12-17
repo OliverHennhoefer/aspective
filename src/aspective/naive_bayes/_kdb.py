@@ -45,9 +45,9 @@ class KDBClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     found KDB with ``k=1`` or ``2`` among the most accurate Bayesian network
     classifiers on large data.
 
-    Prefer KDB over naive Bayes and :class:`TANClassifier` when there is
+    Prefer KDB over naive Bayes and [`TANClassifier`][aspective.naive_bayes.TANClassifier] when there is
     enough data to estimate the larger tables: with ``k=2`` every feature
-    has a table over the class and two parents. :class:`AODEClassifier`
+    has a table over the class and two parents. [`AODEClassifier`][aspective.naive_bayes.AODEClassifier]
     is the safer choice on small data sets.
 
     KDB works on discrete features. Set ``n_bins`` to discretize continuous

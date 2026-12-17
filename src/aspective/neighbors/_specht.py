@@ -1,13 +1,16 @@
 """Specht's probabilistic (1990) and general regression (1991) neural networks."""
 
+from numbers import Integral
+
 import numpy as np
 from scipy.special import logsumexp
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 from sklearn.metrics.pairwise import euclidean_distances
+from sklearn.utils._param_validation import Interval
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-_SIGMA_GRID = (0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
+from .._utils import _grid
 
 
 def _base_scale(X):
@@ -23,9 +26,9 @@ def _base_scale(X):
 
 
 class _ParzenBase(BaseEstimator):
-    _parameter_constraints = {"sigmas": [tuple, list]}
+    _parameter_constraints = {"sigmas": [Interval(Integral, 1, None, closed="left"), "array-like"]}
 
-    def __init__(self, sigmas=_SIGMA_GRID):
+    def __init__(self, sigmas=7):
         self.sigmas = sigmas
 
     def _log_kernel(self, D2, sigma):
@@ -38,10 +41,11 @@ class _ParzenBase(BaseEstimator):
         D2 = euclidean_distances(X, squared=True)
         np.fill_diagonal(D2, np.inf)  # leave each sample out of its own estimate
         losses = []
-        for f in self.sigmas:
+        sigmas = _grid(self.sigmas, -3, 3, base=2.0)
+        for f in sigmas:
             losses.append(loss(self._log_kernel(D2, f * self.scale_)))
         self.loo_losses_ = np.array(losses)
-        self.sigma_ = self.sigmas[int(np.argmin(losses))] * self.scale_
+        self.sigma_ = sigmas[int(np.argmin(losses))] * self.scale_
         self._X = X
 
     def _test_log_kernel(self, X):
@@ -66,8 +70,9 @@ class PNNClassifier(ClassifierMixin, _ParzenBase):
 
     Parameters
     ----------
-    sigmas : tuple of float, default=(0.125, ..., 8)
-        Candidate kernel widths, in mean nearest-neighbour distances.
+    sigmas : int or array-like of float, default=7
+        Candidate kernel widths, in mean nearest-neighbour distances, or how
+        many to space log-uniformly from 1/8 to 8.
 
     Attributes
     ----------
@@ -150,8 +155,9 @@ class GRNNRegressor(RegressorMixin, _ParzenBase):
 
     Parameters
     ----------
-    sigmas : tuple of float, default=(0.125, ..., 8)
-        Candidate kernel widths, in mean nearest-neighbour distances.
+    sigmas : int or array-like of float, default=7
+        Candidate kernel widths, in mean nearest-neighbour distances, or how
+        many to space log-uniformly from 1/8 to 8.
 
     Attributes
     ----------

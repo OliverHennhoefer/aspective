@@ -472,7 +472,7 @@ class AlmostUnbiasedLiuRegressor(_CanonicalShrinkage):
                       / sum (sigma^2 + lam_i alpha_i^2) / (lam_i (lam_i + 1)^4) )
 
     estimated from the least-squares fit and clipped to [0, 1], the range in
-    which the estimator is defined, as for :class:`LiuRegressor`.
+    which the estimator is defined, as for [`LiuRegressor`][aspective.linear_model.LiuRegressor].
 
     Prefer it to cross-validated ridge regression for a closed-form, nearly
     unbiased shrinkage of collinear features.

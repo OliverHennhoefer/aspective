@@ -184,7 +184,7 @@ class RelevanceVectorRegressor(RegressorMixin, BaseEstimator):
     sequential algorithm, which starts from one kernel and adds, re-weights
     or deletes one at a time, so it never inverts an ``n x n`` matrix.
 
-    Prefer it over :class:`sklearn.svm.SVR` when you want a sparse kernel
+    Prefer it over ``sklearn.svm.SVR`` when you want a sparse kernel
     model without tuning ``C`` and ``epsilon``, or predictive uncertainty.
     The kernel width still matters; the default is scikit-learn's
     ``gamma="scale"``.

@@ -57,7 +57,7 @@ class TreeWeightedNB(ClassifierMixin, BaseEstimator):
         Fraction of the training data in each bag.
     var_smoothing : float, default=1e-9
         Share of the largest feature variance added to every variance, as in
-        :class:`sklearn.naive_bayes.GaussianNB`.
+        ``sklearn.naive_bayes.GaussianNB``.
     random_state : int, RandomState instance or None, default=None
         Seed or random number generator for reproducible results.
 

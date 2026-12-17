@@ -32,7 +32,7 @@ class HiddenNB(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
 
     Prefer HNB over naive Bayes when features are correlated within
     classes and you want one model, not an average, with the same table
-    sizes as :class:`AODEClassifier`. With one feature it is naive Bayes.
+    sizes as [`AODEClassifier`][aspective.naive_bayes.AODEClassifier]. With one feature it is naive Bayes.
 
     HNB works on discrete features. Set ``n_bins`` to discretize continuous
     features into quantile bins; with ``n_bins=None`` every distinct value is

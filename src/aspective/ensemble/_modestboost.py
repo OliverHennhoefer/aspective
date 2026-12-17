@@ -27,7 +27,7 @@ class ModestAdaBoostClassifier(ClassifierMixin, BaseEstimator):
 
     Prefer it to AdaBoost when the labels are noisy and boosting overfits.
     It is binary, like the paper's algorithm; wrap it in
-    :class:`~sklearn.multiclass.OneVsRestClassifier` for more classes.
+    ``OneVsRestClassifier`` for more classes.
 
     Parameters
     ----------

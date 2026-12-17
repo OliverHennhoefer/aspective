@@ -26,7 +26,7 @@ class Bolasso(RegressorMixin, BaseEstimator):
     ----------
     alpha : float or None, default=None
         Lasso penalty used on every replicate. When None it is chosen once on
-        the full data by :class:`sklearn.linear_model.LassoCV`.
+        the full data by ``sklearn.linear_model.LassoCV``.
     n_bootstrap : int, default=128
         Number of bootstrap replicates (Bach used 128).
     threshold : float in (0, 1], default=1.0

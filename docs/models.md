@@ -125,7 +125,7 @@ and the committed benchmark results; do not edit by hand.
 | `KernelFisherDiscriminant` | classification | Mika, Rätsch, Weston, Schölkopf & Müller, NNSP 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy -0.000, 31 datasets) |
 | `MDLDiscretizedNB` | classification | Fayyad & Irani, IJCAI 1993; Dougherty, Kohavi & Sahami, ICML 1995 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.019, 68 datasets) |
 | `EditedNNClassifier` | classification | Wilson, IEEE TSMC 1972 | 1-NN | non-inferior vs 1-NN (median accuracy -0.001, 68 datasets) |
-| `HKBRidge` | regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `HKBRidge` | regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 | Ridge regression | superior vs RidgeCV (median R² +0.000, 52 datasets) |
 | `LMKNCNClassifier` | classification | Gou, Yi, Du & Xiong, The Computer Journal 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.011, 68 datasets) |
 | `RSHashDetector` | anomaly detection | Sathe & Aggarwal, ICDM 2016 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `LeSiNNDetector` | anomaly detection | Pang, Ting & Albrecht, ICDM Workshops 2015 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
