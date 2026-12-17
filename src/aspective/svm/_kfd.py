@@ -77,19 +77,42 @@ class KernelFisherDiscriminant(ClassifierMixin, BaseEstimator):
     mus : array-like, default=(1e-4, 1e-3, 1e-2, 1e-1, 1, 10)
         Candidate regularizations, as multiples of the mean diagonal of N.
     cv : int, default=3
+        Number of cross-validation folds.
 
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     mu_ : float
         Selected multiple of the mean diagonal of N.
     dual_coef_ : ndarray of shape (n_samples,)
+        Coefficients of the discriminant in the kernel expansion.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVC : The vanilla model it is benchmarked against.
 
     References
     ----------
     S. Mika, G. Rätsch, J. Weston, B. Schölkopf and K.-R. Müller. Fisher
     discriminant analysis with kernels. In Neural Networks for Signal
     Processing IX (NNSP), pages 41-48, 1999.
+
+    Examples
+    --------
+    >>> from aspective.svm import KernelFisherDiscriminant
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = KernelFisherDiscriminant().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.93
     """
 
     _parameter_constraints = {

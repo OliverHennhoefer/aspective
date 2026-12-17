@@ -1,6 +1,6 @@
 {
  "name": "mcp",
- "fingerprint": "e55cb92420c43f41",
+ "fingerprint": "8e5e6e52b2d426cb",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

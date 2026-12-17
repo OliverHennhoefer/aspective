@@ -39,11 +39,24 @@ class LSSVC(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     C_ : float
         Value chosen by leave-one-out error.
     loo_errors_ : ndarray of shape (len(Cs),)
+        Leave-one-out error rate of each ``C``.
     dual_coef_ : ndarray of shape (n_samples, n_outputs)
+        Coefficients of the kernel expansion.
     intercept_ : ndarray of shape (n_outputs,)
+        Independent term of the linear model.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVC : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -52,6 +65,17 @@ class LSSVC(ClassifierMixin, BaseEstimator):
     G. C. Cawley and N. L. C. Talbot. Fast exact leave-one-out
     cross-validation of sparse least-squares support vector machines.
     Neural Networks, 17(10):1467-1475, 2004.
+
+    Examples
+    --------
+    >>> from aspective.svm import LSSVC
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LSSVC().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = {

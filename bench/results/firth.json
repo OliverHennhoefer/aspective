@@ -1,6 +1,6 @@
 {
  "name": "firth",
- "fingerprint": "062b5c16583b6e6f",
+ "fingerprint": "6d64c6d16d80c17c",
  "quick": false,
  "suite": "pmlb-binary",
  "metric": "brier",

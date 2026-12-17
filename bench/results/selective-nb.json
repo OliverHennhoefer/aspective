@@ -1,6 +1,6 @@
 {
  "name": "selective-nb",
- "fingerprint": "8a1a464fcd43aa3d",
+ "fingerprint": "1bee1e78181ae3b1",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "Selective NB (5 bins)": "SelectiveNaiveBayes(n_bins=5)",
+  "Selective NB (5 bins)": "SelectiveNB(n_bins=5)",
   "Naive Bayes (5 bins)": "Pipeline(steps=[('kbinsdiscretizer', KBinsDiscretizer(encode='ordinal')), ('categoricalnb', CategoricalNB(min_categories=5))])"
  },
  "datasets": [

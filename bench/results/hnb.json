@@ -1,6 +1,6 @@
 {
  "name": "hnb",
- "fingerprint": "b52ba76ad12d882d",
+ "fingerprint": "5a8c0e626a763a5d",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -23,7 +23,7 @@
   "AODE (5 bins)"
  ],
  "models": {
-  "Hidden NB (5 bins)": "HiddenNaiveBayesClassifier(n_bins=5)",
+  "Hidden NB (5 bins)": "HiddenNB(n_bins=5)",
   "Naive Bayes (5 bins)": "Pipeline(steps=[('kbinsdiscretizer', KBinsDiscretizer(encode='ordinal')), ('categoricalnb', CategoricalNB(min_categories=5))])",
   "AODE (5 bins)": "AODEClassifier(n_bins=5)"
  },

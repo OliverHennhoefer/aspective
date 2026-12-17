@@ -1,6 +1,6 @@
 {
  "name": "atan",
- "fingerprint": "6e14d0d90a242bae",
+ "fingerprint": "ae1f2ce6fd2d245f",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

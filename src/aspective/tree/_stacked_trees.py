@@ -33,8 +33,11 @@ class StackedTreesRegressor(RegressorMixin, BaseEstimator):
     Parameters
     ----------
     max_subtrees : int, default=30
+        Maximum number of pruned subtrees that are stacked.
     cv : int, default=10
+        Number of cross-validation folds.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
@@ -44,10 +47,30 @@ class StackedTreesRegressor(RegressorMixin, BaseEstimator):
         Nonnegative stacking weights.
     estimators_ : list of DecisionTreeRegressor
         Subtrees with a nonzero weight.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.tree.DecisionTreeRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Breiman. Stacked Regressions. Machine Learning, 24(1):49-64, 1996.
+
+    Examples
+    --------
+    >>> from aspective.tree import StackedTreesRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = StackedTreesRegressor(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([217.4,  88.7])
+    >>> round(reg.score(X, y), 2)
+    0.6
     """
 
     _parameter_constraints = {

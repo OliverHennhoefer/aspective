@@ -45,13 +45,35 @@ class GentleAdaBoostClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     estimators_ : list of DecisionTreeRegressor
+        The fitted ensemble members.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.AdaBoostClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Friedman, T. Hastie and R. Tibshirani. Additive Logistic Regression:
     A Statistical View of Boosting. The Annals of Statistics,
     28(2):337-407, 2000 (Algorithm 4).
+
+    Examples
+    --------
+    >>> from aspective.ensemble import GentleAdaBoostClassifier
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = GentleAdaBoostClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

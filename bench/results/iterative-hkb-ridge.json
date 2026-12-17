@@ -1,6 +1,6 @@
 {
  "name": "iterative-hkb-ridge",
- "fingerprint": "0d9fa21a027ce23f",
+ "fingerprint": "7d98f1ad14f16995",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",
@@ -23,9 +23,9 @@
   "Ridge (HKB penalty)"
  ],
  "models": {
-  "Ridge (iterated HKB penalty)": "IterativeHKBRidgeRegressor()",
+  "Ridge (iterated HKB penalty)": "IterativeHKBRidge()",
   "RidgeCV": "Pipeline(steps=[('standardscaler', StandardScaler()), ('ridgecv', RidgeCV())])",
-  "Ridge (HKB penalty)": "HKBRidgeRegressor()"
+  "Ridge (HKB penalty)": "HKBRidge()"
  },
  "datasets": [
   "1027_ESL",

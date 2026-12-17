@@ -78,20 +78,46 @@ class ELMRegressor(RegressorMixin, _ELMBase):
     Parameters
     ----------
     n_hidden : int, default=1000
+        Number of random hidden units.
     Cs : tuple of float, default=2^-24 ... 2^25
+        Candidate regularization parameters; the best by leave-one-out error is used.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     C_ : float
+        The chosen regularization parameter.
     coef_ : ndarray of shape (n_hidden, 1)
+        Coefficients of the features, on their original scale.
     loo_losses_ : ndarray of shape (len(Cs),)
+        Leave-one-out mean squared error of each ``C``.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVR : The vanilla model it is benchmarked against.
 
     References
     ----------
     G.-B. Huang, H. Zhou, X. Ding and R. Zhang. Extreme Learning Machine for
     Regression and Multiclass Classification. IEEE Transactions on Systems,
     Man, and Cybernetics, Part B, 42(2):513-529, 2012.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import ELMRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = ELMRegressor(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([207.8,  73.3])
+    >>> round(reg.score(X, y), 2)
+    0.55
     """
 
     def fit(self, X, y):

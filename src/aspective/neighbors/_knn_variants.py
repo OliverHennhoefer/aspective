@@ -83,11 +83,32 @@ class LocalMeanKNNClassifier(_PerClassBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     Y. Mitani and Y. Hamamoto. A local mean-based nonparametric classifier.
     Pattern Recognition Letters, 27(10):1151-1159, 2006.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import LocalMeanKNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LocalMeanKNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     def _class_scores(self, X):
@@ -122,11 +143,32 @@ class PseudoNNClassifier(_PerClassBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     Y. Zeng, Y. Yang and L. Zhao. Pseudo nearest neighbor rule for pattern
     classification. Expert Systems with Applications, 36(2):3587-3595, 2009.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import PseudoNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = PseudoNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def _class_scores(self, X):
@@ -152,15 +194,37 @@ class DistanceWeightedKNNClassifier(_KNNBase):
     Parameters
     ----------
     n_neighbors : int, default=5
+        Number of nearest neighbours.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     S. A. Dudani. The Distance-Weighted k-Nearest-Neighbor Rule. IEEE
     Transactions on Systems, Man, and Cybernetics, 6(4):325-327, 1976.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import DistanceWeightedKNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = DistanceWeightedKNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def fit(self, X, y):
@@ -198,17 +262,40 @@ class AdaptiveKNNClassifier(_KNNBase):
     Parameters
     ----------
     n_neighbors : int, default=5
+        Number of nearest neighbours.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     radii_ : ndarray of shape (n_samples,)
+        Distance from each training sample to its nearest sample of another class.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Wang, P. Neskovic and L. N. Cooper. Improving nearest neighbor rule
     with a simple adaptive distance measure. Pattern Recognition Letters,
     28(2):207-213, 2007.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import AdaptiveKNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = AdaptiveKNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.98
     """
 
     def fit(self, X, y):
@@ -270,12 +357,34 @@ class OptimallyWeightedNNClassifier(_KNNBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     weights_ : ndarray of shape (k*,)
+        Weights of the ``k*`` nearest neighbours, nearest first.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     R. J. Samworth. Optimal weighted nearest neighbour classifiers. The
     Annals of Statistics, 40(5):2733-2763, 2012.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import OptimallyWeightedNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = OptimallyWeightedNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     def fit(self, X, y):

@@ -1,6 +1,6 @@
 {
  "name": "dfe-nb",
- "fingerprint": "98013b03983deb90",
+ "fingerprint": "0e1aeff99d1ab698",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "DFE naive Bayes (10 bins)": "DFENaiveBayes()",
+  "DFE naive Bayes (10 bins)": "DiscriminativeFrequencyNB()",
   "Naive Bayes (10 bins)": "Pipeline(steps=[('kbinsdiscretizer', KBinsDiscretizer(encode='ordinal', n_bins=10)), ('categoricalnb', CategoricalNB(min_categories=10))])"
  },
  "datasets": [

@@ -1,6 +1,6 @@
 {
  "name": "mars",
- "fingerprint": "8635baa2f326fe91",
+ "fingerprint": "e8f5c827894aed00",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

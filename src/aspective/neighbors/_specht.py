@@ -72,14 +72,36 @@ class PNNClassifier(ClassifierMixin, _ParzenBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     sigma_ : float
+        The chosen kernel width.
     loo_losses_ : ndarray of shape (len(sigmas),)
         Leave-one-out error rate of each width.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     D. F. Specht. Probabilistic Neural Networks. Neural Networks,
     3(1):109-118, 1990.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import PNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = PNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def fit(self, X, y):
@@ -134,13 +156,34 @@ class GRNNRegressor(RegressorMixin, _ParzenBase):
     Attributes
     ----------
     sigma_ : float
+        The chosen kernel width.
     loo_losses_ : ndarray of shape (len(sigmas),)
         Leave-one-out mean squared error of each width.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
     D. F. Specht. A General Regression Neural Network. IEEE Transactions on
     Neural Networks, 2(6):568-576, 1991.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import GRNNRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = GRNNRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([179.5,  92.3])
+    >>> round(reg.score(X, y), 2)
+    0.62
     """
 
     def fit(self, X, y):

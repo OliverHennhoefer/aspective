@@ -38,15 +38,37 @@ class FlexibleDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     priors_ : ndarray of shape (n_classes,)
+        Class prior probabilities.
     eigenvalues_ : ndarray of shape (n_components,)
         Squared canonical correlations ``a^2`` of the discriminant variables.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.discriminant_analysis.LinearDiscriminantAnalysis : The vanilla model it is benchmarked against.
 
     References
     ----------
     T. Hastie, R. Tibshirani and A. Buja. Flexible Discriminant Analysis by
     Optimal Scoring. Journal of the American Statistical Association,
     89(428):1255-1270, 1994.
+
+    Examples
+    --------
+    >>> from aspective.discriminant_analysis import FlexibleDiscriminantAnalysis
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = FlexibleDiscriminantAnalysis().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = {"regressor": [HasMethods(["fit", "predict"]), None]}

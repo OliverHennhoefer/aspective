@@ -38,6 +38,7 @@ class LocalLinearForestRegressor(RegressorMixin, BaseEstimator):
     Parameters
     ----------
     n_estimators : int, default=200
+        Number of ensemble members.
     min_samples_leaf : int, default=5
         Smallest leaf, as ``min.node.size`` in the grf package.
     max_features : int, float, "sqrt", "log2" or None, default=1.0
@@ -45,16 +46,38 @@ class LocalLinearForestRegressor(RegressorMixin, BaseEstimator):
     ll_lambda : float, default=0.1
         Ridge penalty on the local slopes; grf's default.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     forest_ : RandomForestRegressor
+        The forest whose leaves define the local weights.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.RandomForestRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
     R. Friedberg, J. Tibshirani, S. Athey and S. Wager. Local Linear
     Forests. Journal of Computational and Graphical Statistics,
     30(2):503-517, 2021 (online 2020).
+
+    Examples
+    --------
+    >>> from aspective.ensemble import LocalLinearForestRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = LocalLinearForestRegressor(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([199.1,  80. ])
+    >>> round(reg.score(X, y), 2)
+    0.83
     """
 
     _parameter_constraints = {

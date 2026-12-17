@@ -31,20 +31,36 @@ class ExtendedIsolationForestDetector(BaseDetector):
     Parameters
     ----------
     n_estimators : int, default=100
+        Number of ensemble members.
     max_samples : int, default=256
         Subsample size ``psi`` per tree, capped at n.
     extension_level : int or None, default=None
         Non-zero coordinates of each normal minus one; None is
         ``n_features - 1``.
     contamination : float in (0, 0.5], default=0.1
+        Expected proportion of outliers; sets ``threshold_``.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     decision_scores_ : ndarray of shape (n_samples,)
+        Outlier scores of the training data; higher is more anomalous.
     threshold_ : float
+        Score above which a sample is labelled an outlier.
     labels_ : ndarray of shape (n_samples,)
+        Labels of the training data: 0 for inliers, 1 for outliers.
     estimators_ : list of trees
+        The fitted ensemble members.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.IsolationForest : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -54,6 +70,16 @@ class ExtendedIsolationForestDetector(BaseDetector):
 
     F. T. Liu, K. M. Ting and Z.-H. Zhou. Isolation Forest. In Proceedings
     of the 8th IEEE International Conference on Data Mining (ICDM), 2008.
+
+    Examples
+    --------
+    >>> from aspective.anomaly import ExtendedIsolationForestDetector
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> X = np.r_[rng.normal(size=(200, 2)), [[6.0, 6.0], [-6.0, 5.0]]]
+    >>> detector = ExtendedIsolationForestDetector(contamination=0.01, random_state=0).fit(X)
+    >>> detector.predict([[0.0, 0.0], [6.0, 6.0]])
+    array([0, 1])
     """
 
     def __init__(

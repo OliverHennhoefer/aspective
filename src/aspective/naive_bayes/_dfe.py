@@ -39,14 +39,35 @@ class DiscriminativeFrequencyNB(_DiscreteNBBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     class_frequencies_ : ndarray of shape (n_classes,)
         The learned (fractional) class counts.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Su, H. Zhang, C. X. Ling and S. Matwin. Discriminative Parameter
     Learning for Bayesian Networks. In Proceedings of the 25th
     International Conference on Machine Learning (ICML), 1016-1023, 2008.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import DiscriminativeFrequencyNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = DiscriminativeFrequencyNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = dict(

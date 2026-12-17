@@ -44,13 +44,34 @@ class AODEClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     n_categories_ : ndarray of shape (n_features,)
         Number of categories per feature, including the unseen-value slot.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     G. I. Webb, J. R. Boughton and Z. Wang. Not So Naive Bayes: Aggregating
     One-Dependence Estimators. Machine Learning, 58(1):5-24, 2005.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import AODEClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = AODEClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

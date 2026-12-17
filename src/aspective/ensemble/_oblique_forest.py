@@ -80,21 +80,44 @@ class ObliqueRandomForestClassifier(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     n_estimators : int, default=100
+        Number of ensemble members.
     max_features : "sqrt" or int, default="sqrt"
         Features per split (``mtry``).
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list
         The fitted trees.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.RandomForestClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     B. H. Menze, B. M. Kelm, D. N. Splitthoff, U. Koethe and F. A.
     Hamprecht. On Oblique Random Forests. In Machine Learning and Knowledge
     Discovery in Databases (ECML PKDD), LNCS 6912, 453-469, 2011.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import ObliqueRandomForestClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = ObliqueRandomForestClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

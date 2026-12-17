@@ -73,8 +73,18 @@ class MDLDiscretizedNB(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     cut_points_ : list of ndarray
         Cut points of each feature; empty for a feature left in one bin.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -85,6 +95,17 @@ class MDLDiscretizedNB(ClassifierMixin, BaseEstimator):
     J. Dougherty, R. Kohavi and M. Sahami. Supervised and Unsupervised
     Discretization of Continuous Features. In Proceedings of the 12th
     International Conference on Machine Learning (ICML), pages 194-202, 1995.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import MDLDiscretizedNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = MDLDiscretizedNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.95
     """
 
     _parameter_constraints = {"alpha": [Interval(Real, 0, None, closed="neither")]}

@@ -77,9 +77,20 @@ class L2BoostRegressor(RegressorMixin, BaseEstimator):
     cv_mse_ : ndarray of shape (max_iter + 1,)
         Mean cross-validated squared error after each number of steps.
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     support_ : ndarray of int
         Features that were selected at least once.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -92,6 +103,17 @@ class L2BoostRegressor(RegressorMixin, BaseEstimator):
 
     P. Buehlmann and T. Hothorn. Boosting Algorithms: Regularization,
     Prediction and Model Fitting. Statistical Science, 22(4):477-505, 2007.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import L2BoostRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = L2BoostRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([204.6,  69.9])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     _parameter_constraints = {

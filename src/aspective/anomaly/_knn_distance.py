@@ -25,18 +25,42 @@ class KNNDistanceDetector(_NeighborDetector):
     Parameters
     ----------
     n_neighbors : int, default=5
+        Number of nearest neighbours.
     contamination : float in (0, 0.5], default=0.1
+        Expected proportion of outliers; sets ``threshold_``.
 
     Attributes
     ----------
     decision_scores_ : ndarray of shape (n_samples,)
+        Outlier scores of the training data; higher is more anomalous.
     threshold_ : float
+        Score above which a sample is labelled an outlier.
     labels_ : ndarray of shape (n_samples,)
+        Labels of the training data: 0 for inliers, 1 for outliers.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.LocalOutlierFactor : The vanilla model it is benchmarked against.
 
     References
     ----------
     S. Ramaswamy, R. Rastogi and K. Shim. Efficient algorithms for mining
     outliers from large data sets. In SIGMOD, pages 427-438, 2000.
+
+    Examples
+    --------
+    >>> from aspective.anomaly import KNNDistanceDetector
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> X = np.r_[rng.normal(size=(200, 2)), [[6.0, 6.0], [-6.0, 5.0]]]
+    >>> detector = KNNDistanceDetector(contamination=0.01).fit(X)
+    >>> detector.predict([[0.0, 0.0], [6.0, 6.0]])
+    array([0, 1])
     """
 
     def __init__(self, n_neighbors=5, contamination=0.1):

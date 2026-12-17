@@ -38,15 +38,39 @@ class RegularizedDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     priors_ : ndarray of shape (n_classes,)
+        Class prior probabilities.
     means_ : ndarray of shape (n_classes, n_features)
+        Class means.
     covariances_ : ndarray of shape (n_classes, n_features, n_features)
         Regularized covariance of each class.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.discriminant_analysis.LinearDiscriminantAnalysis : The vanilla model it is benchmarked against.
+    sklearn.discriminant_analysis.QuadraticDiscriminantAnalysis : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. H. Friedman. Regularized Discriminant Analysis. Journal of the American
     Statistical Association, 84(405):165-175, 1989.
+
+    Examples
+    --------
+    >>> from aspective.discriminant_analysis import RegularizedDiscriminantAnalysis
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = RegularizedDiscriminantAnalysis().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.98
     """
 
     _parameter_constraints = {

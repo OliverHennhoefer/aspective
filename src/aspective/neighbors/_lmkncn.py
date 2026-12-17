@@ -41,15 +41,37 @@ class LMKNCNClassifier(_PerClassBase):
     Parameters
     ----------
     n_neighbors : int, default=5
+        Number of nearest neighbours.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Gou, Z. Yi, L. Du and T. Xiong. A local mean-based k-nearest centroid
     neighbor classifier. The Computer Journal, 55(9):1058-1071, 2012.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import LMKNCNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LMKNCNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     def _class_scores(self, X):

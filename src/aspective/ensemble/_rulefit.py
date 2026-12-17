@@ -38,23 +38,47 @@ class RuleFitRegressor(RegressorMixin, BaseEstimator):
         Mean number of leaves per tree; sizes are 2 plus an exponential
         variate with mean ``mean_leaves - 2``.
     learning_rate : float, default=0.01
+        Shrinkage applied to each boosting step.
     winsorize : float, default=0.025
         Linear terms are clipped at these lower and upper quantiles.
     cv : int, default=5
+        Number of cross-validation folds.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     estimators_ : list of DecisionTreeRegressor
+        The fitted ensemble members.
     n_rules_ : int
         Number of rules after constant ones are dropped.
     lasso_ : LassoCV
         The final model on ``[rules, linear terms]``.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.GradientBoostingRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. H. Friedman and B. E. Popescu. Predictive learning via rule
     ensembles. The Annals of Applied Statistics, 2(3):916-954, 2008.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import RuleFitRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = RuleFitRegressor(n_rules=200, random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([195.9,  86.6])
+    >>> round(reg.score(X, y), 2)
+    0.59
     """
 
     _parameter_constraints = {

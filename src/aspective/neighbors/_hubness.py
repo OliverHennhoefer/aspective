@@ -28,6 +28,7 @@ class HubnessFuzzyKNNClassifier(_KNNBase):
     Parameters
     ----------
     n_neighbors : int, default=5
+        Number of nearest neighbours.
     threshold : int, default=1
         Points occurring at most this often use their class's average
         membership.
@@ -37,10 +38,21 @@ class HubnessFuzzyKNNClassifier(_KNNBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     memberships_ : ndarray of shape (n_samples, n_classes)
+        Class memberships of each training sample, from its reverse neighbours.
     occurrences_ : ndarray of shape (n_samples,)
         How often each training point is among the others' k nearest
         neighbours.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -48,6 +60,17 @@ class HubnessFuzzyKNNClassifier(_KNNBase):
     fuzzy measures for high-dimensional k-nearest neighbor classification.
     International Journal of Machine Learning and Cybernetics, 5(3):445-458,
     2014.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import HubnessFuzzyKNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = HubnessFuzzyKNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = {

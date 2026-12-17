@@ -1,6 +1,6 @@
 {
  "name": "grnn",
- "fingerprint": "9ef6db448eaee5d9",
+ "fingerprint": "bcc15744c6dce656",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "General regression NN (LOO sigma)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('generalregressionnnregressor', GeneralRegressionNNRegressor())])",
+  "General regression NN (LOO sigma)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('grnnregressor', GRNNRegressor())])",
   "k-NN (tuned k)": "GridSearchCV(cv=3, estimator=Pipeline(steps=[('standardscaler', StandardScaler()), ('kneighborsregressor', KNeighborsRegressor())]), param_grid={'kneighborsregressor__n_neighbors': [3, 5, 10, 20, 40]})"
  },
  "datasets": [

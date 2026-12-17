@@ -1,6 +1,6 @@
 {
  "name": "selective-kdb",
- "fingerprint": "b239306836efee11",
+ "fingerprint": "77c74b365eae2873",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

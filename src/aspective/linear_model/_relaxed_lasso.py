@@ -56,17 +56,27 @@ class RelaxedLasso(RegressorMixin, BaseEstimator):
     phi : float in [0, 1], default=0.5
         Relaxation factor for the refit.
     fit_intercept : bool, default=True
+        Whether to fit an intercept.
     max_iter : int, default=1000
+        Maximum number of iterations.
     tol : float, default=1e-4
+        Convergence tolerance.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     support_ : ndarray of int
         Indices of the selected features.
     n_iter_ : int
         Largest number of coordinate descent iterations of the two fits.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
 
     References
     ----------
@@ -76,6 +86,17 @@ class RelaxedLasso(RegressorMixin, BaseEstimator):
     T. Hastie, R. Tibshirani and R. Tibshirani. Best Subset, Forward Stepwise
     or Lasso? Analysis and Recommendations Based on Extensive Comparisons.
     Statistical Science, 35(4):579-592, 2020.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import RelaxedLasso
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = RelaxedLasso().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([193.5,  94.5])
+    >>> round(reg.score(X, y), 2)
+    0.45
     """
 
     _parameter_constraints = {
@@ -119,24 +140,51 @@ class RelaxedLassoCV(RegressorMixin, BaseEstimator):
     phis : array-like, default=(0, 0.25, 0.5, 0.75, 1)
         Relaxation factors to try.
     cv : int, cross-validation generator or iterable, default=5
+        Number of cross-validation folds.
     fit_intercept : bool, default=True
+        Whether to fit an intercept.
     max_iter : int, default=1000
+        Maximum number of iterations.
     tol : float, default=1e-4
+        Convergence tolerance.
 
     Attributes
     ----------
     alpha_ : float
+        The chosen penalty.
     phi_ : float
+        The chosen relaxation.
     alphas_ : ndarray of shape (n_alphas,)
+        The penalties on the path.
     mse_path_ : ndarray of shape (n_alphas, n_phis)
         Mean cross-validated squared error for every pair.
     coef_, intercept_, support_, n_iter_ :
         Refit on the full data with the chosen pair.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     N. Meinshausen. Relaxed Lasso. Computational Statistics & Data Analysis,
     52(1):374-393, 2007.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import RelaxedLassoCV
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = RelaxedLassoCV().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([206.1,  68.1])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     _parameter_constraints = {

@@ -33,6 +33,7 @@ class FuzzySVC(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     C : float, default=1.0
+        Regularization parameter of the SVM.
     gamma : {"scale", "auto"} or float, default="scale"
         RBF kernel width, as in :class:`sklearn.svm.SVC`.
     delta : float, default=1e-3
@@ -41,13 +42,36 @@ class FuzzySVC(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     memberships_ : ndarray of shape (n_samples,)
+        Fuzzy membership of each training sample, its weight in the SVM.
     svc_ : sklearn.svm.SVC
+        The SVM fitted with the memberships as sample weights.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVC : The vanilla model it is benchmarked against.
 
     References
     ----------
     C.-F. Lin and S.-D. Wang. Fuzzy Support Vector Machines. IEEE
     Transactions on Neural Networks, 13(2):464-471, 2002.
+
+    Examples
+    --------
+    >>> from aspective.svm import FuzzySVC
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = FuzzySVC().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = {

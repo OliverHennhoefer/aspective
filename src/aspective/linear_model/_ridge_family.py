@@ -105,14 +105,36 @@ class HKBRidge(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     alpha_ : float
         The penalty ``k`` on the unit-length scaled features.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     A. E. Hoerl, R. W. Kennard and K. F. Baldwin. Ridge regression: some
     simulations. Communications in Statistics, 4(2):105-123, 1975.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import HKBRidge
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = HKBRidge().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([203.8,  70.1])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     def _factors(self, lam, alpha, sigma2):
@@ -138,16 +160,39 @@ class IterativeHKBRidge(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     alpha_ : float
         The final penalty ``k`` on the unit-length scaled features.
     n_iter_ : int
+        Number of iterations run.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     A. E. Hoerl and R. W. Kennard. Ridge regression: iterative estimation of
     the biasing parameter. Communications in Statistics - Theory and
     Methods, 5(1):77-88, 1976.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import IterativeHKBRidge
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = IterativeHKBRidge().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([202.3,  71.4])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     def _factors(self, lam, alpha, sigma2):
@@ -186,15 +231,37 @@ class LawlessWangRidge(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     alpha_ : float
         The penalty ``k`` on the unit-length scaled features.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. F. Lawless and P. Wang. A simulation study of ridge and other
     regression estimators. Communications in Statistics - Theory and
     Methods, 5(4):307-323, 1976.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import LawlessWangRidge
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = LawlessWangRidge().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([203.3,  70.5])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     def _factors(self, lam, alpha, sigma2):
@@ -225,15 +292,37 @@ class KibriaRidge(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     alpha_ : float
         The penalty ``k`` on the unit-length scaled features.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     B. M. G. Kibria. Performance of some new ridge regression estimators.
     Communications in Statistics - Simulation and Computation,
     32(2):419-435, 2003.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import KibriaRidge
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = KibriaRidge().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([200.3,  73. ])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     def _factors(self, lam, alpha, sigma2):
@@ -263,15 +352,37 @@ class JackknifedRidge(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     alpha_ : float
         The penalty ``k`` on the unit-length scaled features.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     B. Singh, Y. P. Chaubey and T. D. Dwivedi. An almost unbiased ridge
     estimator. Sankhyā: The Indian Journal of Statistics, Series B,
     48(3):342-346, 1986.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import JackknifedRidge
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = JackknifedRidge().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([205.1,  69. ])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     def _factors(self, lam, alpha, sigma2):
@@ -307,14 +418,36 @@ class LiuRegressor(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     d_ : float
         The estimated shrinkage parameter.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     K. Liu. A new class of biased estimate in linear regression.
     Communications in Statistics - Theory and Methods, 22(2):393-402, 1993.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import LiuRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = LiuRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([200.6,  73.5])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     def _factors(self, lam, alpha, sigma2):
@@ -347,14 +480,37 @@ class AlmostUnbiasedLiuRegressor(_CanonicalShrinkage):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     d_ : float
+        The estimated shrinkage parameter.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.RidgeCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     F. Akdeniz and S. Kaçıranlar. On the almost unbiased generalized Liu
     estimator and unbiased estimation of the bias and MSE. Communications in
     Statistics - Theory and Methods, 24(7):1789-1797, 1995.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import AlmostUnbiasedLiuRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = AlmostUnbiasedLiuRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([203.1,  70.1])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     def _factors(self, lam, alpha, sigma2):

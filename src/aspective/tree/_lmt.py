@@ -305,6 +305,7 @@ class LogisticModelTreeClassifier(ClassifierMixin, BaseEstimator):
     min_samples_leaf : int, default=2
         Smallest child of a split, C4.5's default.
     max_depth : int or None, default=None
+        Maximum depth of the tree; None grows it until the leaves are pure or too small to split.
     cv : int, default=5
         Folds for the number of iterations and for the pruning complexity.
     random_state : int, RandomState instance or None, default=None
@@ -313,16 +314,39 @@ class LogisticModelTreeClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     n_iter_ : int
         LogitBoost iterations at each node.
     ccp_alpha_ : float
         Pruning complexity chosen by cross-validation.
     n_leaves_ : int
+        Number of leaves in the fitted tree.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.tree.DecisionTreeClassifier : The vanilla model it is benchmarked against.
+    sklearn.linear_model.LogisticRegression : The vanilla model it is benchmarked against.
 
     References
     ----------
     N. Landwehr, M. Hall and E. Frank. Logistic Model Trees. Machine
     Learning, 59(1-2):161-205, 2005.
+
+    Examples
+    --------
+    >>> from aspective.tree import LogisticModelTreeClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LogisticModelTreeClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

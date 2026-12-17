@@ -1,6 +1,6 @@
 {
  "name": "mda",
- "fingerprint": "cd7b29cff60390ce",
+ "fingerprint": "01dcd67d9996c7c5",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

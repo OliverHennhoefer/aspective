@@ -1,6 +1,6 @@
 {
  "name": "rotation-forest",
- "fingerprint": "0873be7e16d15e5f",
+ "fingerprint": "225ad6db0b658804",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

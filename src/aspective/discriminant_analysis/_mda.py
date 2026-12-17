@@ -50,6 +50,7 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     means_ : list of ndarray of shape (n_subclasses_k, n_features)
         Subclass centroids of each class.
     weights_ : list of ndarray of shape (n_subclasses_k,)
@@ -57,12 +58,34 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
     covariance_ : ndarray of shape (n_features, n_features)
         The shared covariance matrix.
     priors_ : ndarray of shape (n_classes,)
+        Class prior probabilities.
     n_iter_ : int
+        Number of iterations run.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.discriminant_analysis.LinearDiscriminantAnalysis : The vanilla model it is benchmarked against.
 
     References
     ----------
     T. Hastie and R. Tibshirani. Discriminant Analysis by Gaussian Mixtures.
     Journal of the Royal Statistical Society, Series B, 58(1):155-176, 1996.
+
+    Examples
+    --------
+    >>> from aspective.discriminant_analysis import MixtureDiscriminantAnalysis
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = MixtureDiscriminantAnalysis(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.98
     """
 
     _parameter_constraints = {

@@ -1,6 +1,6 @@
 {
  "name": "pspline-gam",
- "fingerprint": "7dfda3ed7fe99bf9",
+ "fingerprint": "942bb381c45906ac",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

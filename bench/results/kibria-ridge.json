@@ -1,6 +1,6 @@
 {
  "name": "kibria-ridge",
- "fingerprint": "6f95d9f27b4a651b",
+ "fingerprint": "76e44f26e24a6e5c",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",
@@ -23,9 +23,9 @@
   "Ridge (HKB penalty)"
  ],
  "models": {
-  "Ridge (Kibria GM penalty)": "KibriaRidgeRegressor()",
+  "Ridge (Kibria GM penalty)": "KibriaRidge()",
   "RidgeCV": "Pipeline(steps=[('standardscaler', StandardScaler()), ('ridgecv', RidgeCV())])",
-  "Ridge (HKB penalty)": "HKBRidgeRegressor()"
+  "Ridge (HKB penalty)": "HKBRidge()"
  },
  "datasets": [
   "1027_ESL",

@@ -1,6 +1,6 @@
 {
  "name": "bayesian-lasso",
- "fingerprint": "3bdb61ef5200bb56",
+ "fingerprint": "d544cd868433c997",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "Bayesian lasso (posterior mean)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('bayesianlassoregressor', BayesianLassoRegressor(random_state=0))])",
+  "Bayesian lasso (posterior mean)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('bayesianlasso', BayesianLasso(random_state=0))])",
   "LassoCV": "Pipeline(steps=[('standardscaler', StandardScaler()), ('lassocv', LassoCV(cv=5))])"
  },
  "datasets": [

@@ -152,14 +152,35 @@ class SelectiveNB(_SelectedStructureNB):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     selected_ : ndarray of int
         Selected features, in the order they were added.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     P. Langley and S. Sage. Induction of Selective Bayesian Classifiers. In
     Proceedings of the 10th Conference on Uncertainty in Artificial
     Intelligence (UAI), 399-406, 1994.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import SelectiveNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = SelectiveNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = dict(_COMMON)
@@ -218,14 +239,35 @@ class SuperParentTANClassifier(_SelectedStructureNB):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     parents_ : ndarray of shape (n_features,)
         Feature parent of each feature, -1 for none.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.naive_bayes.TANClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     E. J. Keogh and M. J. Pazzani. Learning the structure of augmented
     Bayesian classifiers. International Journal on Artificial Intelligence
     Tools, 11(4):587-601, 2002.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import SuperParentTANClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = SuperParentTANClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = dict(_COMMON)
@@ -311,21 +353,46 @@ class SelectiveKDBClassifier(_SelectedStructureNB):
     max_k : int, default=5
         Largest number of feature parents considered.
     n_bins : int or None, default=None
+        Number of quantile bins per continuous feature; None treats every feature as categorical.
     alpha : float, default=1.0
+        Additive (Laplace) smoothing of the conditional probabilities.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     k_ : int
+        Chosen number of parents per feature.
     selected_ : ndarray of int
         Features used, in order of mutual information with the class.
     parents_ : list of ndarray
+        Parents of each selected feature, in order of mutual information.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.naive_bayes.KDBClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     A. M. Martinez, G. I. Webb, S. Chen and N. A. Zaidi. Scalable Learning of
     Bayesian Network Classifiers. Journal of Machine Learning Research,
     17(44):1-35, 2016.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import SelectiveKDBClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = SelectiveKDBClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = dict(_COMMON, max_k=[Interval(Integral, 0, None, closed="left")])

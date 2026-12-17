@@ -53,20 +53,47 @@ class AdaptiveElasticNetCV(_LinearPredictMixin, RegressorMixin, BaseEstimator):
     l1_ratios : sequence of float, default=(0.1, 0.5, 0.7, 0.9, 0.95, 0.99, 1.0)
         Candidates for the initial elastic net.
     gammas : sequence of float, default=(0.5, 1.0, 2.0)
+        Candidate exponents of the adaptive weights.
     n_alphas : int, default=100
+        Number of penalties on the path.
     cv : int or cross-validation generator, default=5
+        Number of cross-validation folds.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     lam1_, lam2_, gamma_ : float
+        The chosen L1 penalty, L2 penalty and weight exponent.
     weights_ : ndarray of shape (n_features,)
+        Adaptive L1 weight of each feature.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.ElasticNetCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     H. Zou and H. H. Zhang. On the adaptive elastic-net with a diverging
     number of parameters. The Annals of Statistics, 37(4):1733-1751, 2009.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import AdaptiveElasticNetCV
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = AdaptiveElasticNetCV().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([210. ,  70.4])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     _parameter_constraints = {
@@ -170,20 +197,45 @@ class NonNegativeGarroteCV(_LinearPredictMixin, RegressorMixin, BaseEstimator):
     Parameters
     ----------
     n_alphas : int, default=100
+        Number of penalties on the path.
     cv : int or cross-validation generator, default=5
+        Number of cross-validation folds.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     shrinkage_ : ndarray of shape (n_features,)
         The factors ``c_j``.
     alpha_ : float
+        The chosen penalty.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Breiman. Better Subset Regression Using the Nonnegative Garrote.
     Technometrics, 37(4):373-384, 1995.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import NonNegativeGarroteCV
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = NonNegativeGarroteCV().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([208.8,  73.2])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     _parameter_constraints = {

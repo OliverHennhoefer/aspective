@@ -1,6 +1,6 @@
 {
  "name": "adaptive-knn",
- "fingerprint": "a03451ed39128b48",
+ "fingerprint": "1952c14a8f072d0c",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

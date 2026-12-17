@@ -1,6 +1,6 @@
 {
  "name": "local-mean-knn",
- "fingerprint": "680c5b111dc87ee7",
+ "fingerprint": "9dfea52965493ea8",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

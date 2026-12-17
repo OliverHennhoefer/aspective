@@ -292,59 +292,60 @@ Not ranked, because they fail on more than a tenth of the datasets: QDA (35 of 6
 
 ### `pmlb-ctr23-regression`, R²
 
-49 models on 52 of 52 datasets (Nemenyi critical difference 11.16).
+50 models on 52 of 52 datasets (Nemenyi critical difference 11.41).
 
 | Rank | Model | Role | Average rank | Mean R² | Median R² |
 |---|---|---|---|---|---|
-| 1 | P-spline boosting (CV) | candidate | 15.90 | 0.629 | 0.695 |
-| 2 | Regularized ELM (1000 nodes) | candidate | 16.31 | 0.655 | 0.731 |
-| 3 | M5 model tree | candidate | 16.44 | 0.658 | 0.732 |
-| 4 | RuleFit | candidate | 16.73 | 0.662 | 0.735 |
-| 5 | Weighted LS-SVM (LOO C) | candidate | 16.88 | 0.639 | 0.653 |
-| 6 | LOESS (tuned span) | candidate | 17.60 | 0.610 | 0.673 |
-| 7 | Local linear forest | candidate | 18.23 | 0.648 | 0.738 |
-| 8 | Extra trees | standard | 18.74 | 0.627 | 0.724 |
-| 9 | Gradient boosting | predecessor | 19.75 | 0.626 | 0.725 |
-| 10 | Random forest | reference | 19.97 | 0.641 | 0.718 |
-| 11 | Bagging (200 trees) | predecessor | 20.07 | 0.641 | 0.718 |
-| 12 | Random forest (leaf 5) | predecessor | 20.08 | 0.654 | 0.723 |
-| 13 | Iterated bagging | candidate | 20.46 | 0.635 | 0.720 |
-| 14 | MARS (additive) | candidate | 20.77 | 0.607 | 0.624 |
-| 15 | Histogram gradient boosting | standard | 21.31 | 0.643 | 0.717 |
-| 16 | RVM | candidate | 21.42 | 0.606 | 0.667 |
-| 17 | P-spline GAM | candidate | 21.61 | 0.582 | 0.666 |
-| 18 | SVR (tuned C) | predecessor | 22.23 | 0.615 | 0.644 |
-| 19 | SVR (RBF) | reference | 22.90 | 0.615 | 0.653 |
-| 20 | Ridge (iterated HKB penalty) | candidate | 24.69 | 0.568 | 0.568 |
-| 21 | LassoCV | predecessor | 25.23 | 0.564 | 0.572 |
-| 22 | Horseshoe (posterior mean) | candidate | 25.56 | 0.568 | 0.568 |
-| 23 | Bayesian lasso (posterior mean) | candidate | 25.62 | 0.564 | 0.567 |
-| 24 | ElasticNetCV | predecessor | 25.62 | 0.566 | 0.565 |
-| 25 | Ridge (HKB penalty) | candidate | 25.73 | 0.566 | 0.568 |
-| 26 | Almost unbiased Liu | candidate | 26.15 | 0.566 | 0.569 |
-| 27 | Liu estimator | candidate | 26.19 | 0.566 | 0.569 |
-| 28 | Ridge (Lawless-Wang penalty) | candidate | 26.35 | 0.566 | 0.565 |
-| 29 | General regression NN (LOO sigma) | candidate | 26.50 | 0.614 | 0.651 |
-| 30 | Relaxed LassoCV | candidate | 26.80 | 0.564 | 0.569 |
-| 31 | RidgeCV | predecessor | 27.16 | 0.563 | 0.568 |
-| 32 | Ridge (Kibria GM penalty) | candidate | 27.16 | 0.567 | 0.571 |
-| 33 | Dantzig selector (CV) | candidate | 27.52 | 0.567 | 0.565 |
-| 34 | L2Boost (CV) | candidate | 27.72 | 0.562 | 0.559 |
-| 35 | Bolasso-S (0.9) | reference | 28.23 | 0.566 | 0.568 |
-| 36 | k-NN (tuned k) | predecessor | 28.47 | 0.598 | 0.658 |
-| 37 | Stacked regression trees | candidate | 29.17 | 0.603 | 0.631 |
-| 38 | SCAD (CV) | candidate | 29.34 | 0.560 | 0.560 |
-| 39 | Twin boosting (CV) | candidate | 29.53 | 0.561 | 0.564 |
-| 40 | MCP (CV) | candidate | 29.74 | 0.558 | 0.561 |
-| 41 | Jackknifed ridge (HKB k) | candidate | 29.75 | 0.565 | 0.567 |
-| 42 | Adaptive LassoCV | candidate | 30.36 | 0.562 | 0.565 |
-| 43 | Linear regression | standard | 30.68 | 0.563 | 0.567 |
-| 44 | Adaptive elastic net (CV) | candidate | 30.94 | 0.562 | 0.565 |
-| 45 | Non-negative garrote (CV) | candidate | 31.59 | 0.561 | 0.564 |
-| 46 | CART (tuned leaf size) | predecessor | 31.90 | 0.599 | 0.653 |
-| 47 | k-NN (k=5) | standard | 31.93 | 0.570 | 0.662 |
-| 48 | Bolasso | candidate | 32.37 | 0.560 | 0.570 |
-| 49 | CART | standard | 39.59 | 0.370 | 0.528 |
+| 1 | P-spline boosting (CV) | candidate | 16.08 | 0.629 | 0.695 |
+| 2 | Regularized ELM (1000 nodes) | candidate | 16.60 | 0.655 | 0.731 |
+| 3 | M5 model tree | candidate | 16.68 | 0.658 | 0.732 |
+| 4 | RuleFit | candidate | 17.04 | 0.662 | 0.735 |
+| 5 | Weighted LS-SVM (LOO C) | candidate | 17.17 | 0.639 | 0.653 |
+| 6 | LOESS (tuned span) | candidate | 17.85 | 0.610 | 0.673 |
+| 7 | Local linear forest | candidate | 18.60 | 0.648 | 0.738 |
+| 8 | Extra trees | standard | 19.11 | 0.627 | 0.724 |
+| 9 | Gradient boosting | predecessor | 20.08 | 0.626 | 0.725 |
+| 10 | Random forest | reference | 20.34 | 0.641 | 0.718 |
+| 11 | Bagging (200 trees) | predecessor | 20.43 | 0.641 | 0.718 |
+| 12 | Random forest (leaf 5) | predecessor | 20.44 | 0.654 | 0.723 |
+| 13 | Iterated bagging | candidate | 20.83 | 0.635 | 0.720 |
+| 14 | MARS (additive) | candidate | 21.02 | 0.607 | 0.624 |
+| 15 | Histogram gradient boosting | standard | 21.73 | 0.643 | 0.717 |
+| 16 | RVM | candidate | 21.77 | 0.606 | 0.667 |
+| 17 | P-spline GAM | candidate | 21.95 | 0.582 | 0.666 |
+| 18 | SVR (tuned C) | predecessor | 22.62 | 0.615 | 0.644 |
+| 19 | SVR (RBF) | reference | 23.27 | 0.615 | 0.653 |
+| 20 | Ridge (iterated HKB penalty) | candidate | 25.12 | 0.568 | 0.568 |
+| 21 | LassoCV | predecessor | 25.77 | 0.564 | 0.572 |
+| 22 | Horseshoe (posterior mean) | candidate | 26.06 | 0.568 | 0.568 |
+| 23 | Bayesian lasso (posterior mean) | candidate | 26.10 | 0.564 | 0.567 |
+| 24 | ElasticNetCV | predecessor | 26.14 | 0.566 | 0.565 |
+| 25 | Ridge (HKB penalty) | candidate | 26.23 | 0.566 | 0.568 |
+| 26 | Ridge (HKB penalty) (iterative-hkb-ridge) | reference | 26.23 | 0.566 | 0.568 |
+| 27 | Almost unbiased Liu | candidate | 26.67 | 0.566 | 0.569 |
+| 28 | Liu estimator | candidate | 26.68 | 0.566 | 0.569 |
+| 29 | Ridge (Lawless-Wang penalty) | candidate | 26.89 | 0.566 | 0.565 |
+| 30 | General regression NN (LOO sigma) | candidate | 26.96 | 0.614 | 0.651 |
+| 31 | Relaxed LassoCV | candidate | 27.34 | 0.564 | 0.569 |
+| 32 | Ridge (Kibria GM penalty) | candidate | 27.68 | 0.567 | 0.571 |
+| 33 | RidgeCV | predecessor | 27.74 | 0.563 | 0.568 |
+| 34 | Dantzig selector (CV) | candidate | 28.11 | 0.567 | 0.565 |
+| 35 | L2Boost (CV) | candidate | 28.30 | 0.562 | 0.559 |
+| 36 | Bolasso-S (0.9) | reference | 28.86 | 0.566 | 0.568 |
+| 37 | k-NN (tuned k) | predecessor | 28.95 | 0.598 | 0.658 |
+| 38 | Stacked regression trees | candidate | 29.65 | 0.603 | 0.631 |
+| 39 | SCAD (CV) | candidate | 30.00 | 0.560 | 0.560 |
+| 40 | Twin boosting (CV) | candidate | 30.18 | 0.561 | 0.564 |
+| 41 | MCP (CV) | candidate | 30.40 | 0.558 | 0.561 |
+| 42 | Jackknifed ridge (HKB k) | candidate | 30.59 | 0.565 | 0.567 |
+| 43 | Adaptive LassoCV | candidate | 31.01 | 0.562 | 0.565 |
+| 44 | Linear regression | standard | 31.52 | 0.563 | 0.567 |
+| 45 | Adaptive elastic net (CV) | candidate | 31.63 | 0.562 | 0.565 |
+| 46 | Non-negative garrote (CV) | candidate | 32.32 | 0.561 | 0.564 |
+| 47 | CART (tuned leaf size) | predecessor | 32.44 | 0.599 | 0.653 |
+| 48 | k-NN (k=5) | standard | 32.47 | 0.570 | 0.662 |
+| 49 | Bolasso | candidate | 33.09 | 0.560 | 0.570 |
+| 50 | CART | standard | 40.28 | 0.370 | 0.528 |
 
 ## How reliable the gate is
 

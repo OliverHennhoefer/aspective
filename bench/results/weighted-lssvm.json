@@ -1,6 +1,6 @@
 {
  "name": "weighted-lssvm",
- "fingerprint": "663b52a7022f01a4",
+ "fingerprint": "18c6861299708d9a",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "Weighted LS-SVM (LOO C)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('weightedlssvmregressor', WeightedLSSVMRegressor())])",
+  "Weighted LS-SVM (LOO C)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('weightedlssvr', WeightedLSSVR())])",
   "SVR (tuned C)": "TransformedTargetRegressor(regressor=GridSearchCV(cv=3, estimator=Pipeline(steps=[('standardscaler', StandardScaler()), ('svr', SVR())]), param_grid={'svr__C': [0.1, 1, 10, 100]}), transformer=StandardScaler())"
  },
  "datasets": [

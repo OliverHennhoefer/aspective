@@ -32,8 +32,11 @@ class Bolasso(RegressorMixin, BaseEstimator):
     threshold : float in (0, 1], default=1.0
         Minimum selection frequency for a variable to be kept.
     fit_intercept : bool, default=True
+        Whether to fit an intercept.
     max_iter : int, default=1000
+        Maximum number of iterations.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
@@ -44,15 +47,37 @@ class Bolasso(RegressorMixin, BaseEstimator):
     support_ : ndarray of int
         Indices of the kept variables.
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     n_iter_ : int
         Largest number of coordinate descent iterations over the replicates.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     F. R. Bach. Bolasso: Model Consistent Lasso Estimation through the
     Bootstrap. In Proceedings of the 25th International Conference on Machine
     Learning (ICML), 2008.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import Bolasso
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = Bolasso(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([199.6,  81.8])
+    >>> round(reg.score(X, y), 2)
+    0.49
     """
 
     _parameter_constraints = {

@@ -68,6 +68,7 @@ class M5ModelTreeRegressor(RegressorMixin, BaseEstimator):
     smoothing : float, default=15.0
         Smoothing constant ``k``; 0 disables smoothing.
     prune : bool, default=True
+        Whether to prune the tree back where a linear model is as accurate.
     extrapolation : float or None, default=0.1
         How far predictions may go beyond the range of the training
         targets, as a fraction of that range. None removes the bounds
@@ -80,8 +81,18 @@ class M5ModelTreeRegressor(RegressorMixin, BaseEstimator):
     is_leaf_ : ndarray of bool, shape (n_nodes,)
         Nodes that are leaves after pruning.
     n_leaves_ : int
+        Number of leaves in the fitted tree.
     bounds_ : tuple of float
         Lower and upper bound on the predictions.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.tree.DecisionTreeRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -92,6 +103,17 @@ class M5ModelTreeRegressor(RegressorMixin, BaseEstimator):
     Y. Wang and I. H. Witten. Inducing Model Trees for Continuous Classes.
     In Poster Papers of the 9th European Conference on Machine Learning
     (ECML), 1997.
+
+    Examples
+    --------
+    >>> from aspective.tree import M5ModelTreeRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = M5ModelTreeRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([221.2,  87.2])
+    >>> round(reg.score(X, y), 2)
+    0.6
     """
 
     _parameter_constraints = {

@@ -41,14 +41,37 @@ class FlexibleNB(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     class_prior_ : ndarray of shape (n_classes,)
+        Class prior probabilities.
     bandwidth_ : ndarray of shape (n_classes, n_features)
+        Kernel bandwidth of each class and feature.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.GaussianNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     G. H. John and P. Langley. Estimating Continuous Distributions in
     Bayesian Classifiers. In Proceedings of the Eleventh Conference on
     Uncertainty in Artificial Intelligence (UAI), pages 338-345, 1995.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import FlexibleNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = FlexibleNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = {

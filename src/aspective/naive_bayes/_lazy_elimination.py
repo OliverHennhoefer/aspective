@@ -43,13 +43,35 @@ class LazyEliminationAODEClassifier(_DiscreteEncoderMixin, ClassifierMixin, Base
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     n_categories_ : ndarray of shape (n_features,)
+        Number of codes per feature, including one for unseen values.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.naive_bayes.AODEClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     F. Zheng and G. I. Webb. Efficient Lazy Elimination for Averaged
     One-Dependence Estimators. In Proceedings of the 23rd International
     Conference on Machine Learning (ICML), 1113-1120, 2006.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import LazyEliminationAODEClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LazyEliminationAODEClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

@@ -39,22 +39,46 @@ class WeightedLSSVR(RegressorMixin, BaseEstimator):
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``.
     Cs : tuple of float, default=11 values from 0.01 to 1000
+        Candidate regularization parameters; the best by leave-one-out error is used.
     c1, c2 : float, default=2.5, 3.0
         Hampel weight cut-offs, in robust standard deviations.
 
     Attributes
     ----------
     C_ : float
+        The chosen regularization parameter.
     weights_ : ndarray of shape (n_samples,)
         Hampel weight of each training sample.
     dual_coef_ : ndarray of shape (n_samples,)
+        Coefficients of the kernel expansion of the weighted fit.
     intercept_ : float
+        Independent term of the linear model.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVR : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. A. K. Suykens, J. De Brabanter, L. Lukas and J. Vandewalle. Weighted
     least squares support vector machines: robustness and sparse
     approximation. Neurocomputing, 48(1-4):85-105, 2002.
+
+    Examples
+    --------
+    >>> from aspective.svm import WeightedLSSVR
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = WeightedLSSVR().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([213.9,  80.3])
+    >>> round(reg.score(X, y), 2)
+    0.58
     """
 
     _parameter_constraints = {

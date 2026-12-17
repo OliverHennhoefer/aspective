@@ -36,6 +36,7 @@ class RotationForestClassifier(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     n_estimators : int, default=100
+        Number of ensemble members.
     n_features_per_subset : int, default=3
         Size ``M`` of the feature groups; the last group is filled up with
         features drawn from the others, as in the reference implementation.
@@ -44,12 +45,25 @@ class RotationForestClassifier(ClassifierMixin, BaseEstimator):
     min_samples_leaf : int, default=1
         Of every tree (unpruned trees by default, as in the paper's C4.5).
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list of DecisionTreeClassifier
+        The fitted ensemble members.
     rotations_ : list of ndarray of shape (n_features, n_features)
+        Rotation matrix of each tree.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.RandomForestClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -60,6 +74,17 @@ class RotationForestClassifier(ClassifierMixin, BaseEstimator):
     A. Bagnall, A. Bostrom, G. Cawley, M. Flynn, J. Large and J. Lines. Is
     Rotation Forest the Best Classifier for Problems with Continuous
     Features? arXiv:1809.06705, 2018.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import RotationForestClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = RotationForestClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

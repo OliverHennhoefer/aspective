@@ -55,21 +55,46 @@ class CauchyLogisticRegression(ClassifierMixin, BaseEstimator):
     scale_inputs : bool, default=True
         Put inputs on the paper's common scale before fitting.
     max_iter : int, default=1000
+        Maximum number of iterations.
     tol : float, default=1e-8
         Gradient tolerance of the L-BFGS solver.
 
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     coef_ : ndarray of shape (1, n_features)
+        Coefficients of the features, on their original scale.
     intercept_ : ndarray of shape (1,)
+        Independent term of the linear model.
     n_iter_ : int
+        Number of iterations run.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LogisticRegression : The vanilla model it is benchmarked against.
 
     References
     ----------
     A. Gelman, A. Jakulin, M. G. Pittau and Y.-S. Su. A Weakly Informative
     Default Prior Distribution for Logistic and Other Regression Models. The
     Annals of Applied Statistics, 2(4):1360-1383, 2008.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import CauchyLogisticRegression
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = CauchyLogisticRegression().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = {
