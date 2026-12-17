@@ -29,3 +29,11 @@ First release.
   score reproduces.
 - CI on Python 3.10 to 3.14 with and without PyOD, Ruff, coverage, docs
   build and trusted publishing to PyPI on `v*` tags.
+
+### Fixed
+
+- `PNNClassifier` and `GRNNRegressor` set the unit of their kernel-width
+  grid from distances with rounding noise, so a sample could count as its
+  own nearest neighbour and the chosen width depended on the BLAS. The
+  scale is now computed exactly; both benchmarks were rerun with unchanged
+  verdicts (superior and non-inferior to tuned k-NN).

@@ -108,7 +108,7 @@ and the committed benchmark results; do not edit by hand.
 | `LiuRegressor` | regression | Liu, Communications in Statistics 1993 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
 | `CascadeGeneralizationClassifier` | classification | Gama & Brazdil, Machine Learning 2000 | CART | non-inferior vs CART (2 per leaf) (median accuracy +0.001, 68 datasets) |
 | `KSTreeClassifier` | classification | Friedman, IEEE Transactions on Computers 1977 | CART | non-inferior vs CART (unpruned, Laplace leaves) (median ROC AUC +0.002, 31 datasets) |
-| `GRNNRegressor` | regression | Specht, IEEE Transactions on Neural Networks 1991 | k-NN regression | non-inferior vs k-NN (tuned k) (median R² +0.007, 52 datasets) |
+| `GRNNRegressor` | regression | Specht, IEEE Transactions on Neural Networks 1991 | k-NN regression | non-inferior vs k-NN (tuned k) (median R² +0.005, 52 datasets) |
 | `PNNClassifier` | classification | Specht, Neural Networks 1990 | k-NN | superior vs k-NN (tuned k) (median accuracy +0.004, 68 datasets) |
 | `DualWeightedKNNClassifier` | classification | Gou, Luo & Xiong, CSEEE 2011 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.002, 68 datasets) |
 | `CenterBasedNNClassifier` | classification | Gao & Wang, Pattern Recognition 2007 | 1-NN | non-inferior vs 1-NN (median accuracy -0.000, 68 datasets) |

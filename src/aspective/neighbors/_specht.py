@@ -14,13 +14,23 @@ from .._utils import _grid
 
 
 def _base_scale(X):
-    """Mean distance from a sample to its nearest other sample, the unit of the sigma grid."""
+    """Mean distance from a sample to its nearest distinct sample, the unit of the sigma grid.
+
+    Distances are computed exactly: the dot-product formula of
+    ``euclidean_distances`` leaves rounding noise of about 1e-9 where the
+    distance is zero, which made a sample count as its own nearest
+    neighbour and the scale depend on the BLAS.
+    """
     n = len(X)
     rng = np.random.RandomState(0)
     sample = X[rng.choice(n, min(n, 1000), replace=False)]
-    D = euclidean_distances(sample, X)
-    D[D == 0] = np.inf
-    nearest = D.min(axis=1)
+    nearest = np.empty(len(sample))
+    step = max(1, 2**24 // X.size)  # about 128 MB of differences at a time
+    for start in range(0, len(sample), step):
+        diff = sample[start : start + step, None, :] - X[None, :, :]
+        D = np.sqrt(np.einsum("ijk,ijk->ij", diff, diff))
+        D[D == 0] = np.inf
+        nearest[start : start + step] = D.min(axis=1)
     nearest = nearest[np.isfinite(nearest)]
     return float(nearest.mean()) if len(nearest) and nearest.mean() > 0 else 1.0
 
@@ -106,7 +116,7 @@ class PNNClassifier(ClassifierMixin, _ParzenBase):
     >>> clf.predict(X[:3])
     array([0, 0, 0])
     >>> round(clf.score(X, y), 2)
-    1.0
+    0.99
     """
 
     def fit(self, X, y):
@@ -187,9 +197,9 @@ class GRNNRegressor(RegressorMixin, _ParzenBase):
     >>> X, y = load_diabetes(return_X_y=True)
     >>> reg = GRNNRegressor().fit(X, y)
     >>> reg.predict(X[:2]).round(1)
-    array([179.5,  92.3])
+    array([173.1,  82.6])
     >>> round(reg.score(X, y), 2)
-    0.62
+    0.89
     """
 
     def fit(self, X, y):
