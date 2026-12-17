@@ -36,4 +36,4 @@ uv run pytest
 ```
 
 This also installs the benchmark testbed in `bench/`; see
-[Benchmarks](benchmarks.md).
+[Benchmarks](../benchmarks.md).

@@ -36,13 +36,36 @@ class CascadeGeneralizationClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     first_ : fitted first classifier
+        The fitted first-level classifier.
     second_ : fitted second classifier
+        The classifier fitted on the features extended by the first level's probabilities.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.tree.DecisionTreeClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Gama and P. Brazdil. Cascade Generalization. Machine Learning,
     41(3):315-343, 2000.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import CascadeGeneralizationClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = CascadeGeneralizationClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.98
     """
 
     _parameter_constraints = {

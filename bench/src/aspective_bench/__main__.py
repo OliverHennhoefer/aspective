@@ -1,4 +1,4 @@
-"""Command line: ``uv run aspective-bench {fetch,run,report,check,list}``."""
+"""Command line: ``uv run aspective-bench {list,fetch,run,verify,standards,report,check}``."""
 
 import argparse
 import sys
@@ -26,6 +26,11 @@ def main(argv=None):
     p.add_argument("-j", "--n-jobs", type=int, default=-1)
     p.add_argument("--quick", action="store_true",
                    help="4 datasets, 3 folds, print only: checks that a new spec works")
+    p = sub.add_parser("verify", help="replay candidates and re-stamp results that reproduce exactly")
+    p.add_argument("names", nargs="*", help="benchmarks to verify (default: all stale ones)")
+    p.add_argument("--fraction", type=float, default=0.5,
+                   help="share of each suite to replay, fastest datasets first (default: 0.5)")
+    p.add_argument("-j", "--n-jobs", type=int, default=-1)
     p = sub.add_parser("standards", help="run the standard methods shown in the leaderboards")
     p.add_argument("suites", nargs="*", help="suites to run them on (default: all)")
     p.add_argument("-j", "--n-jobs", type=int, default=-1)
@@ -53,6 +58,13 @@ def main(argv=None):
                 print(f"saved {runner.save(s)}")
         if not args.quick:
             main(["report"])
+    elif args.command == "verify":
+        results = runner.load_results()
+        chosen = _select(args.names) if args.names else [
+            b for b in BENCHMARKS if b.name in results and results[b.name]["fingerprint"] != b.fingerprint()]
+        mismatched = runner.verify(chosen, fraction=args.fraction, n_jobs=args.n_jobs)
+        main(["report"])
+        return 1 if mismatched else 0
     elif args.command == "standards":
         chosen = [b for b in STANDARDS if not args.suites or b.suite in args.suites]
         for s in runner.run(chosen, n_jobs=args.n_jobs):

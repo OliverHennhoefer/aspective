@@ -1,6 +1,6 @@
 {
  "name": "almost-unbiased-liu",
- "fingerprint": "6cf69b0d4d50943b",
+ "fingerprint": "ad89acb4bfa50109",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

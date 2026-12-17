@@ -33,16 +33,39 @@ class KSTreeClassifier(_DistributionSplitTree):
     min_samples_split : int, default=2
         A node with fewer samples is a leaf.
     max_depth : int or None, default=None
+        Maximum depth of the tree; None grows it until the leaves are pure or too small to split.
 
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     node_count_ : int
+        Number of nodes in the fitted tree.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective_bench.specs.LaplaceCART : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. H. Friedman. A Recursive Partitioning Decision Rule for Nonparametric
     Classification. IEEE Transactions on Computers, C-26(4):404-408, 1977.
+
+    Examples
+    --------
+    >>> from aspective.tree import KSTreeClassifier
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = KSTreeClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _criterion = staticmethod(_ks)

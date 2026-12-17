@@ -1,0 +1,44 @@
+/* aspective: a quiet black-and-white theme with one orange accent. */
+:root {
+  --asp-orange: #ff6a13;
+  --md-primary-fg-color: #111111;
+  --md-primary-fg-color--light: #2b2b2b;
+  --md-primary-fg-color--dark: #000000;
+  --md-accent-fg-color: var(--asp-orange);
+  --md-typeset-a-color: #c2410c;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0d0d0f;
+  --md-default-bg-color: #121214;
+  --md-typeset-a-color: #ff8a47;
+}
+
+.md-header, .md-tabs { box-shadow: none; }
+.md-tabs { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.md-typeset { font-size: 0.78rem; line-height: 1.7; }
+.md-typeset h1 { font-weight: 700; letter-spacing: -0.02em; color: var(--md-default-fg-color); }
+.md-typeset h2 { font-weight: 600; letter-spacing: -0.01em; }
+.md-typeset code { border-radius: 4px; }
+
+/* Tables: hairlines instead of boxes. */
+.md-typeset table:not([class]) { border: none; font-size: 0.74rem; box-shadow: none; }
+.md-typeset table:not([class]) th { background: none; border-bottom: 2px solid var(--md-default-fg-color--lightest); font-weight: 600; }
+.md-typeset table:not([class]) td { border-top: 1px solid var(--md-default-fg-color--lightest); vertical-align: top; }
+
+/* API pages: one estimator per section, separated by a rule. */
+.md-typeset .doc-class + .doc-class,
+.md-typeset h2.doc-heading { margin-top: 2.4em; }
+.md-typeset h2.doc-heading { padding-top: 1.2em; border-top: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset .doc-signature { font-size: 0.72rem; }
+
+/* Home page. */
+.asp-hero { text-align: center; padding: 1.5rem 0 0.5rem; }
+.asp-hero img { width: min(420px, 80%); }
+.asp-hero p.asp-tagline { font-size: 1.05rem; color: var(--md-default-fg-color--light); margin: 1rem auto 1.5rem; max-width: 34rem; }
+.md-typeset .asp-hero .md-button { margin: 0.2rem; }
+.md-typeset .md-button--primary { background: var(--asp-orange); border-color: var(--asp-orange); color: #fff; }
+.md-typeset .grid.cards > ul > li { border-radius: 8px; }
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--asp-orange); box-shadow: none; }
+.md-typeset td code { white-space: nowrap; word-break: normal; }
+.asp-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[data-md-color-scheme="slate"] .md-header__button.md-logo img { filter: invert(1) hue-rotate(180deg); }

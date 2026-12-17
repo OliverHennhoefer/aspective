@@ -1,16 +1,18 @@
 """Least-squares support vector machines (Suykens & Vandewalle, Neural Processing Letters 1999)."""
 
+from numbers import Integral
+
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.metrics.pairwise import rbf_kernel
-from sklearn.utils._param_validation import StrOptions
+from sklearn.utils._param_validation import Interval, StrOptions
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-_C_GRID = tuple(np.logspace(-2, 3, 11))
+from .._utils import _grid
 
 
-class LSSVMClassifier(ClassifierMixin, BaseEstimator):
+class LSSVC(ClassifierMixin, BaseEstimator):
     """Least-squares SVM with the regularization chosen by exact leave-one-out.
 
     The SVM's hinge loss makes training a quadratic program and leaves C to
@@ -19,7 +21,7 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
     linear system ``[[0, 1'], [1, K + I / C]] [b; alpha] = [0; y]``. One
     eigendecomposition of the kernel matrix then gives the solution for
     every C, and the leave-one-out residuals in closed form (Cawley and
-    Talbot), so C is chosen from ``C_grid`` by exact leave-one-out error at
+    Talbot), so C is chosen from ``Cs`` by exact leave-one-out error at
     the cost of a single fit. More than two classes are handled one versus
     rest, sharing the decomposition.
 
@@ -32,18 +34,32 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
     ----------
     gamma : {"scale"} or float, default="scale"
         RBF kernel width; "scale" is ``1 / (n_features * X.var())``, as in
-        :class:`sklearn.svm.SVC`.
-    C_grid : tuple of float, default=11 values from 0.01 to 1000
-        Candidate regularization values.
+        ``sklearn.svm.SVC``.
+    Cs : int or array-like of float, default=11
+        Candidate regularization values, or how many to space log-uniformly
+        from 0.01 to 1000. The best by leave-one-out error is used.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     C_ : float
         Value chosen by leave-one-out error.
-    loo_errors_ : ndarray of shape (len(C_grid),)
+    loo_errors_ : ndarray of shape (len(Cs),)
+        Leave-one-out error rate of each ``C``.
     dual_coef_ : ndarray of shape (n_samples, n_outputs)
+        Coefficients of the kernel expansion.
     intercept_ : ndarray of shape (n_outputs,)
+        Independent term of the linear model.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVC : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -52,16 +68,27 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
     G. C. Cawley and N. L. C. Talbot. Fast exact leave-one-out
     cross-validation of sparse least-squares support vector machines.
     Neural Networks, 17(10):1467-1475, 2004.
+
+    Examples
+    --------
+    >>> from aspective.svm import LSSVC
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LSSVC().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = {
         "gamma": [StrOptions({"scale"}), float],
-        "C_grid": [tuple, list],
+        "Cs": [Interval(Integral, 1, None, closed="left"), "array-like"],
     }
 
-    def __init__(self, gamma="scale", C_grid=_C_GRID):
+    def __init__(self, gamma="scale", Cs=11):
         self.gamma = gamma
-        self.C_grid = C_grid
+        self.Cs = Cs
 
     def fit(self, X, y):
         self._validate_params()
@@ -83,7 +110,7 @@ class LSSVMClassifier(ClassifierMixin, BaseEstimator):
         Qt1, QtY, Q2 = Q.sum(axis=0), Q.T @ Y, Q**2
         best = None
         errors = []
-        for C in self.C_grid:
+        for C in _grid(self.Cs, -2, 3):
             d = 1.0 / (lam + 1.0 / C)
             a1 = Q @ (d * Qt1)  # A^-1 1
             aY = Q @ (d[:, None] * QtY)  # A^-1 Y

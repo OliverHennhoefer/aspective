@@ -25,7 +25,7 @@ class FuzzySVC(ClassifierMixin, BaseEstimator):
     with ``r_c`` the largest such distance in the class and ``delta`` a
     small constant that keeps every membership positive. The problem is the
     SVM dual with per-sample bounds ``0 <= alpha_i <= s_i C``, solved here by
-    :class:`sklearn.svm.SVC` with ``sample_weight = s_i``.
+    ``sklearn.svm.SVC`` with ``sample_weight = s_i``.
 
     Prefer it to an SVM when the training data contain outliers or label
     noise far from the class centres.
@@ -33,21 +33,45 @@ class FuzzySVC(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     C : float, default=1.0
+        Regularization parameter of the SVM.
     gamma : {"scale", "auto"} or float, default="scale"
-        RBF kernel width, as in :class:`sklearn.svm.SVC`.
+        RBF kernel width, as in ``sklearn.svm.SVC``.
     delta : float, default=1e-3
         Added to each class radius, relative to the radius.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     memberships_ : ndarray of shape (n_samples,)
+        Fuzzy membership of each training sample, its weight in the SVM.
     svc_ : sklearn.svm.SVC
+        The SVM fitted with the memberships as sample weights.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVC : The vanilla model it is benchmarked against.
 
     References
     ----------
     C.-F. Lin and S.-D. Wang. Fuzzy Support Vector Machines. IEEE
     Transactions on Neural Networks, 13(2):464-471, 2002.
+
+    Examples
+    --------
+    >>> from aspective.svm import FuzzySVC
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = FuzzySVC().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = {

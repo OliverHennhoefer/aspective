@@ -74,20 +74,45 @@ class TwinBoostRegressor(RegressorMixin, BaseEstimator):
     max_iter : int, default=2000
         Largest number of steps in each run.
     learning_rate : float, default=0.1
+        Shrinkage applied to each boosting step.
     cv : int or cross-validation generator, default=5
+        Number of cross-validation folds.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     n_iter_init_, n_iter_ : int
         Steps of the first and second run.
     support_ : ndarray of int
+        Indices of the features selected by either boosting pass.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.linear_model.L2BoostRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
     P. Buehlmann and T. Hothorn. Twin Boosting: improved feature selection
     and prediction. Statistics and Computing, 20(2):119-138, 2010.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import TwinBoostRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = TwinBoostRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([207.7,  72.1])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     _parameter_constraints = {
@@ -173,19 +198,43 @@ class PSplineBoostRegressor(RegressorMixin, BaseEstimator):
     df : float, default=4.0
         Degrees of freedom of each base learner (mboost's default).
     max_iter : int, default=1000
+        Maximum number of iterations.
     learning_rate : float, default=0.1
+        Shrinkage applied to each boosting step.
     cv : int or cross-validation generator, default=5
+        Number of cross-validation folds.
 
     Attributes
     ----------
     n_iter_ : int
+        Number of iterations run.
     selected_ : ndarray of int
         Feature chosen at each step.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.linear_model.PSplineGAMRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
     M. Schmid and T. Hothorn. Boosting additive models using component-wise
     P-Splines. Computational Statistics & Data Analysis, 53(2):298-311, 2008.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import PSplineBoostRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = PSplineBoostRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([201.7,  78. ])
+    >>> round(reg.score(X, y), 2)
+    0.54
     """
 
     _parameter_constraints = {

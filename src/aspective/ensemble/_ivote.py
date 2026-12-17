@@ -36,6 +36,7 @@ class IvoteClassifier(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     bite_size : int, default=200
+        Number of samples in each bite.
     p : float, default=0.75
         Smoothing of the out-of-bag error estimate.
     min_estimators : int, default=10
@@ -45,18 +46,41 @@ class IvoteClassifier(ClassifierMixin, BaseEstimator):
     max_estimators : int, default=1000
         Upper limit on the number of trees.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list of DecisionTreeClassifier
+        The fitted ensemble members.
     oob_error_path_ : ndarray of shape (n_estimators,)
         The smoothed out-of-bag error estimate after each tree.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.BaggingClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Breiman. Pasting Small Votes for Classification in Large Databases
     and On-Line. Machine Learning, 36(1-2):85-103, 1999.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import IvoteClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = IvoteClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

@@ -35,20 +35,42 @@ class OrderedBaggingClassifier(ClassifierMixin, BaseEstimator):
     max_depth : int or None, default=None
         Depth of the trees; None grows them fully.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list of DecisionTreeClassifier
         The kept trees, in the selected order.
     order_ : ndarray of shape (n_estimators,)
         Indices of the pool's trees, in increasing angle.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.BaggingClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     G. Martínez-Muñoz and A. Suárez. Pruning in ordered bagging ensembles.
     In Proceedings of the 23rd International Conference on Machine Learning
     (ICML), pages 609-616, 2006.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import OrderedBaggingClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = OrderedBaggingClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

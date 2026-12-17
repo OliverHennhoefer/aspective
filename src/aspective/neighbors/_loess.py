@@ -51,6 +51,15 @@ class LoessRegressor(RegressorMixin, BaseEstimator):
     ----------
     n_neighbors_ : int
         Neighbourhood size used.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -61,6 +70,17 @@ class LoessRegressor(RegressorMixin, BaseEstimator):
     W. S. Cleveland. Robust Locally Weighted Regression and Smoothing
     Scatterplots. Journal of the American Statistical Association,
     74(368):829-836, 1979.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import LoessRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = LoessRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([208.8,  83.2])
+    >>> round(reg.score(X, y), 2)
+    0.75
     """
 
     _parameter_constraints = {

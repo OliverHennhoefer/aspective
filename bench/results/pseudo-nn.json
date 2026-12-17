@@ -1,6 +1,6 @@
 {
  "name": "pseudo-nn",
- "fingerprint": "62885f3d6ca499f4",
+ "fingerprint": "98b86beb7d3ef084",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "Pseudo NN (k=5)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('pseudonearestneighborclassifier', PseudoNearestNeighborClassifier())])",
+  "Pseudo NN (k=5)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('pseudonnclassifier', PseudoNNClassifier())])",
   "k-NN (k=5)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('kneighborsclassifier', KNeighborsClassifier())])"
  },
  "datasets": [

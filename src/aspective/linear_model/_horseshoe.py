@@ -35,17 +35,29 @@ class HorseshoeRegressor(RegressorMixin, BaseEstimator):
     n_samples : int, default=1000
         Gibbs draws kept for the posterior mean.
     n_burnin : int, default=500
+        Number of initial Gibbs draws discarded as burn-in.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
         Posterior mean of the coefficients.
     intercept_ : float
+        Independent term of the linear model.
     sigma_ : float
         Posterior mean of the noise standard deviation.
     tau_ : float
         Posterior mean of the global scale.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -53,6 +65,17 @@ class HorseshoeRegressor(RegressorMixin, BaseEstimator):
     for sparse signals. Biometrika, 97(2):465-480, 2010.
     E. Makalic and D. F. Schmidt. A Simple Sampler for the Horseshoe
     Estimator. IEEE Signal Processing Letters, 23(1):179-182, 2016.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import HorseshoeRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = HorseshoeRegressor(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([205.1,  71.3])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     _parameter_constraints = {

@@ -1,55 +1,62 @@
 site_name: aspective
-site_description: Peer-reviewed variants of classic estimators that never made it into scikit-learn, with the scikit-learn API and a public benchmark gate.
+site_description: Benchmark-gated variants of classic estimators, with the scikit-learn API.
 site_author: Oliver Hennhöfer
 site_url: https://oliverhennhoefer.github.io/aspective/
 repo_url: https://github.com/OliverHennhoefer/aspective
-repo_name: OliverHennhoefer/aspective
+repo_name: aspective
 edit_uri: edit/main/docs/
-copyright: Copyright &copy; 2026 Oliver Hennhöfer
+copyright: Copyright &copy; 2026 Oliver Hennhöfer · MIT License
 
 docs_dir: docs
 site_dir: site
 
 theme:
   name: material
+  logo: img/mark.svg
+  favicon: img/mark.svg
   icon:
     repo: fontawesome/brands/github
-    logo: material/chart-bell-curve-cumulative
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: deep purple
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
+        icon: material/weather-night
+        name: Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: deep purple
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+        icon: material/weather-sunny
+        name: Light mode
   features:
     - navigation.instant
     - navigation.tabs
+    - navigation.sections
     - navigation.top
     - navigation.footer
+    - navigation.indexes
     - search.highlight
     - search.suggest
     - content.code.copy
-    - content.action.edit
-    - content.tabs.link
     - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
 
 nav:
   - Home: index.md
-  - Installation: installation.md
-  - Quickstart: quickstart.md
-  - Choosing an estimator: user_guide/choosing.md
-  - Benchmarks: benchmarks.md
-  - All models: models.md
-  - API reference:
+  - Getting started:
+      - getting-started/installation.md
+      - getting-started/quickstart.md
+  - User guide:
+      - user_guide/choosing.md
+  - API:
       - api/index.md
       - Discriminant analysis: api/discriminant_analysis.md
       - Naive Bayes: api/naive_bayes.md
@@ -59,6 +66,9 @@ nav:
       - Support vector machines: api/svm.md
       - Linear models: api/linear_model.md
       - Anomaly detection: api/anomaly.md
+  - Benchmarks:
+      - benchmarks.md
+      - Model catalog: models.md
   - Contributing: contributing.md
 
 plugins:
@@ -72,11 +82,12 @@ plugins:
             docstring_section_style: table
             filters: ["!^_"]
             inherited_members: false
-            members_order: source
+            members: false
             merge_init_into_class: true
             separate_signature: true
             show_root_heading: true
             show_root_full_path: false
+            show_symbol_type_heading: true
             show_source: false
             show_bases: false
             show_signature_annotations: false
@@ -90,9 +101,6 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.details
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
@@ -101,6 +109,9 @@ markdown_extensions:
       alternate_style: true
 
 extra:
+  generator: false
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/OliverHennhoefer/aspective
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/aspective/

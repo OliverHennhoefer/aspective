@@ -1,6 +1,6 @@
 """Additive model with P-splines (Hastie & Tibshirani, 1986; Eilers & Marx, 1996)."""
 
-from numbers import Integral, Real
+from numbers import Integral
 
 import numpy as np
 from scipy import linalg
@@ -50,10 +50,22 @@ class PSplineGAMRegressor(RegressorMixin, BaseEstimator):
     edf_ : float
         Effective degrees of freedom of the fit.
     gcv_ : ndarray of shape (n_alphas,)
+        Generalized cross-validation score of each penalty.
     coef_ : ndarray of shape (n_basis,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     spline_features_ : ndarray of int
         Features modelled by splines; the others are linear.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -66,6 +78,17 @@ class PSplineGAMRegressor(RegressorMixin, BaseEstimator):
     B. D. Marx and P. H. C. Eilers. Direct Generalized Additive Modeling
     with Penalized Likelihood. Computational Statistics & Data Analysis,
     28(2):193-209, 1998.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import PSplineGAMRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = PSplineGAMRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([204. ,  73.2])
+    >>> round(reg.score(X, y), 2)
+    0.54
     """
 
     _parameter_constraints = {

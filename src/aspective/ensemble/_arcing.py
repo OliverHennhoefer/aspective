@@ -70,21 +70,45 @@ class ArcX4Classifier(_VotingEnsemble):
     estimator : classifier or None, default=None
         Base learner; None uses a decision tree of depth 3.
     n_estimators : int, default=100
+        Number of ensemble members.
     resample : bool, default=True
         Draw a weighted bootstrap sample for each member, as in the paper;
         False passes the probabilities as sample weights instead.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list of classifiers
+        The fitted ensemble members.
     estimator_weights_ : ndarray of shape (n_estimators,)
         All ones: arc-x4 votes unweighted.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.AdaBoostClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Breiman. Arcing classifiers. The Annals of Statistics, 26(3):801-849, 1998.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import ArcX4Classifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = ArcX4Classifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = dict(_BASE_CONSTRAINTS, resample=["boolean"])
@@ -165,19 +189,44 @@ class MadaBoostClassifier(_BinaryBoost):
         Base learner with ``sample_weight`` support; None uses a decision
         tree of depth 3.
     n_estimators : int, default=100
+        Number of ensemble members.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     estimators_ : list of classifiers
+        The fitted ensemble members.
     estimator_weights_ : ndarray of shape (n_members,)
+        Weight of each ensemble member in the vote.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.AdaBoostClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     C. Domingo and O. Watanabe. MadaBoost: A Modification of AdaBoost. In
     Proceedings of the 13th Annual Conference on Computational Learning
     Theory (COLT), 180-189, 2000.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import MadaBoostClassifier
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = MadaBoostClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = dict(_BASE_CONSTRAINTS)

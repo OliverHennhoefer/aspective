@@ -9,19 +9,19 @@ from sklearn.utils import check_random_state
 from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-_C_GRID = tuple(2.0 ** np.arange(-24, 26))
+from .._utils import _grid
 
 
 class _ELMBase(BaseEstimator):
     _parameter_constraints = {
         "n_hidden": [Interval(Integral, 1, None, closed="left")],
-        "C_grid": [tuple, list],
+        "Cs": [Interval(Integral, 1, None, closed="left"), "array-like"],
         "random_state": ["random_state"],
     }
 
-    def __init__(self, n_hidden=1000, C_grid=_C_GRID, random_state=None):
+    def __init__(self, n_hidden=1000, Cs=50, random_state=None):
         self.n_hidden = n_hidden
-        self.C_grid = C_grid
+        self.Cs = Cs
         self.random_state = random_state
 
     def _hidden(self, X):
@@ -38,7 +38,7 @@ class _ELMBase(BaseEstimator):
         UtT = U.T @ T
         U2 = U**2
         best, losses = None, []
-        for C in self.C_grid:
+        for C in _grid(self.Cs, -24, 25, base=2.0):
             f = s**2 / (s**2 + 1.0 / C)
             fitted = U @ (f[:, None] * UtT)
             h = U2 @ f
@@ -78,20 +78,48 @@ class ELMRegressor(RegressorMixin, _ELMBase):
     Parameters
     ----------
     n_hidden : int, default=1000
-    C_grid : tuple of float, default=2^-24 ... 2^25
+        Number of random hidden units.
+    Cs : int or array-like of float, default=50
+        Candidate regularization values, or how many to space log-uniformly
+        from 2^-24 to 2^25, as in the paper. The best by leave-one-out error
+        is used.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     C_ : float
+        The chosen regularization parameter.
     coef_ : ndarray of shape (n_hidden, 1)
-    loo_losses_ : ndarray of shape (len(C_grid),)
+        Coefficients of the features, on their original scale.
+    loo_losses_ : ndarray of shape (len(Cs),)
+        Leave-one-out mean squared error of each ``C``.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVR : The vanilla model it is benchmarked against.
 
     References
     ----------
     G.-B. Huang, H. Zhou, X. Ding and R. Zhang. Extreme Learning Machine for
     Regression and Multiclass Classification. IEEE Transactions on Systems,
     Man, and Cybernetics, Part B, 42(2):513-529, 2012.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import ELMRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = ELMRegressor(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([207.8,  73.3])
+    >>> round(reg.score(X, y), 2)
+    0.55
     """
 
     def fit(self, X, y):

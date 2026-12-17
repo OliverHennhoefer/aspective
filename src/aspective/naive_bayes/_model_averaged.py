@@ -51,14 +51,35 @@ class ModelAveragedNB(_DiscreteNBBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     link_probabilities_ : ndarray of shape (n_features,)
         Posterior probability ``w_j`` that each feature depends on the class.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     D. Dash and G. F. Cooper. Exact model averaging with naive Bayesian
     classifiers. In Proceedings of the 19th International Conference on
     Machine Learning (ICML), pages 91-98, 2002.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import ModelAveragedNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = ModelAveragedNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.96
     """
 
     _parameter_constraints = {

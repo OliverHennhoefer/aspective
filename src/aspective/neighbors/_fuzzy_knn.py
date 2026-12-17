@@ -42,14 +42,35 @@ class FuzzyKNNClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     memberships_ : ndarray of shape (n_samples, n_classes)
         Class memberships of the training samples.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. M. Keller, M. R. Gray and J. A. Givens. A Fuzzy K-Nearest Neighbor
     Algorithm. IEEE Transactions on Systems, Man, and Cybernetics,
     15(4):580-585, 1985.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import FuzzyKNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = FuzzyKNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

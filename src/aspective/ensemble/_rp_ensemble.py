@@ -58,21 +58,46 @@ class RandomProjectionEnsembleClassifier(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     n_estimators : int, default=500
+        Number of projections in the ensemble (B1).
     n_candidates : int, default=50
+        Random projections tried per member (B2); the best by training error is kept.
     n_components : int, default=2
+        Dimension of each projection.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     alpha_ : float
         Voting threshold.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.discriminant_analysis.LinearDiscriminantAnalysis : The vanilla model it is benchmarked against.
 
     References
     ----------
     T. I. Cannings and R. J. Samworth. Random-projection ensemble
     classification. Journal of the Royal Statistical Society: Series B,
     79(4):959-1035, 2017.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import RandomProjectionEnsembleClassifier
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = RandomProjectionEnsembleClassifier(n_estimators=20, random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.94
     """
 
     _parameter_constraints = {

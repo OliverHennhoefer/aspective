@@ -86,14 +86,35 @@ class WAODEClassifier(_DiscreteNBBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     weights_ : ndarray of shape (n_features,)
         Mutual information of each super-parent with the class.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.naive_bayes.AODEClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Jiang and H. Zhang. Weightily Averaged One-Dependence Estimators. In
     Proceedings of the 9th Pacific Rim International Conference on
     Artificial Intelligence (PRICAI), LNAI 4099, 970-974, 2006.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import WAODEClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = WAODEClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = dict(_COMMON_CONSTRAINTS)
@@ -173,14 +194,35 @@ class ATANClassifier(_DiscreteNBBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     edges_ : list of tuple
         The undirected dependence tree shared by all the TANs.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    aspective.naive_bayes.TANClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Jiang, Z. Cai, D. Wang and H. Zhang. Improving Tree augmented Naive
     Bayes for class probability estimation. Knowledge-Based Systems,
     26:239-245, 2012.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import ATANClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = ATANClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = dict(_COMMON_CONSTRAINTS)
@@ -273,15 +315,37 @@ class WANBIAClassifier(_DiscreteNBBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     weights_ : ndarray of shape (n_features,)
+        Exponent of each feature's likelihood, fitted by minimizing the log loss.
     n_iter_ : int
         Iterations of L-BFGS-B.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     N. A. Zaidi, J. Cerquides, M. J. Carman and G. I. Webb. Alleviating
     Naive Bayes Attribute Independence Assumption by Attribute Weighting.
     Journal of Machine Learning Research, 14:1947-1988, 2013.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import WANBIAClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = WANBIAClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = dict(
@@ -328,7 +392,7 @@ class WANBIAClassifier(_DiscreteNBBase):
         return self._log_prior + L @ self.weights_
 
 
-class LocallyWeightedNBClassifier(_DiscreteNBBase):
+class LocallyWeightedNB(_DiscreteNBBase):
     """Locally weighted naive Bayes.
 
     Naive Bayes fits one global model, so its independence assumption must
@@ -355,12 +419,33 @@ class LocallyWeightedNBClassifier(_DiscreteNBBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     E. Frank, M. Hall and B. Pfahringer. Locally Weighted Naive Bayes. In
     Proceedings of the 19th Conference on Uncertainty in Artificial
     Intelligence (UAI), 249-256, 2003.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import LocallyWeightedNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LocallyWeightedNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = dict(

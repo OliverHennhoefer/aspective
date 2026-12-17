@@ -59,20 +59,44 @@ class RBDADetector(_NeighborDetector):
     Parameters
     ----------
     n_neighbors : int, default=20
+        Number of nearest neighbours.
     max_rank : int, default=1000
         Ranks beyond this are clipped to ``max_rank + 1``.
     contamination : float in (0, 0.5], default=0.1
+        Expected proportion of outliers; sets ``threshold_``.
 
     Attributes
     ----------
     decision_scores_ : ndarray of shape (n_samples,)
+        Outlier scores of the training data; higher is more anomalous.
     threshold_ : float
+        Score above which a sample is labelled an outlier.
     labels_ : ndarray of shape (n_samples,)
+        Labels of the training data: 0 for inliers, 1 for outliers.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.LocalOutlierFactor : The vanilla model it is benchmarked against.
 
     References
     ----------
     H. Huang, K. Mehrotra and C. K. Mohan. Rank-based outlier detection.
     Journal of Statistical Computation and Simulation, 83(3):518-531, 2013.
+
+    Examples
+    --------
+    >>> from aspective.anomaly import RBDADetector
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> X = np.r_[rng.normal(size=(200, 2)), [[6.0, 6.0], [-6.0, 5.0]]]
+    >>> detector = RBDADetector(contamination=0.01).fit(X)
+    >>> detector.predict([[0.0, 0.0], [6.0, 6.0]])
+    array([0, 1])
     """
 
     def __init__(self, n_neighbors=20, max_rank=1000, contamination=0.1):

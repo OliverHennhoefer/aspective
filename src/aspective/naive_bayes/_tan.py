@@ -44,7 +44,7 @@ class TANClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     is found in time quadratic in the number of features with no search.
 
     Prefer TAN over naive Bayes when features are correlated within classes.
-    :class:`AODEClassifier` averages over all one-parent structures instead of
+    [`AODEClassifier`][aspective.naive_bayes.AODEClassifier] averages over all one-parent structures instead of
     learning one; TAN is cheaper to predict with and gives one readable
     dependency tree (``parents_``).
 
@@ -62,10 +62,20 @@ class TANClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     parents_ : ndarray of shape (n_features,)
         Index of each feature's parent feature in the tree, -1 for the root.
     n_categories_ : ndarray of shape (n_features,)
         Number of categories per feature, including the unseen-value slot.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -75,6 +85,17 @@ class TANClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     C. K. Chow and C. N. Liu. Approximating Discrete Probability Distributions
     with Dependence Trees. IEEE Transactions on Information Theory,
     14(3):462-467, 1968.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import TANClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = TANClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = {

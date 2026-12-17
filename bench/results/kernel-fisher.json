@@ -1,6 +1,6 @@
 {
  "name": "kernel-fisher",
- "fingerprint": "16fd6181136a9161",
+ "fingerprint": "280aa6843d8700c0",
  "quick": false,
  "suite": "pmlb-binary",
  "metric": "accuracy",

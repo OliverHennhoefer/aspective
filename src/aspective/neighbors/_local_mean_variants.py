@@ -43,12 +43,33 @@ class LMPNNClassifier(_PerClassBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Gou, Y. Zhan, Y. Rao, X. Shen, X. Wang and W. He. Improved pseudo
     nearest neighbor classification. Knowledge-Based Systems, 70:361-375,
     2014.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import LMPNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LMPNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def _class_scores(self, X):
@@ -89,12 +110,33 @@ class LMKHNCNClassifier(_PerClassBase):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     S. Mehta, X. Shen, J. Gou and D. Niu. A New Nearest Centroid Neighbor
     Classifier Based on K Local Means Using Harmonic Mean Distance.
     Information, 9(9):234, 2018.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import LMKHNCNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LMKHNCNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def _class_scores(self, X):

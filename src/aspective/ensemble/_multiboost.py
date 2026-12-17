@@ -27,7 +27,7 @@ class MultiBoostClassifier(ClassifierMixin, BaseEstimator):
 
     The weights follow the multiclass SAMME rule (Zhu et al., 2009), so
     with a single committee and no restarts MultiBoost is
-    :class:`~sklearn.ensemble.AdaBoostClassifier`.
+    ``AdaBoostClassifier``.
 
     Parameters
     ----------
@@ -40,12 +40,25 @@ class MultiBoostClassifier(ClassifierMixin, BaseEstimator):
         Number of wagged sub-committees; None uses ``floor(sqrt(T))``, the
         paper's choice.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list of classifiers
+        The fitted ensemble members.
     estimator_weights_ : ndarray of shape (n_members,)
+        Weight of each ensemble member in the vote.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.AdaBoostClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -54,6 +67,17 @@ class MultiBoostClassifier(ClassifierMixin, BaseEstimator):
 
     J. Zhu, H. Zou, S. Rosset and T. Hastie. Multi-class AdaBoost.
     Statistics and Its Interface, 2(3):349-360, 2009.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import MultiBoostClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = MultiBoostClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {
@@ -128,7 +152,7 @@ class MultiBoostClassifier(ClassifierMixin, BaseEstimator):
         X = validate_data(self, X, reset=False)
         votes = np.zeros((len(X), len(self.classes_)))
         rows = np.arange(len(X))
-        for est, a in zip(self.estimators_, self.estimator_weights_):
+        for est, a in zip(self.estimators_, self.estimator_weights_, strict=True):
             votes[rows, est.predict(X)] += a
         return votes / self.estimator_weights_.sum()
 

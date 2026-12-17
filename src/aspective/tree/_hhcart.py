@@ -91,20 +91,44 @@ class HHCARTClassifier(ClassifierMixin, BaseEstimator):
     tau : float, default=0.05
         Eigenvectors within this distance of an axis are not reflected.
     prune_fraction : float, default=0.1
+        Fraction of the data held out to prune the tree.
     random_state : int, RandomState instance or None, default=None
         Draws the pruning holdout.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     tree_ : object
+        The fitted oblique tree.
     n_leaves_ : int
+        Number of leaves in the fitted tree.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.tree.DecisionTreeClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     D. C. Wickramarachchi, B. L. Robertson, M. Reale, C. J. Price and J.
     Brown. HHCART: An oblique decision tree. Computational Statistics &
     Data Analysis, 96:12-23, 2016.
+
+    Examples
+    --------
+    >>> from aspective.tree import HHCARTClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = HHCARTClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.99
     """
 
     _parameter_constraints = {

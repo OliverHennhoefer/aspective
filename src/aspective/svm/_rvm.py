@@ -184,7 +184,7 @@ class RelevanceVectorRegressor(RegressorMixin, BaseEstimator):
     sequential algorithm, which starts from one kernel and adds, re-weights
     or deletes one at a time, so it never inverts an ``n x n`` matrix.
 
-    Prefer it over :class:`sklearn.svm.SVR` when you want a sparse kernel
+    Prefer it over ``sklearn.svm.SVR`` when you want a sparse kernel
     model without tuning ``C`` and ``epsilon``, or predictive uncertainty.
     The kernel width still matters; the default is scikit-learn's
     ``gamma="scale"``.
@@ -220,6 +220,16 @@ class RelevanceVectorRegressor(RegressorMixin, BaseEstimator):
     noise_std_ : float
         Estimated standard deviation of the noise, on the original scale.
     n_iter_ : int
+        Number of iterations run.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.svm.SVR : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -228,6 +238,17 @@ class RelevanceVectorRegressor(RegressorMixin, BaseEstimator):
 
     M. E. Tipping and A. C. Faul. Fast Marginal Likelihood Maximisation for
     Sparse Bayesian Models. AISTATS 2003.
+
+    Examples
+    --------
+    >>> from aspective.svm import RelevanceVectorRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = RelevanceVectorRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([225. ,  71.9])
+    >>> round(reg.score(X, y), 2)
+    0.57
     """
 
     _parameter_constraints = {

@@ -1,6 +1,6 @@
 {
  "name": "wanbia",
- "fingerprint": "8df87b87113d9383",
+ "fingerprint": "efeb9169b1a7830e",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

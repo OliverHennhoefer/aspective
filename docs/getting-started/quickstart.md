@@ -91,4 +91,4 @@ pipe = make_pipeline(StandardScaler(), AdaptiveLasso())
 search = GridSearchCV(pipe, {"adaptivelasso__alpha": [0.01, 0.1, 1.0]})
 ```
 
-Next: [Choosing an estimator](user_guide/choosing.md).
+Next: [Choosing an estimator](../user_guide/choosing.md).

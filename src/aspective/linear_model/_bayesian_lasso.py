@@ -9,7 +9,7 @@ from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 
-class BayesianLassoRegressor(RegressorMixin, BaseEstimator):
+class BayesianLasso(RegressorMixin, BaseEstimator):
     """Bayesian linear regression with Laplace priors, by Gibbs sampling.
 
     The lasso estimate is the posterior mode under independent Laplace
@@ -31,26 +31,49 @@ class BayesianLassoRegressor(RegressorMixin, BaseEstimator):
     n_samples : int, default=1000
         Gibbs draws kept for the posterior mean.
     n_burnin : int, default=500
+        Number of initial Gibbs draws discarded as burn-in.
     lambda_shape : float, default=1.0
         Shape ``r`` of the Gamma(r, delta) hyperprior on ``lambda^2``.
     lambda_rate : float, default=1.78
         Rate ``delta`` of the hyperprior; the defaults are the paper's.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
         Posterior mean of the coefficients.
     intercept_ : float
+        Independent term of the linear model.
     sigma_ : float
         Posterior mean of the noise standard deviation.
     lambda_ : float
         Posterior mean of the penalty.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     T. Park and G. Casella. The Bayesian Lasso. Journal of the American
     Statistical Association, 103(482):681-686, 2008.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import BayesianLasso
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = BayesianLasso(random_state=0).fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([203.8,  71.5])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     _parameter_constraints = {

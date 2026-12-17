@@ -56,18 +56,40 @@ class DantzigSelectorCV(RegressorMixin, BaseEstimator):
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     lambda_ : float
         Selected bound, on the scale of ``X'y`` for the full data.
     lambdas_ : ndarray of shape (n_lambdas,)
         Grid, as fractions of ``||X'y||_inf``.
     cv_errors_ : ndarray of shape (n_lambdas,)
         Mean cross-validated squared error of each grid point.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     E. Candès and T. Tao. The Dantzig selector: Statistical estimation when
     p is much larger than n. The Annals of Statistics, 35(6):2313-2351, 2007.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import DantzigSelectorCV
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = DantzigSelectorCV().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([204.1,  70.5])
+    >>> round(reg.score(X, y), 2)
+    0.51
     """
 
     _parameter_constraints = {

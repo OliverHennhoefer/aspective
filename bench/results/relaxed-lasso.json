@@ -1,6 +1,6 @@
 {
  "name": "relaxed-lasso",
- "fingerprint": "61ebaaf9149b7d27",
+ "fingerprint": "88a0fbeb8e7bb548",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

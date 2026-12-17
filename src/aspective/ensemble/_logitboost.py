@@ -49,14 +49,35 @@ class LogitBoostClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list of list of DecisionTreeRegressor
         One list per round, with one tree per class (one for two classes).
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.AdaBoostClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     J. Friedman, T. Hastie and R. Tibshirani. Additive Logistic Regression:
     A Statistical View of Boosting. The Annals of Statistics,
     28(2):337-407, 2000.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import LogitBoostClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = LogitBoostClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

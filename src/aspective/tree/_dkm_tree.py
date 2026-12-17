@@ -40,17 +40,40 @@ class DKMTreeClassifier(_DistributionSplitTree):
     min_samples_split : int, default=2
         A node with fewer samples is a leaf.
     max_depth : int or None, default=None
+        Maximum depth of the tree; None grows it until the leaves are pure or too small to split.
 
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     node_count_ : int
+        Number of nodes in the fitted tree.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.tree.DecisionTreeClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     T. Dietterich, M. Kearns and Y. Mansour. Applying the Weak Learning
     Framework to Understand and Improve C4.5. In Proceedings of the 13th
     International Conference on Machine Learning (ICML), 96-104, 1996.
+
+    Examples
+    --------
+    >>> from aspective.tree import DKMTreeClassifier
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = DKMTreeClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _criterion = staticmethod(_dkm_gain)

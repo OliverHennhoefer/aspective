@@ -34,19 +34,43 @@ class RSHashDetector(BaseDetector):
     max_samples : int, default=1000
         Sample size per component (``s`` in the paper), capped at n.
     contamination : float in (0, 0.5], default=0.1
+        Expected proportion of outliers; sets ``threshold_``.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     decision_scores_ : ndarray of shape (n_samples,)
+        Outlier scores of the training data; higher is more anomalous.
     threshold_ : float
+        Score above which a sample is labelled an outlier.
     labels_ : ndarray of shape (n_samples,)
+        Labels of the training data: 0 for inliers, 1 for outliers.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.IsolationForest : The vanilla model it is benchmarked against.
 
     References
     ----------
     S. Sathe and C. C. Aggarwal. Subspace Outlier Detection in Linear Time
     with Randomized Hashing. In Proceedings of the 16th IEEE International
     Conference on Data Mining (ICDM), 2016.
+
+    Examples
+    --------
+    >>> from aspective.anomaly import RSHashDetector
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> X = np.r_[rng.normal(size=(200, 2)), [[6.0, 6.0], [-6.0, 5.0]]]
+    >>> detector = RSHashDetector(contamination=0.01, random_state=0).fit(X)
+    >>> detector.predict([[0.0, 0.0], [6.0, 6.0]])
+    array([0, 1])
     """
 
     def __init__(self, n_estimators=100, max_samples=1000, contamination=0.1, random_state=None):

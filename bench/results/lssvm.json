@@ -1,6 +1,6 @@
 {
  "name": "lssvm",
- "fingerprint": "e4cbc536df52f07f",
+ "fingerprint": "4ee9abf394844177",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "LS-SVM (LOO C)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('lssvmclassifier', LSSVMClassifier())])",
+  "LS-SVM (LOO C)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('lssvc', LSSVC())])",
   "SVM (RBF, tuned C)": "GridSearchCV(cv=3, estimator=Pipeline(steps=[('standardscaler', StandardScaler()), ('svc', SVC())]), param_grid={'svc__C': [0.1, 1, 10, 100]})"
  },
  "datasets": [

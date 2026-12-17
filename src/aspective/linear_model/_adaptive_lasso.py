@@ -55,12 +55,12 @@ class AdaptiveLasso(_AdaptiveLassoMixin, RegressorMixin, BaseEstimator):
     with probability tending to one and estimates them as efficiently as if
     the true model were known. It is solved as a lasso on rescaled inputs.
 
-    Use :class:`AdaptiveLassoCV` to choose ``alpha`` and ``gamma``.
+    Use [`AdaptiveLassoCV`][aspective.linear_model.AdaptiveLassoCV] to choose ``alpha`` and ``gamma``.
 
     Parameters
     ----------
     alpha : float, default=1.0
-        Penalty, as in :class:`sklearn.linear_model.Lasso`.
+        Penalty, as in ``sklearn.linear_model.Lasso``.
     gamma : float, default=1.0
         Exponent of the adaptive weights.
     initial : {"ridge", "ols"}, default="ridge"
@@ -68,23 +68,45 @@ class AdaptiveLasso(_AdaptiveLassoMixin, RegressorMixin, BaseEstimator):
         recommended ridge regression when the inputs are collinear; the ridge
         penalty is chosen by efficient leave-one-out CV.
     fit_intercept : bool, default=True
+        Whether to fit an intercept.
     max_iter : int, default=1000
+        Maximum number of iterations.
     tol : float, default=1e-4
+        Convergence tolerance.
 
     Attributes
     ----------
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     support_ : ndarray of int
+        Indices of the features with a non-zero coefficient.
     weights_ : ndarray of shape (n_features,)
         The adaptive penalty weights (infinite for a dropped feature).
     n_iter_ : int
         Coordinate descent iterations of the lasso fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
 
     References
     ----------
     H. Zou. The Adaptive Lasso and Its Oracle Properties. Journal of the
     American Statistical Association, 101(476):1418-1429, 2006.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import AdaptiveLasso
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = AdaptiveLasso().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([206.5,  68.6])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     _parameter_constraints = {
@@ -140,26 +162,55 @@ class AdaptiveLassoCV(_AdaptiveLassoMixin, RegressorMixin, BaseEstimator):
     gammas : array-like, default=(0.5, 1, 2)
         Exponents to try; Zou (2006) used 0.5, 1 and 2.
     n_alphas : int, default=100
+        Number of penalties on the path.
     eps : float, default=1e-3
+        Ratio of the smallest to the largest penalty on the path.
     cv : int, cross-validation generator or iterable, default=5
+        Number of cross-validation folds.
     initial : {"ridge", "ols"}, default="ridge"
+        Initial estimate that sets the adaptive weights: ridge regression or least squares.
     fit_intercept : bool, default=True
+        Whether to fit an intercept.
     max_iter : int, default=1000
+        Maximum number of iterations.
     tol : float, default=1e-4
+        Convergence tolerance.
 
     Attributes
     ----------
     alpha_ : float
+        The chosen penalty.
     gamma_ : float
+        The chosen weight exponent.
     cv_mse_ : ndarray of shape (n_gammas,)
         Best mean cross-validated squared error for each gamma.
     coef_, intercept_, support_, weights_, n_iter_ :
         Refit on all the data with the chosen pair.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
 
     References
     ----------
     H. Zou. The Adaptive Lasso and Its Oracle Properties. Journal of the
     American Statistical Association, 101(476):1418-1429, 2006.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import AdaptiveLassoCV
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = AdaptiveLassoCV().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([209.8,  70.6])
+    >>> round(reg.score(X, y), 2)
+    0.52
     """
 
     _parameter_constraints = {

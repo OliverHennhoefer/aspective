@@ -27,7 +27,7 @@ class ModestAdaBoostClassifier(ClassifierMixin, BaseEstimator):
 
     Prefer it to AdaBoost when the labels are noisy and boosting overfits.
     It is binary, like the paper's algorithm; wrap it in
-    :class:`~sklearn.multiclass.OneVsRestClassifier` for more classes.
+    ``OneVsRestClassifier`` for more classes.
 
     Parameters
     ----------
@@ -41,14 +41,36 @@ class ModestAdaBoostClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     estimators_ : list of DecisionTreeRegressor
+        The fitted ensemble members.
     leaf_values_ : list of ndarray
         Output of each tree's nodes, indexed by node id.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.AdaBoostClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     A. Vezhnevets and V. Vezhnevets. 'Modest AdaBoost' - Teaching AdaBoost
     to Generalize Better. In GraphiCon, 2005.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import ModestAdaBoostClassifier
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = ModestAdaBoostClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

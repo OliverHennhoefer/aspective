@@ -30,19 +30,43 @@ class HBOSDetector(BaseDetector):
     Parameters
     ----------
     n_bins : int or "sqrt", default="sqrt"
+        Number of quantile bins per continuous feature; None treats every feature as categorical.
     contamination : float in (0, 0.5], default=0.1
+        Expected proportion of outliers; sets ``threshold_``.
 
     Attributes
     ----------
     decision_scores_ : ndarray of shape (n_samples,)
+        Outlier scores of the training data; higher is more anomalous.
     threshold_ : float
+        Score above which a sample is labelled an outlier.
     labels_ : ndarray of shape (n_samples,)
+        Labels of the training data: 0 for inliers, 1 for outliers.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.LocalOutlierFactor : The vanilla model it is benchmarked against.
 
     References
     ----------
     M. Goldstein and A. Dengel. Histogram-based Outlier Score (HBOS): A fast
     Unsupervised Anomaly Detection Algorithm. In KI-2012: Poster and Demo
     Track, pages 59-63, 2012.
+
+    Examples
+    --------
+    >>> from aspective.anomaly import HBOSDetector
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> X = np.r_[rng.normal(size=(200, 2)), [[6.0, 6.0], [-6.0, 5.0]]]
+    >>> detector = HBOSDetector(contamination=0.01).fit(X)
+    >>> detector.predict([[0.0, 0.0], [6.0, 6.0]])
+    array([0, 1])
     """
 
     def __init__(self, n_bins="sqrt", contamination=0.1):

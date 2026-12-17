@@ -45,9 +45,9 @@ class KDBClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     found KDB with ``k=1`` or ``2`` among the most accurate Bayesian network
     classifiers on large data.
 
-    Prefer KDB over naive Bayes and :class:`TANClassifier` when there is
+    Prefer KDB over naive Bayes and [`TANClassifier`][aspective.naive_bayes.TANClassifier] when there is
     enough data to estimate the larger tables: with ``k=2`` every feature
-    has a table over the class and two parents. :class:`AODEClassifier`
+    has a table over the class and two parents. [`AODEClassifier`][aspective.naive_bayes.AODEClassifier]
     is the safer choice on small data sets.
 
     KDB works on discrete features. Set ``n_bins`` to discretize continuous
@@ -66,12 +66,22 @@ class KDBClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     parents_ : list of ndarray
         Feature parents of each feature (the class is always a parent too).
     order_ : ndarray of shape (n_features,)
         Features sorted by mutual information with the class, decreasing.
     n_categories_ : ndarray of shape (n_features,)
         Number of categories per feature, including the unseen-value slot.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -83,6 +93,17 @@ class KDBClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     by Extrapolation from Marginal to Full-Multivariate Probability
     Distributions: Decreasingly Naive Bayesian Classification. Machine
     Learning, 86(2):233-272, 2012.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import KDBClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = KDBClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

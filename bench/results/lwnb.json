@@ -1,6 +1,6 @@
 {
  "name": "lwnb",
- "fingerprint": "8bc9758909589e7f",
+ "fingerprint": "c8b14ea8048d1412",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -23,7 +23,7 @@
   "k-NN (k=5)"
  ],
  "models": {
-  "Locally weighted NB (5 bins)": "LocallyWeightedNBClassifier(n_bins=5)",
+  "Locally weighted NB (5 bins)": "LocallyWeightedNB(n_bins=5)",
   "Naive Bayes (5 bins)": "Pipeline(steps=[('kbinsdiscretizer', KBinsDiscretizer(encode='ordinal')), ('categoricalnb', CategoricalNB(min_categories=5))])",
   "k-NN (k=5)": "Pipeline(steps=[('standardscaler', StandardScaler()), ('kneighborsclassifier', KNeighborsClassifier())])"
  },

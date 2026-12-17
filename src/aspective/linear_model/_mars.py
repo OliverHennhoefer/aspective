@@ -60,7 +60,19 @@ class MARSRegressor(RegressorMixin, BaseEstimator):
         Selected terms, each a tuple of hinges ``(feature, knot, sign)``
         (sign +1 for ``max(0, x - t)``); the empty tuple is the intercept.
     coef_ : ndarray of shape (n_terms,)
+        Coefficients of the features, on their original scale.
     gcv_ : float
+        Generalized cross-validation score of the pruned model.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
+    sklearn.tree.DecisionTreeRegressor : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -69,6 +81,17 @@ class MARSRegressor(RegressorMixin, BaseEstimator):
 
     S. Milborrow. earth: Multivariate Adaptive Regression Splines. R
     package, derived from mda:mars by T. Hastie and R. Tibshirani.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import MARSRegressor
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = MARSRegressor().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([194.4,  63.3])
+    >>> round(reg.score(X, y), 2)
+    0.54
     """
 
     _parameter_constraints = {
@@ -139,7 +162,6 @@ class MARSRegressor(RegressorMixin, BaseEstimator):
                 parents[idx] = (col, norms, cy, np.vstack([proj, row]))
 
         add_parent(0)
-        rss = tss
         while len(terms) + 1 < max_terms + 1 and len(terms) < max_terms:
             best = None
             qy = np.array(Qy)
@@ -207,7 +229,6 @@ class MARSRegressor(RegressorMixin, BaseEstimator):
                 terms.append(term)
                 if len(term) < self.max_degree:
                     add_parent(len(terms) - 1)
-            rss = tss - float(np.sum(np.array(Qy[1:]) ** 2))
 
         self._prune(X, y, terms)
         return self

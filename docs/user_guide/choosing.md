@@ -21,20 +21,20 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | TAN | [`ATANClassifier`][aspective.naive_bayes.ATANClassifier] | You need class probabilities: the TANs rooted at every feature are averaged, so no arbitrary root changes the model | superior |
 | TAN | [`SuperParentTANClassifier`][aspective.naive_bayes.SuperParentTANClassifier] | Only the dependencies that improve accuracy should be kept: arcs are added greedily by leave-one-out accuracy | non-inferior |
 | Naive Bayes | [`WANBIAClassifier`][aspective.naive_bayes.WANBIAClassifier] | Redundant or irrelevant features: one weight per feature, fitted to the conditional likelihood, stops correlated features from being counted several times | superior |
-| Naive Bayes | [`LocallyWeightedNBClassifier`][aspective.naive_bayes.LocallyWeightedNBClassifier] | Larger data where the dependence between features changes across the feature space: a naive Bayes model is fitted to each query's 50 nearest neighbours | superior |
+| Naive Bayes | [`LocallyWeightedNB`][aspective.naive_bayes.LocallyWeightedNB] | Larger data where the dependence between features changes across the feature space: a naive Bayes model is fitted to each query's 50 nearest neighbours | superior |
 | Naive Bayes | [`GainRatioWeightedNB`][aspective.naive_bayes.GainRatioWeightedNB] | Features that differ much in relevance: each is weighted by its gain ratio, in closed form | non-inferior |
 | Naive Bayes | [`ModelAveragedNB`][aspective.naive_bayes.ModelAveragedNB] | Irrelevant features without a search: the exact average over all 2^p feature subsets, in closed form at the cost of one naive Bayes | non-inferior |
 | Naive Bayes | [`MDLDiscretizedNB`][aspective.naive_bayes.MDLDiscretizedNB] | Numeric features that separate the classes at different places: bins follow the class boundaries, and uninformative features get one bin | superior |
-| Naive Bayes | [`DFENaiveBayes`][aspective.naive_bayes.DFENaiveBayes] | Redundant or dependent features: counts are learned by adding each training instance only as much as the model still misclassifies it | superior |
+| Naive Bayes | [`DiscriminativeFrequencyNB`][aspective.naive_bayes.DiscriminativeFrequencyNB] | Redundant or dependent features: counts are learned by adding each training instance only as much as the model still misclassifies it | superior |
 | Gaussian naive Bayes | [`TreeWeightedNB`][aspective.naive_bayes.TreeWeightedNB] | Redundant or irrelevant features: each feature's density is weighted by how high bagged trees test it | superior |
-| Naive Bayes | [`SelectiveNaiveBayes`][aspective.naive_bayes.SelectiveNaiveBayes] | Redundant or irrelevant features: forward selection keeps only the features that improve accuracy | superior |
-| Naive Bayes | [`HiddenNaiveBayesClassifier`][aspective.naive_bayes.HiddenNaiveBayesClassifier] | Correlated features and one model with AODE's table sizes; each feature's hidden parent weights the others by conditional mutual information | superior |
+| Naive Bayes | [`SelectiveNB`][aspective.naive_bayes.SelectiveNB] | Redundant or irrelevant features: forward selection keeps only the features that improve accuracy | superior |
+| Naive Bayes | [`HiddenNB`][aspective.naive_bayes.HiddenNB] | Correlated features and one model with AODE's table sizes; each feature's hidden parent weights the others by conditional mutual information | superior |
 | Naive Bayes or CART | [`NBTreeClassifier`][aspective.naive_bayes.NBTreeClassifier] | Larger data where naive Bayes stops improving: a tree splits only where that helps naive Bayes, and every leaf still uses all features | superior to naive Bayes, non-inferior to CART |
-| Gaussian naive Bayes | [`FlexibleNaiveBayes`][aspective.naive_bayes.FlexibleNaiveBayes] | Continuous features that are skewed or multimodal, which a single Gaussian per class fits badly | superior |
+| Gaussian naive Bayes | [`FlexibleNB`][aspective.naive_bayes.FlexibleNB] | Continuous features that are skewed or multimodal, which a single Gaussian per class fits badly | superior |
 | k-NN | [`DANNClassifier`][aspective.neighbors.DANNClassifier] | Irrelevant or noisy directions near the class boundary that a round neighbourhood wastes neighbours on | non-inferior |
 | k-NN | [`FuzzyKNNClassifier`][aspective.neighbors.FuzzyKNNClassifier] | Overlapping classes or noisy labels: a training sample surrounded by another class counts less for its own, and the output is a graded class membership | non-inferior |
 | k-NN | [`LocalMeanKNNClassifier`][aspective.neighbors.LocalMeanKNNClassifier] | Few training samples or outliers among them: each class votes with the mean of its own k nearest samples | superior |
-| k-NN | [`PseudoNearestNeighborClassifier`][aspective.neighbors.PseudoNearestNeighborClassifier] | Imbalanced classes: every class contributes k neighbours, weighted by rank | superior |
+| k-NN | [`PseudoNNClassifier`][aspective.neighbors.PseudoNNClassifier] | Imbalanced classes: every class contributes k neighbours, weighted by rank | superior |
 | k-NN | [`DistanceWeightedKNNClassifier`][aspective.neighbors.DistanceWeightedKNNClassifier] | Nearer neighbours should count more, with weights falling linearly to the k-th | non-inferior |
 | k-NN | [`AdaptiveKNNClassifier`][aspective.neighbors.AdaptiveKNNClassifier] | Noisy labels or varying class density: distances are scaled by each sample's distance to the other class | non-inferior |
 | k-NN | [`OptimallyWeightedNNClassifier`][aspective.neighbors.OptimallyWeightedNNClassifier] | The same neighbourhood as k-NN with the asymptotically optimal vote weights | non-inferior |
@@ -43,8 +43,8 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | 1-NN | [`EditedNNClassifier`][aspective.neighbors.EditedNNClassifier] | Noisy labels or overlapping classes: training points that their 3 neighbours misclassify are removed before 1-NN | non-inferior |
 | k-NN | [`LMKNCNClassifier`][aspective.neighbors.LMKNCNClassifier] | Small training sets or interleaved classes: each class votes with the mean of its k nearest centroid neighbours, which surround the query | superior |
 | k-NN | [`MLMKHNNClassifier`][aspective.neighbors.MLMKHNNClassifier] | Small training sets or an uncertain k: each class is scored by the harmonic mean of the distances to its local means of 1 to k neighbours | superior |
-| k-NN regression | [`GeneralRegressionNNRegressor`][aspective.neighbors.GeneralRegressionNNRegressor] | A smooth kernel-weighted mean of all targets, with the one kernel width chosen by leave-one-out error | non-inferior |
-| k-NN | [`ProbabilisticNNClassifier`][aspective.neighbors.ProbabilisticNNClassifier] | Class probabilities from Gaussian Parzen densities, with the one kernel width chosen by leave-one-out accuracy | superior |
+| k-NN regression | [`GRNNRegressor`][aspective.neighbors.GRNNRegressor] | A smooth kernel-weighted mean of all targets, with the one kernel width chosen by leave-one-out error | non-inferior |
+| k-NN | [`PNNClassifier`][aspective.neighbors.PNNClassifier] | Class probabilities from Gaussian Parzen densities, with the one kernel width chosen by leave-one-out accuracy | superior |
 | k-NN | [`DualWeightedKNNClassifier`][aspective.neighbors.DualWeightedKNNClassifier] | Large or untuned k: neighbours vote with dual distance weights that fall faster than Dudani's | non-inferior |
 | 1-NN | [`CenterBasedNNClassifier`][aspective.neighbors.CenterBasedNNClassifier] | Few samples per class: the nearest line through a training sample and its class centre decides, which fills in each class around its centre | non-inferior |
 | k-NN | [`LMKHNCNClassifier`][aspective.neighbors.LMKHNCNClassifier] | Interleaved classes or an uncertain k: harmonic mean of distances to local means of centroid neighbours | superior |
@@ -68,9 +68,9 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Logistic regression | [`FirthLogisticRegression`][aspective.linear_model.FirthLogisticRegression] | Small samples, rare events or complete separation, where maximum likelihood is biased or diverges | non-inferior |
 | Logistic regression | [`CauchyLogisticRegression`][aspective.linear_model.CauchyLogisticRegression] | A default weakly informative prior that keeps coefficients finite under separation and stabilizes small samples | superior |
 | Logistic regression | [`LogFLogisticRegression`][aspective.linear_model.LogFLogisticRegression] | Sparse data or separation with the intercept left unpenalized: log-F(1,1) priors, fitted as maximum likelihood on one pseudo-record per coefficient | superior |
-| SVM (RBF) | [`LSSVMClassifier`][aspective.svm.LSSVMClassifier] | Small and medium data where C should be chosen exactly: one linear solve per C and closed-form leave-one-out error, instead of refits | non-inferior |
+| SVM (RBF) | [`LSSVC`][aspective.svm.LSSVC] | Small and medium data where C should be chosen exactly: one linear solve per C and closed-form leave-one-out error, instead of refits | non-inferior |
 | SVM | [`KernelFisherDiscriminant`][aspective.svm.KernelFisherDiscriminant] | A closed-form kernel classifier: Fisher's discriminant in the RBF feature space, with its ridge chosen by CV | non-inferior |
-| SVR | [`WeightedLSSVMRegressor`][aspective.svm.WeightedLSSVMRegressor] | Outlying targets: an LS-SVM fit reweighted once with Hampel weights of its residuals | superior |
+| SVR | [`WeightedLSSVR`][aspective.svm.WeightedLSSVR] | Outlying targets: an LS-SVM fit reweighted once with Hampel weights of its residuals | superior |
 | SVM | [`FuzzySVC`][aspective.svm.FuzzySVC] | Outliers or label noise far from the class centres: each point's penalty C is scaled down with its distance to its class mean | non-inferior |
 
 ## Regression
@@ -84,16 +84,16 @@ as good as the vanilla model (see [Benchmarks](../benchmarks.md)); the
 | Lasso | [`NonconvexPenaltyRegression`][aspective.linear_model.NonconvexPenaltyRegression], [`NonconvexPenaltyRegressionCV`][aspective.linear_model.NonconvexPenaltyRegressionCV] | MCP or SCAD: nearly unbiased estimates of large coefficients and fewer noise variables | non-inferior |
 | Lasso | [`Bolasso`][aspective.linear_model.Bolasso] | Variable selection that holds up under correlated features, by keeping only variables chosen on every bootstrap replicate | non-inferior |
 | Lasso | [`HorseshoeRegressor`][aspective.linear_model.HorseshoeRegressor] | A few large effects among many negligible ones and no penalty to tune: the horseshoe prior shrinks noise to zero and leaves large effects nearly untouched | non-inferior |
-| Lasso | [`BayesianLassoRegressor`][aspective.linear_model.BayesianLassoRegressor] | The lasso's Laplace prior with no penalty to tune: the posterior is sampled by Gibbs and the penalty gets a hyperprior | non-inferior |
+| Lasso | [`BayesianLasso`][aspective.linear_model.BayesianLasso] | The lasso's Laplace prior with no penalty to tune: the posterior is sampled by Gibbs and the penalty gets a hyperprior | non-inferior |
 | Lasso | [`DantzigSelectorCV`][aspective.linear_model.DantzigSelectorCV] | Many features relative to samples: the smallest l1 norm whose residual is nearly uncorrelated with every feature, a linear program | non-inferior |
-| Ridge regression | [`HKBRidgeRegressor`][aspective.linear_model.HKBRidgeRegressor] | A ridge penalty in closed form from the least-squares fit, with no grid or cross-validation | non-inferior |
-| Ridge regression | [`KibriaRidgeRegressor`][aspective.linear_model.KibriaRidgeRegressor] | A ridge penalty in closed form from the geometric mean of the per-component optimal penalties | non-inferior |
+| Ridge regression | [`HKBRidge`][aspective.linear_model.HKBRidge] | A ridge penalty in closed form from the least-squares fit, with no grid or cross-validation | non-inferior |
+| Ridge regression | [`KibriaRidge`][aspective.linear_model.KibriaRidge] | A ridge penalty in closed form from the geometric mean of the per-component optimal penalties | non-inferior |
 | SVR | [`ELMRegressor`][aspective.linear_model.ELMRegressor] | Larger data sets: ridge regression on 1000 random sigmoid features, no n x n kernel matrix | superior |
 | Ridge regression | [`LiuRegressor`][aspective.linear_model.LiuRegressor] | A closed-form shrinkage linear in its parameter, for strongly correlated features | non-inferior |
 | Ridge regression | [`AlmostUnbiasedLiuRegressor`][aspective.linear_model.AlmostUnbiasedLiuRegressor] | Liu's shrinkage with most of its bias removed, in closed form | non-inferior |
-| Ridge regression | [`IterativeHKBRidgeRegressor`][aspective.linear_model.IterativeHKBRidgeRegressor] | The HKB ridge penalty iterated to a fixed point, for strong collinearity | superior |
-| Ridge regression | [`JackknifedRidgeRegressor`][aspective.linear_model.JackknifedRidgeRegressor] | A ridge with most of its bias removed by the jackknife, with the HKB penalty | non-inferior |
-| Ridge regression | [`LawlessWangRidgeRegressor`][aspective.linear_model.LawlessWangRidgeRegressor] | A ridge penalty in closed form that weights each canonical coefficient by its eigenvalue, for strongly correlated features | non-inferior |
+| Ridge regression | [`IterativeHKBRidge`][aspective.linear_model.IterativeHKBRidge] | The HKB ridge penalty iterated to a fixed point, for strong collinearity | superior |
+| Ridge regression | [`JackknifedRidge`][aspective.linear_model.JackknifedRidge] | A ridge with most of its bias removed by the jackknife, with the HKB penalty | non-inferior |
+| Ridge regression | [`LawlessWangRidge`][aspective.linear_model.LawlessWangRidge] | A ridge penalty in closed form that weights each canonical coefficient by its eigenvalue, for strongly correlated features | non-inferior |
 | Lasso | [`L2BoostRegressor`][aspective.linear_model.L2BoostRegressor] | Smoother coefficient paths than the lasso when features are strongly correlated | non-inferior |
 | L2 boosting | [`TwinBoostRegressor`][aspective.linear_model.TwinBoostRegressor] | Sparse signals: a second boosting run, steered by the first, selects fewer noise features | non-inferior |
 | Linear regression or CART | [`MARSRegressor`][aspective.linear_model.MARSRegressor] | Nonlinear effects and interactions, with a model you can still read term by term | superior |

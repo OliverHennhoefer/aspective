@@ -26,10 +26,21 @@ class DualWeightedKNNClassifier(_KNNBase):
     Parameters
     ----------
     n_neighbors : int, default=5
+        Number of nearest neighbours.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -37,6 +48,17 @@ class DualWeightedKNNClassifier(_KNNBase):
     Weighted Voting for Pattern Classification. In Computer Science for
     Environmental Engineering and EcoInformatics, Communications in Computer
     and Information Science 159, 118-123, Springer, 2011.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import DualWeightedKNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = DualWeightedKNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def fit(self, X, y):

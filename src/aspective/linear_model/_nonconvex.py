@@ -96,7 +96,9 @@ class _NonconvexMixin:
         return X @ self.coef_ + self.intercept_
 
 
-_DOC = """
+class NonconvexPenaltyRegression(_NonconvexMixin, RegressorMixin, BaseEstimator):
+    """Least squares with the MCP or SCAD penalty at a fixed strength.
+
     The lasso penalizes every coefficient by the same amount, so it shrinks
     large, clearly relevant coefficients as much as small ones: the
     estimates are biased, and to keep that bias small the lasso has to
@@ -114,9 +116,36 @@ _DOC = """
     scale. Prefer these over the lasso for sparse problems with a few
     strong effects; ``gamma`` near its lower bound approaches best-subset
     selection and is less stable, large ``gamma`` approaches the lasso.
-"""
 
-_REFS = """
+    Parameters
+    ----------
+    alpha : float, default=0.1
+        Penalty strength ``lambda`` on the standardized scale.
+    penalty : {"mcp", "scad"}, default="mcp"
+        The penalty: minimax concave (MCP) or smoothly clipped absolute deviation (SCAD).
+    gamma : float or None, default=None
+        Concavity; None uses 3 for MCP and 3.7 for SCAD.
+    max_iter : int, default=1000
+        Maximum number of iterations.
+    tol : float, default=1e-6
+        Convergence tolerance.
+
+    Attributes
+    ----------
+    coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
+    intercept_ : float
+        Independent term of the linear model.
+    support_ : ndarray of int
+        Indices of the features with a non-zero coefficient.
+    n_iter_ : int
+        Coordinate-descent sweeps at the final penalty.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
     References
     ----------
     C.-H. Zhang. Nearly Unbiased Variable Selection under Minimax Concave
@@ -129,35 +158,18 @@ _REFS = """
     P. Breheny and J. Huang. Coordinate Descent Algorithms for Nonconvex
     Penalized Regression, with Applications to Biological Feature
     Selection. The Annals of Applied Statistics, 5(1):232-253, 2011.
-"""
 
-
-class NonconvexPenaltyRegression(_NonconvexMixin, RegressorMixin, BaseEstimator):
-    __doc__ = (
-        """Least squares with the MCP or SCAD penalty at a fixed strength.
-"""
-        + _DOC
-        + """
-    Parameters
-    ----------
-    alpha : float, default=0.1
-        Penalty strength ``lambda`` on the standardized scale.
-    penalty : {"mcp", "scad"}, default="mcp"
-    gamma : float or None, default=None
-        Concavity; None uses 3 for MCP and 3.7 for SCAD.
-    max_iter : int, default=1000
-    tol : float, default=1e-6
-
-    Attributes
-    ----------
-    coef_ : ndarray of shape (n_features,)
-    intercept_ : float
-    support_ : ndarray of int
-    n_iter_ : int
-        Coordinate-descent sweeps at the final penalty.
-"""
-        + _REFS
-    )
+    Examples
+    --------
+    >>> from aspective.linear_model import NonconvexPenaltyRegression
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = NonconvexPenaltyRegression().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([206.1,  68.1])
+    >>> round(reg.score(X, y), 2)
+    0.52
+    """
 
     _parameter_constraints = {
         "alpha": [Interval(Real, 0, None, closed="left")],
@@ -195,11 +207,26 @@ class NonconvexPenaltyRegression(_NonconvexMixin, RegressorMixin, BaseEstimator)
 
 
 class NonconvexPenaltyRegressionCV(_NonconvexMixin, RegressorMixin, BaseEstimator):
-    __doc__ = (
-        """MCP or SCAD penalized least squares with the penalty chosen by CV.
-"""
-        + _DOC
-        + """
+    """MCP or SCAD penalized least squares with the penalty chosen by CV.
+
+    The lasso penalizes every coefficient by the same amount, so it shrinks
+    large, clearly relevant coefficients as much as small ones: the
+    estimates are biased, and to keep that bias small the lasso has to
+    choose a small penalty that lets in many noise variables. The SCAD
+    (Fan & Li, 2001) and MCP (Zhang, 2010) penalties start like the lasso
+    near zero but level off, so coefficients larger than ``gamma * alpha``
+    are not shrunk at all. Both have the oracle property: with high
+    probability they select the true variables and estimate them as well
+    as least squares on the true support would. MCP is the "minimax
+    concave" penalty, the least concave one that achieves this.
+
+    Fitted by coordinate descent on standardized features, warm-started
+    along a decreasing path of penalties, as in the ncvreg package
+    (Breheny & Huang, 2011). Coefficients are returned on the original
+    scale. Prefer these over the lasso for sparse problems with a few
+    strong effects; ``gamma`` near its lower bound approaches best-subset
+    selection and is less stable, large ``gamma`` approaches the lasso.
+
     The penalty is chosen from a path of ``n_alphas`` values, log-spaced
     from the smallest that sets every coefficient to zero down to
     ``eps`` times it (``eps`` defaults to 0.001, or 0.05 when there are
@@ -209,27 +236,70 @@ class NonconvexPenaltyRegressionCV(_NonconvexMixin, RegressorMixin, BaseEstimato
     Parameters
     ----------
     penalty : {"mcp", "scad"}, default="mcp"
+        The penalty: minimax concave (MCP) or smoothly clipped absolute deviation (SCAD).
     gamma : float or None, default=None
         Concavity; None uses 3 for MCP and 3.7 for SCAD.
     n_alphas : int, default=50
+        Number of penalties on the path.
     eps : float or None, default=None
+        Ratio of the smallest to the largest penalty on the path.
     cv : int, cross-validation generator or iterable, default=5
+        Number of cross-validation folds.
     max_iter : int, default=1000
+        Maximum number of iterations.
     tol : float, default=1e-6
+        Convergence tolerance.
 
     Attributes
     ----------
     alpha_ : float
+        The chosen penalty.
     alphas_ : ndarray of shape (n_alphas,)
+        The penalties on the path.
     mse_path_ : ndarray of shape (n_alphas, n_folds)
+        Cross-validated mean squared error of each penalty and fold.
     coef_ : ndarray of shape (n_features,)
+        Coefficients of the features, on their original scale.
     intercept_ : float
+        Independent term of the linear model.
     support_ : ndarray of int
+        Indices of the features with a non-zero coefficient.
     n_iter_ : int
         Coordinate-descent sweeps at the final penalty.
-"""
-        + _REFS
-    )
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LassoCV : The vanilla model it is benchmarked against.
+
+    References
+    ----------
+    C.-H. Zhang. Nearly Unbiased Variable Selection under Minimax Concave
+    Penalty. The Annals of Statistics, 38(2):894-942, 2010.
+
+    J. Fan and R. Li. Variable Selection via Nonconcave Penalized
+    Likelihood and its Oracle Properties. Journal of the American
+    Statistical Association, 96(456):1348-1360, 2001.
+
+    P. Breheny and J. Huang. Coordinate Descent Algorithms for Nonconvex
+    Penalized Regression, with Applications to Biological Feature
+    Selection. The Annals of Applied Statistics, 5(1):232-253, 2011.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import NonconvexPenaltyRegressionCV
+    >>> from sklearn.datasets import load_diabetes
+    >>> X, y = load_diabetes(return_X_y=True)
+    >>> reg = NonconvexPenaltyRegressionCV().fit(X, y)
+    >>> reg.predict(X[:2]).round(1)
+    array([206.3,  67.7])
+    >>> round(reg.score(X, y), 2)
+    0.52
+    """
 
     _parameter_constraints = {
         "penalty": [StrOptions({"mcp", "scad"})],

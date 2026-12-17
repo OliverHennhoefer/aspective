@@ -69,7 +69,9 @@ def _firth_newton(X, y, w, max_iter, tol, max_step, max_halfstep):
             break
     else:
         warnings.warn(
-            "Firth logistic regression did not converge; increase max_iter.", ConvergenceWarning
+            "Firth logistic regression did not converge; increase max_iter.",
+            ConvergenceWarning,
+            stacklevel=2,
         )
 
     info_inv = np.linalg.pinv(info, hermitian=True)
@@ -133,7 +135,9 @@ class FirthLogisticRegression(ClassifierMixin, BaseEstimator):
     correction : {"none", "flic", "flac"}, default="none"
         Intercept correction for better calibrated probabilities.
     fit_intercept : bool, default=True
+        Whether to fit an intercept.
     max_iter : int, default=100
+        Maximum number of iterations.
     tol : float, default=1e-8
         Convergence threshold on the largest coefficient change.
     max_step : float, default=5.0
@@ -144,11 +148,24 @@ class FirthLogisticRegression(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (2,)
+        Class labels seen during fit.
     coef_ : ndarray of shape (1, n_features)
+        Coefficients of the features, on their original scale.
     intercept_ : ndarray of shape (1,)
+        Independent term of the linear model.
     loglik_ : float
         Penalized log-likelihood of the Firth fit.
     n_iter_ : int
+        Number of iterations run.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.linear_model.LogisticRegression : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -158,6 +175,17 @@ class FirthLogisticRegression(ClassifierMixin, BaseEstimator):
     R. Puhr, G. Heinze, M. Nold, L. Lusa and A. Geroldinger. Firth's logistic
     regression with rare events: accurate effect estimates and predictions?
     Statistics in Medicine, 36(14):2302-2317, 2017.
+
+    Examples
+    --------
+    >>> from aspective.linear_model import FirthLogisticRegression
+    >>> from sklearn.datasets import load_breast_cancer
+    >>> X, y = load_breast_cancer(return_X_y=True)
+    >>> clf = FirthLogisticRegression().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.98
     """
 
     _parameter_constraints = {

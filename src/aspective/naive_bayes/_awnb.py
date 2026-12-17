@@ -52,22 +52,48 @@ class TreeWeightedNB(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     n_trees : int, default=10
+        Number of bagged trees that measure feature depth.
     bag_fraction : float, default=0.5
+        Fraction of the training data in each bag.
     var_smoothing : float, default=1e-9
         Share of the largest feature variance added to every variance, as in
-        :class:`sklearn.naive_bayes.GaussianNB`.
+        ``sklearn.naive_bayes.GaussianNB``.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     weights_ : ndarray of shape (n_features,)
+        Exponent of each feature's likelihood, from its minimum depth in the trees.
     theta_, var_ : ndarray of shape (n_classes, n_features)
+        Mean and variance of each feature per class.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.GaussianNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     M. Hall. A decision tree-based attribute weighting filter for naive
     Bayes. Knowledge-Based Systems, 20(2):120-126, 2007.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import TreeWeightedNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = TreeWeightedNB(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.96
     """
 
     _parameter_constraints = {

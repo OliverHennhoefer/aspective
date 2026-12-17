@@ -1,6 +1,6 @@
 {
  "name": "multiboost",
- "fingerprint": "5816d6190c85d602",
+ "fingerprint": "e923c2dfe6cf6b2a",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

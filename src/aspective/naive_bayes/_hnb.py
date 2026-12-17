@@ -13,7 +13,7 @@ from ._discrete import _DiscreteEncoderMixin
 from ._tan import _conditional_mutual_information
 
 
-class HiddenNaiveBayesClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
+class HiddenNB(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     """Hidden naive Bayes (HNB).
 
     Naive Bayes treats the features as independent given the class. HNB
@@ -32,7 +32,7 @@ class HiddenNaiveBayesClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEst
 
     Prefer HNB over naive Bayes when features are correlated within
     classes and you want one model, not an average, with the same table
-    sizes as :class:`AODEClassifier`. With one feature it is naive Bayes.
+    sizes as [`AODEClassifier`][aspective.naive_bayes.AODEClassifier]. With one feature it is naive Bayes.
 
     HNB works on discrete features. Set ``n_bins`` to discretize continuous
     features into quantile bins; with ``n_bins=None`` every distinct value is
@@ -48,11 +48,21 @@ class HiddenNaiveBayesClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEst
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     weights_ : ndarray of shape (n_features, n_features)
         Mixture weight of feature ``j`` in the hidden parent of feature
         ``i``; rows sum to one, the diagonal is zero.
     n_categories_ : ndarray of shape (n_features,)
         Number of categories per feature, including the unseen-value slot.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
 
     References
     ----------
@@ -63,6 +73,17 @@ class HiddenNaiveBayesClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEst
     L. Jiang, H. Zhang and Z. Cai. A Novel Bayes Model: Hidden Naive Bayes.
     IEEE Transactions on Knowledge and Data Engineering, 21(10):1361-1371,
     2009.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import HiddenNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = HiddenNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {

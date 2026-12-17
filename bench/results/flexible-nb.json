@@ -1,6 +1,6 @@
 {
  "name": "flexible-nb",
- "fingerprint": "efb31428f8e117ef",
+ "fingerprint": "651e8d354c54c0ff",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -21,7 +21,7 @@
  ],
  "references": [],
  "models": {
-  "Flexible NB": "FlexibleNaiveBayes()",
+  "Flexible NB": "FlexibleNB()",
   "Gaussian NB": "GaussianNB()"
  },
  "datasets": [

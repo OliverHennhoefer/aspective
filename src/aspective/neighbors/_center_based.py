@@ -30,12 +30,34 @@ class CenterBasedNNClassifier(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     centers_ : ndarray of shape (n_classes, n_features)
+        Mean of each class.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.neighbors.KNeighborsClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     Q.-B. Gao and Z.-Z. Wang. Center-based nearest neighbor classifier.
     Pattern Recognition, 40(1):346-349, 2007.
+
+    Examples
+    --------
+    >>> from aspective.neighbors import CenterBasedNNClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = CenterBasedNNClassifier().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     def fit(self, X, y):

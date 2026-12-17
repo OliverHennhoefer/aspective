@@ -10,7 +10,7 @@ from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 
-class FlexibleNaiveBayes(ClassifierMixin, BaseEstimator):
+class FlexibleNB(ClassifierMixin, BaseEstimator):
     """Naive Bayes with a kernel density estimate per feature and class.
 
     Gaussian naive Bayes models each feature within each class by a single
@@ -27,7 +27,7 @@ class FlexibleNaiveBayes(ClassifierMixin, BaseEstimator):
     that scale as in the paper (``bandwidth="john-langley"``), or
     Silverman's rule per feature and class (``bandwidth="silverman"``).
 
-    Prefer it over :class:`~sklearn.naive_bayes.GaussianNB` when features
+    Prefer it over ``GaussianNB`` when features
     are far from normal. Prediction costs one pass over the training data
     per query, like a nearest-neighbour method.
 
@@ -41,14 +41,37 @@ class FlexibleNaiveBayes(ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     class_prior_ : ndarray of shape (n_classes,)
+        Class prior probabilities.
     bandwidth_ : ndarray of shape (n_classes, n_features)
+        Kernel bandwidth of each class and feature.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.GaussianNB : The vanilla model it is benchmarked against.
 
     References
     ----------
     G. H. John and P. Langley. Estimating Continuous Distributions in
     Bayesian Classifiers. In Proceedings of the Eleventh Conference on
     Uncertainty in Artificial Intelligence (UAI), pages 338-345, 1995.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import FlexibleNB
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = FlexibleNB().fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.97
     """
 
     _parameter_constraints = {

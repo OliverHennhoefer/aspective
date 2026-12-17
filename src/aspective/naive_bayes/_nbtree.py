@@ -174,18 +174,40 @@ class NBTreeClassifier(_DiscreteEncoderMixin, ClassifierMixin, BaseEstimator):
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     n_leaves_ : int
         Number of naive Bayes leaves.
     max_depth_ : int
         Depth of the deepest leaf (0 for a single naive Bayes).
     cut_points_ : list of ndarray
         With ``n_bins="mdl"``, the discretization's cut points per feature.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.naive_bayes.CategoricalNB : The vanilla model it is benchmarked against.
+    sklearn.tree.DecisionTreeClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     R. Kohavi. Scaling Up the Accuracy of Naive-Bayes Classifiers: a
     Decision-Tree Hybrid. In Proceedings of the Second International
     Conference on Knowledge Discovery and Data Mining (KDD), 202-207, 1996.
+
+    Examples
+    --------
+    >>> from aspective.naive_bayes import NBTreeClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = NBTreeClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    0.95
     """
 
     _parameter_constraints = {

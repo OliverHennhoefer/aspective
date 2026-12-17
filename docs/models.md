@@ -33,18 +33,18 @@ and the committed benchmark results; do not edit by hand.
 | `WAODEClassifier` | classification | Jiang & Zhang, PRICAI 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
 | `ATANClassifier` | classification | Jiang, Cai, Wang & Zhang, Knowledge-Based Systems 2012 | TAN | superior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
 | `WANBIAClassifier` | classification | Zaidi, Cerquides, Carman & Webb, JMLR 2013 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.010, 68 datasets) |
-| `LocallyWeightedNBClassifier` | classification | Frank, Hall & Pfahringer, UAI 2003 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.040, 68 datasets) |
+| `LocallyWeightedNB` | classification | Frank, Hall & Pfahringer, UAI 2003 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.040, 68 datasets) |
 | `GainRatioWeightedNB` | classification | Zhang & Sheng, ICDM 2004 | Naive Bayes | non-inferior vs Naive Bayes (5 bins) (median accuracy -0.001, 68 datasets) |
 | `ModelAveragedNB` | classification | Dash & Cooper, ICML 2002 | Naive Bayes | non-inferior vs Naive Bayes (5 bins) (median accuracy +0.000, 68 datasets) |
-| `SelectiveNaiveBayes` | classification | Langley & Sage, UAI 1994 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.005, 68 datasets) |
+| `SelectiveNB` | classification | Langley & Sage, UAI 1994 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.005, 68 datasets) |
 | `SuperParentTANClassifier` | classification | Keogh & Pazzani, Int. J. on AI Tools 2002 | TAN | non-inferior vs TAN (5 bins) (median accuracy +0.000, 68 datasets) |
 | `SelectiveKDBClassifier` | classification | Martínez, Webb, Chen & Zaidi, JMLR 2016 | KDB | superior vs KDB k=2 (5 bins) (median accuracy +0.003, 68 datasets) |
 | `LazyEliminationAODEClassifier` | classification | Zheng & Webb, ICML 2006 | AODE | non-inferior vs AODE (5 bins) (median accuracy +0.000, 68 datasets) |
 | `TANClassifier` | classification | Friedman, Geiger & Goldszmidt, Machine Learning 1997 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.013, 68 datasets) |
 | `KDBClassifier` | classification | Sahami, KDD 1996 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.022, 68 datasets) |
 | `NBTreeClassifier` | classification | Kohavi, KDD 1996 | Naive Bayes, CART | superior vs Naive Bayes (5 bins) (median accuracy +0.036, 68 datasets); non-inferior vs CART (tuned leaf size) (median accuracy +0.002, 68 datasets) |
-| `HiddenNaiveBayesClassifier` | classification | Zhang, Jiang & Su, AAAI 2005 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.020, 68 datasets) |
-| `FlexibleNaiveBayes` | classification | John & Langley, UAI 1995 | Gaussian naive Bayes | superior vs Gaussian NB (median accuracy +0.023, 68 datasets) |
+| `HiddenNB` | classification | Zhang, Jiang & Su, AAAI 2005 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.020, 68 datasets) |
+| `FlexibleNB` | classification | John & Langley, UAI 1995 | Gaussian naive Bayes | superior vs Gaussian NB (median accuracy +0.023, 68 datasets) |
 | `DANNClassifier` | classification | Hastie & Tibshirani, IEEE TPAMI 1996 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.006, 68 datasets) |
 | `RotationForestClassifier` | classification | Rodríguez, Kuncheva & Alonso, IEEE TPAMI 2006 | Random forest | non-inferior vs Random forest (median accuracy +0.000, 68 datasets) |
 | `LogitBoostClassifier` | classification | Friedman, Hastie & Tibshirani, Annals of Statistics 2000 | AdaBoost | superior vs AdaBoost (depth 3) (median accuracy +0.002, 68 datasets) |
@@ -64,7 +64,7 @@ and the committed benchmark results; do not edit by hand.
 | `LogFLogisticRegression` | classification | Greenland & Mansournia, Statistics in Medicine 2015 | Logistic regression | superior vs ML logistic (median Brier score -0.000, 31 datasets) |
 | `FuzzyKNNClassifier` | classification | Keller, Gray & Givens, IEEE TSMC 1985 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |
 | `LocalMeanKNNClassifier` | classification | Mitani & Hamamoto, Pattern Recognition Letters 2006 | k-NN | superior vs k-NN (k=5) (median accuracy +0.004, 68 datasets) |
-| `PseudoNearestNeighborClassifier` | classification | Zeng, Yang & Zhao, Expert Systems with Applications 2009 | k-NN | superior vs k-NN (k=5) (median accuracy +0.005, 68 datasets) |
+| `PseudoNNClassifier` | classification | Zeng, Yang & Zhao, Expert Systems with Applications 2009 | k-NN | superior vs k-NN (k=5) (median accuracy +0.005, 68 datasets) |
 | `DistanceWeightedKNNClassifier` | classification | Dudani, IEEE TSMC 1976 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.001, 68 datasets) |
 | `AdaptiveKNNClassifier` | classification | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.003, 68 datasets) |
 | `OptimallyWeightedNNClassifier` | classification | Samworth, Annals of Statistics 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.001, 68 datasets) |
@@ -85,7 +85,7 @@ and the committed benchmark results; do not edit by hand.
 | `NonconvexPenaltyRegressionCV (SCAD)` | regression | Fan & Li, JASA 2001 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `Bolasso` | regression | Bach, ICML 2008 | Lasso | non-inferior vs LassoCV (median R² -0.002, 52 datasets) |
 | `HorseshoeRegressor` | regression | Carvalho, Polson & Scott, Biometrika 2010 | Lasso | non-inferior vs LassoCV (median R² +0.000, 52 datasets) |
-| `BayesianLassoRegressor` | regression | Park & Casella, JASA 2008 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
+| `BayesianLasso` | regression | Park & Casella, JASA 2008 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `DantzigSelectorCV` | regression | Candès & Tao, Annals of Statistics 2007 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `L2BoostRegressor` | regression | Bühlmann & Yu, JASA 2003; Bühlmann, Annals of Statistics 2006 | Lasso | non-inferior vs LassoCV (median R² -0.000, 52 datasets) |
 | `TwinBoostRegressor` | regression | Bühlmann & Hothorn, Statistics and Computing 2010 | L2 boosting | non-inferior vs L2Boost (CV) (median R² -0.000, 52 datasets) |
@@ -95,37 +95,37 @@ and the committed benchmark results; do not edit by hand.
 | `PSplineGAMRegressor` | regression | Hastie & Tibshirani, Statistical Science 1986; Eilers & Marx, Statistical Science 1996 | Linear regression | superior vs LassoCV (median R² +0.011, 52 datasets) |
 | `PSplineBoostRegressor` | regression | Schmid & Hothorn, CSDA 2008 | P-spline GAM | non-inferior vs P-spline GAM (median R² +0.001, 52 datasets) |
 | `RelevanceVectorRegressor` | regression | Tipping, JMLR 2001; Tipping & Faul, AISTATS 2003 | SVR | non-inferior vs SVR (tuned C) (median R² +0.001, 52 datasets) |
-| `LSSVMClassifier` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
+| `LSSVC` | classification | Suykens & Vandewalle, Neural Processing Letters 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy +0.001, 68 datasets) |
 | `TreeWeightedNB` | classification | Hall, Knowledge-Based Systems 2007 | Gaussian naive Bayes | superior vs Gaussian NB (median accuracy +0.009, 68 datasets) |
 | `LMKHNCNClassifier` | classification | Mehta, Shen, Gou & Niu, Information 2018 | k-NN | superior vs k-NN (k=5) (median accuracy +0.016, 68 datasets) |
 | `LMPNNClassifier` | classification | Gou, Zhan, Rao, Shen, Wang & He, Knowledge-Based Systems 2014 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.004, 68 datasets) |
 | `AlmostUnbiasedLiuRegressor` | regression | Akdeniz & Kaçıranlar, Communications in Statistics 1995 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
-| `IterativeHKBRidgeRegressor` | regression | Hoerl & Kennard, Communications in Statistics 1976 | Ridge regression | superior vs RidgeCV (median R² +0.000, 52 datasets) |
-| `JackknifedRidgeRegressor` | regression | Singh, Chaubey & Dwivedi, Sankhya B 1986 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |
+| `IterativeHKBRidge` | regression | Hoerl & Kennard, Communications in Statistics 1976 | Ridge regression | superior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `JackknifedRidge` | regression | Singh, Chaubey & Dwivedi, Sankhya B 1986 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |
 | `ProbabilityEstimationTreeClassifier` | classification | Provost & Domingos, Machine Learning 2003 | CART | non-inferior vs CART (tuned leaf size) (median ROC AUC +0.015, 31 datasets) |
 | `DKMTreeClassifier` | classification | Dietterich, Kearns & Mansour, ICML 1996 | CART | non-inferior vs CART (entropy, unpruned) (median accuracy +0.000, 31 datasets) |
 | `ELMRegressor` | regression | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | SVR | superior vs SVR (tuned C) (median R² +0.011, 52 datasets) |
 | `LiuRegressor` | regression | Liu, Communications in Statistics 1993 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
 | `CascadeGeneralizationClassifier` | classification | Gama & Brazdil, Machine Learning 2000 | CART | non-inferior vs CART (2 per leaf) (median accuracy +0.001, 68 datasets) |
 | `KSTreeClassifier` | classification | Friedman, IEEE Transactions on Computers 1977 | CART | non-inferior vs CART (unpruned, Laplace leaves) (median ROC AUC +0.002, 31 datasets) |
-| `GeneralRegressionNNRegressor` | regression | Specht, IEEE Transactions on Neural Networks 1991 | k-NN regression | non-inferior vs k-NN (tuned k) (median R² +0.007, 52 datasets) |
-| `ProbabilisticNNClassifier` | classification | Specht, Neural Networks 1990 | k-NN | superior vs k-NN (tuned k) (median accuracy +0.004, 68 datasets) |
+| `GRNNRegressor` | regression | Specht, IEEE Transactions on Neural Networks 1991 | k-NN regression | non-inferior vs k-NN (tuned k) (median R² +0.005, 52 datasets) |
+| `PNNClassifier` | classification | Specht, Neural Networks 1990 | k-NN | superior vs k-NN (tuned k) (median accuracy +0.004, 68 datasets) |
 | `DualWeightedKNNClassifier` | classification | Gou, Luo & Xiong, CSEEE 2011 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.002, 68 datasets) |
 | `CenterBasedNNClassifier` | classification | Gao & Wang, Pattern Recognition 2007 | 1-NN | non-inferior vs 1-NN (median accuracy -0.000, 68 datasets) |
-| `WeightedLSSVMRegressor` | regression | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 | SVR | superior vs SVR (tuned C) (median R² +0.008, 52 datasets) |
+| `WeightedLSSVR` | regression | Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002 | SVR | superior vs SVR (tuned C) (median R² +0.008, 52 datasets) |
 | `IvoteClassifier` | classification | Breiman, Machine Learning 1999 | Bagging | non-inferior vs Bagging (200 trees) (median accuracy +0.000, 68 datasets) |
-| `KibriaRidgeRegressor` | regression | Kibria, Communications in Statistics 2003 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |
-| `LawlessWangRidgeRegressor` | regression | Lawless & Wang, Communications in Statistics 1976 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `KibriaRidge` | regression | Kibria, Communications in Statistics 2003 | Ridge regression | non-inferior vs RidgeCV (median R² -0.000, 52 datasets) |
+| `LawlessWangRidge` | regression | Lawless & Wang, Communications in Statistics 1976 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
 | `FuzzySVC` | classification | Lin & Wang, IEEE Transactions on Neural Networks 2002 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy -0.003, 68 datasets) |
 | `HellingerTreeClassifier` | classification | Cieslak, Hoens, Chawla & Kegelmeyer, Data Mining and Knowledge Discovery 2012 | CART | superior vs CART (unpruned, Laplace leaves) (median ROC AUC +0.002, 31 datasets) |
 | `MLMKHNNClassifier` | classification | Pan, Wang & Ku, Expert Systems with Applications 2017 | k-NN | superior vs k-NN (k=5) (median accuracy +0.006, 68 datasets) |
-| `DFENaiveBayes` | classification | Su, Zhang, Ling & Matwin, ICML 2008 | Naive Bayes | superior vs Naive Bayes (10 bins) (median accuracy +0.011, 68 datasets) |
+| `DiscriminativeFrequencyNB` | classification | Su, Zhang, Ling & Matwin, ICML 2008 | Naive Bayes | superior vs Naive Bayes (10 bins) (median accuracy +0.011, 68 datasets) |
 | `StackedTreesRegressor` | regression | Breiman, Machine Learning 1996 | CART | non-inferior vs CART (tuned leaf size) (median R² +0.003, 52 datasets) |
 | `RandomProjectionEnsembleClassifier` | classification | Cannings & Samworth, JRSS-B 2017 | LDA | non-inferior vs LDA (median accuracy +0.009, 31 datasets) |
 | `KernelFisherDiscriminant` | classification | Mika, Rätsch, Weston, Schölkopf & Müller, NNSP 1999 | SVM | non-inferior vs SVM (RBF, tuned C) (median accuracy -0.000, 31 datasets) |
 | `MDLDiscretizedNB` | classification | Fayyad & Irani, IJCAI 1993; Dougherty, Kohavi & Sahami, ICML 1995 | Naive Bayes | superior vs Naive Bayes (5 bins) (median accuracy +0.019, 68 datasets) |
 | `EditedNNClassifier` | classification | Wilson, IEEE TSMC 1972 | 1-NN | non-inferior vs 1-NN (median accuracy -0.001, 68 datasets) |
-| `HKBRidgeRegressor` | regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 | Ridge regression | non-inferior vs RidgeCV (median R² +0.000, 52 datasets) |
+| `HKBRidge` | regression | Hoerl, Kennard & Baldwin, Communications in Statistics 1975 | Ridge regression | superior vs RidgeCV (median R² +0.000, 52 datasets) |
 | `LMKNCNClassifier` | classification | Gou, Yi, Du & Xiong, The Computer Journal 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.011, 68 datasets) |
 | `RSHashDetector` | anomaly detection | Sathe & Aggarwal, ICDM 2016 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |
 | `LeSiNNDetector` | anomaly detection | Pang, Ting & Albrecht, ICDM Workshops 2015 | Isolation Forest | non-inferior vs Isolation Forest (median ROC AUC +0.006, 46 datasets) |

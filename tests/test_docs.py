@@ -41,10 +41,8 @@ PUBLIC = [
 
 @pytest.mark.parametrize(("module", "name"), PUBLIC, ids=[n for _, n in PUBLIC])
 def test_estimator_is_documented(module, name):
-    """Every public estimator has an API entry, a guide row and a README row."""
+    """Every public estimator has an API entry and a guide row."""
     api = (ROOT / "docs" / "api" / f"{module}.md").read_text(encoding="utf-8")
     guide = (ROOT / "docs" / "user_guide" / "choosing.md").read_text(encoding="utf-8")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"::: aspective.{module}.{name}\n" in api
     assert f"[aspective.{module}.{name}]" in guide
-    assert name in readme

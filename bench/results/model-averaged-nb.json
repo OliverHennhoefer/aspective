@@ -1,6 +1,6 @@
 {
  "name": "model-averaged-nb",
- "fingerprint": "d47c1b804a907096",
+ "fingerprint": "210f19185e89f6c3",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
@@ -25,7 +25,7 @@
  "models": {
   "Model-averaged NB (5 bins)": "ModelAveragedNB(n_bins=5)",
   "Naive Bayes (5 bins)": "Pipeline(steps=[('kbinsdiscretizer', KBinsDiscretizer(encode='ordinal')), ('categoricalnb', CategoricalNB(min_categories=5))])",
-  "Selective NB (5 bins)": "SelectiveNaiveBayes(n_bins=5)"
+  "Selective NB (5 bins)": "SelectiveNB(n_bins=5)"
  },
  "datasets": [
   "analcatdata_lawsuit",

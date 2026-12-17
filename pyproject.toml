@@ -88,7 +88,8 @@ packages = ["src/aspective"]
 exclude = ["bench", ".github", "uv.lock"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "bench/tests"]
+testpaths = ["src", "tests", "bench/tests"]
+addopts = "--doctest-modules"
 
 [tool.coverage.run]
 source = ["aspective"]
@@ -129,18 +130,6 @@ ignore = [
     "B007",   # loop counters such as n_iter are read after the loop on purpose
     "SIM108", # if/else blocks are often clearer than nested ternaries
 ]
-
-[tool.ruff.lint.per-file-ignores]
-# Fixing these changes the code, which marks the estimator's committed
-# benchmark results stale. Fix them together with the next real change to the
-# module, then delete the entry.
-"src/aspective/discriminant_analysis/_mda.py" = ["B905"]
-"src/aspective/ensemble/_multiboost.py" = ["B905"]
-"src/aspective/ensemble/_rotation_forest.py" = ["B905"]
-"src/aspective/linear_model/_firth.py" = ["B028"]
-"src/aspective/linear_model/_mars.py" = ["F841"]
-"src/aspective/linear_model/_pspline_gam.py" = ["F401"]
-"src/aspective/linear_model/_relaxed_lasso.py" = ["F401"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["aspective"]

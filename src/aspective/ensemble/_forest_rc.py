@@ -73,24 +73,49 @@ class ForestRCClassifier(ClassifierMixin, BaseEstimator):
     Parameters
     ----------
     n_estimators : int, default=100
+        Number of ensemble members.
     n_combined : int, default=3
         Features in each linear combination (``L`` in the paper).
     n_candidates : sequence of int, default=(2, 8)
         Candidate values of ``F``, the number of combinations tried per
         node; the one with the smallest out-of-bag error is kept.
     random_state : int, RandomState instance or None, default=None
+        Seed or random number generator for reproducible results.
 
     Attributes
     ----------
     classes_ : ndarray of shape (n_classes,)
+        Class labels seen during fit.
     estimators_ : list
+        The fitted oblique trees.
     n_candidates_ : int
         The chosen ``F``.
     oob_error_ : float
+        Out-of-bag error of the kept forest.
+    n_features_in_ : int
+        Number of features seen during fit.
+    feature_names_in_ : ndarray of shape (n_features_in_,)
+        Names of features seen during fit. Defined only when ``X`` has
+        feature names that are all strings.
+
+    See Also
+    --------
+    sklearn.ensemble.RandomForestClassifier : The vanilla model it is benchmarked against.
 
     References
     ----------
     L. Breiman. Random Forests. Machine Learning, 45(1):5-32, 2001.
+
+    Examples
+    --------
+    >>> from aspective.ensemble import ForestRCClassifier
+    >>> from sklearn.datasets import load_iris
+    >>> X, y = load_iris(return_X_y=True)
+    >>> clf = ForestRCClassifier(random_state=0).fit(X, y)
+    >>> clf.predict(X[:3])
+    array([0, 0, 0])
+    >>> round(clf.score(X, y), 2)
+    1.0
     """
 
     _parameter_constraints = {
