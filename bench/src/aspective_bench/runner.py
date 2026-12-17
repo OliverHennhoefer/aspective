@@ -69,6 +69,59 @@ def run(benchmarks, n_jobs=-1, quick=False, log=print):
     return summaries
 
 
+def verify(benchmarks, fraction=0.5, n_jobs=-1, log=print):
+    """Replay each candidate and re-stamp its result if every fold score reproduces.
+
+    A refactor that does not change what an estimator computes still marks
+    its result stale. This refits the candidate on the fastest ``fraction``
+    of the suite's datasets (by the committed fit times) and compares every
+    fold score with the committed one. Only when all of them are identical
+    are the fingerprint and the model description updated; the scores
+    themselves are never rewritten. Returns the names that did not reproduce.
+    """
+    plans = []
+    for bench in benchmarks:
+        path = RESULTS_DIR / f"{bench.name}.json"
+        result = json.loads(path.read_text())
+        cand = bench.candidate_label
+        if result["candidate"] != cand:
+            raise ValueError(f"{bench.name}: candidate label changed; rerun it instead")
+        seconds = result["seconds"][cand]
+        names = sorted(result["datasets"], key=lambda d: seconds[d])
+        names = names[: max(1, int(np.ceil(fraction * len(names))))]
+        jobs = [(key, args) for key, args in protocol.jobs_for(bench, names) if args[1] == cand]
+        plans.append((bench, path, result, jobs))
+
+    todo = [(key, args) for _, _, _, jobs in plans for key, args in jobs
+            if not protocol.score_cache_path(key).exists()]
+    log(f"{len(todo)} candidate x dataset evaluations to replay, the rest are cached")
+    results = Parallel(n_jobs=n_jobs, return_as="generator_unordered")(
+        delayed(_task)(key, args) for key, args in todo
+    )
+    for i, (key, record) in enumerate(results, 1):
+        protocol.score_cache_path(key).write_text(json.dumps(record))
+        log(f"[{i}/{len(todo)}] {record['label']} on {record['dataset']}")
+
+    mismatched = []
+    for bench, path, result, jobs in plans:
+        cand = bench.candidate_label
+        diffs = []
+        for key, args in jobs:
+            record = json.loads(protocol.score_cache_path(key).read_text())
+            dataset = args[3]
+            if _round(record["scores"]) != result["fold_scores"][cand][dataset]:
+                diffs.append(dataset)
+        if diffs:
+            mismatched.append(bench.name)
+            log(f"{bench.name}: fold scores differ on {', '.join(diffs)}; not re-stamped")
+            continue
+        result["fingerprint"] = bench.fingerprint()
+        result["models"] = {label: protocol.model_repr(factory()) for label, factory in bench.models()}
+        path.write_text(json.dumps(result, indent=1, allow_nan=True) + "\n")
+        log(f"{bench.name}: identical on {len(jobs)} datasets; re-stamped")
+    return mismatched
+
+
 def summarize(bench, names, records, quick=False):
     labels = [label for label, _ in bench.models()]
     by = {(r["label"], r["dataset"]): r for r in records}
