@@ -57,6 +57,7 @@ from aspective.discriminant_analysis import (
     RegularizedDiscriminantAnalysis,
 )
 from aspective.ensemble import (
+    CascadeGeneralizationClassifier,
     IvoteClassifier,
     RandomProjectionEnsembleClassifier,
     RuleFitRegressor,
@@ -75,6 +76,11 @@ from aspective.ensemble import (
     RotationForestClassifier,
 )
 from aspective.linear_model import (
+    AlmostUnbiasedLiuRegressor,
+    IterativeHKBRidgeRegressor,
+    JackknifedRidgeRegressor,
+    ELMRegressor,
+    LiuRegressor,
     KibriaRidgeRegressor,
     LawlessWangRidgeRegressor,
     HKBRidgeRegressor,
@@ -97,6 +103,7 @@ from aspective.linear_model import (
     TwinBoostRegressor,
 )
 from aspective.naive_bayes import (
+    TreeWeightedNB,
     DFENaiveBayes,
     MDLDiscretizedNB,
     ModelAveragedNB,
@@ -118,6 +125,12 @@ from aspective.naive_bayes import (
     WAODEClassifier,
 )
 from aspective.neighbors import (
+    LMKHNCNClassifier,
+    LMPNNClassifier,
+    CenterBasedNNClassifier,
+    DualWeightedKNNClassifier,
+    GeneralRegressionNNRegressor,
+    ProbabilisticNNClassifier,
     MLMKHNNClassifier,
     EditedNNClassifier,
     LMKNCNClassifier,
@@ -140,6 +153,9 @@ from aspective.svm import (
     RelevanceVectorRegressor,
 )
 from aspective.tree import (
+    DKMTreeClassifier,
+    ProbabilityEstimationTreeClassifier,
+    KSTreeClassifier,
     HellingerTreeClassifier,
     HHCARTClassifier,
     LogisticModelTreeClassifier,
@@ -229,6 +245,11 @@ def binned_nb_10():
     binner = KBinsDiscretizer(n_bins=10, encode="ordinal", strategy="quantile",
                               quantile_method="averaged_inverted_cdf")
     return make_pipeline(binner, CategoricalNB(min_categories=10))
+
+
+def knn_classification():
+    return GridSearchCV(scaled(KNeighborsClassifier()),
+                        {"kneighborsclassifier__n_neighbors": [1, 3, 5, 10, 20, 40]}, cv=3)
 
 
 def tuned_svr():
@@ -1101,6 +1122,156 @@ BENCHMARKS = [
               "for both. The SVR picks C from 0.1 to 100 by inner 3-fold CV; the LS-SVM picks "
               "its C from 0.01 to 1000 by exact leave-one-out error, then reweights once with "
               "Hampel weights (c1 = 2.5, c2 = 3).",
+    ),
+    Benchmark(
+        name="center-based-nn",
+        candidate=("Center-based NN", lambda: scaled(CenterBasedNNClassifier())),
+        predecessors={"1-NN": lambda: scaled(KNeighborsClassifier(n_neighbors=1))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs for both; the rule has no parameters, like 1-NN.",
+    ),
+    Benchmark(
+        name="dual-weighted-knn",
+        candidate=("Dual-weighted k-NN (k=5)", lambda: scaled(DualWeightedKNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        references={"Dudani-weighted k-NN (k=5)": lambda: scaled(DistanceWeightedKNNClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for all, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="pnn",
+        candidate=("Probabilistic NN (LOO sigma)", lambda: scaled(ProbabilisticNNClassifier())),
+        predecessors={"k-NN (tuned k)": knn_classification},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs. The PNN picks its kernel width from 7 multiples (1/8 to 8) of the "
+              "mean nearest-neighbour distance by leave-one-out accuracy; k-NN picks k from 1 to 40 "
+              "by inner 3-fold CV.",
+    ),
+    Benchmark(
+        name="grnn",
+        candidate=("General regression NN (LOO sigma)", lambda: scaled(GeneralRegressionNNRegressor())),
+        predecessors={"k-NN (tuned k)": knn_regression},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs. The GRNN picks its kernel width from 7 multiples (1/8 to 8) of the "
+              "mean nearest-neighbour distance by leave-one-out error; k-NN picks k from 3 to 40 by "
+              "inner 3-fold CV.",
+    ),
+    Benchmark(
+        name="ks-tree",
+        candidate=("Kolmogorov-Smirnov tree", KSTreeClassifier),
+        predecessors={"CART (unpruned, Laplace leaves)": LaplaceCART},
+        references={"Hellinger distance tree": HellingerTreeClassifier},
+        suite="pmlb-binary",
+        metric="auc",
+        notes="Both trees are unpruned with Laplace-smoothed leaf probabilities; only the split "
+              "criterion differs. ROC AUC of the predicted probability.",
+    ),
+    Benchmark(
+        name="cascade",
+        candidate=("Cascade (tree over NB)", CascadeGeneralizationClassifier),
+        predecessors={"CART (2 per leaf)": lambda: DecisionTreeClassifier(min_samples_leaf=2, random_state=0)},
+        references={"Gaussian NB": GaussianNB},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="The same tree (at least 2 samples per leaf, as C4.5) for both; the cascade adds the "
+              "Gaussian naive Bayes class probabilities as features, as in the paper's C4.5 over "
+              "naive Bayes.",
+    ),
+    Benchmark(
+        name="liu",
+        candidate=("Liu estimator", LiuRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The Liu estimator scales the features to unit length itself and estimates d in closed "
+              "form; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="elm-regression",
+        candidate=("Regularized ELM (1000 nodes)", lambda: scaled(ELMRegressor(random_state=0))),
+        predecessors={"SVR (tuned C)": tuned_svr},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="Standardized inputs and target. The ELM has the paper's 1000 sigmoid nodes and picks C "
+              "from 2^-24 to 2^25 by exact leave-one-out error; the SVR picks C from 0.1 to 100 by "
+              "inner 3-fold CV.",
+    ),
+    Benchmark(
+        name="dkm-tree",
+        candidate=("DKM tree", DKMTreeClassifier),
+        predecessors={"CART (entropy, unpruned)": lambda: DecisionTreeClassifier(
+            criterion="entropy", random_state=0)},
+        suite="pmlb-binary",
+        metric="accuracy",
+        notes="Both trees grow to pure leaves, as in the paper's C4.5 runs; only the split criterion "
+              "differs.",
+    ),
+    Benchmark(
+        name="pet",
+        candidate=("C4.4 probability estimation tree", ProbabilityEstimationTreeClassifier),
+        predecessors={"CART (tuned leaf size)": lambda: GridSearchCV(
+            DecisionTreeClassifier(random_state=0), {"min_samples_leaf": [1, 5, 10, 20, 50]}, cv=3)},
+        suite="pmlb-binary",
+        metric="auc",
+        notes="The paper compares C4.4 with C4.5, which prunes and gives raw leaf frequencies; here the "
+              "baseline is CART with its leaf size tuned by inner 3-fold CV, with raw frequencies.",
+    ),
+    Benchmark(
+        name="jackknifed-ridge",
+        candidate=("Jackknifed ridge (HKB k)", JackknifedRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="iterative-hkb-ridge",
+        candidate=("Ridge (iterated HKB penalty)", IterativeHKBRidgeRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Ridge (HKB penalty)": HKBRidgeRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="almost-unbiased-liu",
+        candidate=("Almost unbiased Liu", AlmostUnbiasedLiuRegressor),
+        predecessors={"RidgeCV": lambda: scaled(RidgeCV())},
+        references={"Liu estimator": LiuRegressor},
+        suite="pmlb-ctr23-regression",
+        metric="r2",
+        notes="The rule scales the features to unit length itself; RidgeCV at scikit-learn's defaults on standardized features.",
+    ),
+    Benchmark(
+        name="lmpnn",
+        candidate=("LMPNN (k=5)", lambda: scaled(LMPNNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="lmkhncn",
+        candidate=("LMKHNCN (k=5)", lambda: scaled(LMKHNCNClassifier(n_neighbors=5))),
+        predecessors={"k-NN (k=5)": lambda: scaled(KNeighborsClassifier(n_neighbors=5))},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Standardized inputs and 5 neighbours for both, as in the other k-NN benchmarks.",
+    ),
+    Benchmark(
+        name="tree-weighted-nb",
+        candidate=("Tree-weighted Gaussian NB", lambda: TreeWeightedNB(random_state=0)),
+        predecessors={"Gaussian NB": GaussianNB},
+        suite="pmlb-classification",
+        metric="accuracy",
+        notes="Gaussian densities for both, as the paper's naive Bayes uses for numeric features; "
+              "weights from 10 unpruned trees on 50% bootstrap samples, the paper's defaults.",
     ),
 ]
 

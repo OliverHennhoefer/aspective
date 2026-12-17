@@ -383,6 +383,41 @@ These failed at their papers' settings and were removed (code at
 | `AveBoost2Classifier` | Oza, MCS 2003 | inferior to AdaBoost with the same 100 stumps (median accuracy −0.024, worse on 22 of 31); the paper's gains were on data with 10% of the labels flipped |
 | `ProximalSVC` | Fung & Mangasarian, KDD 2001 | inconclusive against a linear SVM with tuned C (median accuracy −0.001, mean −0.011, worse on 10 of 31, better on 4) |
 
+### Twelfth wave
+
+Ten less common methods. `ProbabilisticNNClassifier` is significantly
+better than k-NN with tuned k, and `ELMRegressor` than an RBF SVR with
+tuned C. `CenterBasedNNClassifier` is non-inferior to 1-NN,
+`DualWeightedKNNClassifier` to k-NN, `CascadeGeneralizationClassifier` to
+CART, `KSTreeClassifier` to an unpruned CART with Laplace leaves (ROC AUC),
+`GeneralRegressionNNRegressor` to k-NN regression with tuned k, and
+`LiuRegressor` to ridge regression with CV.
+These failed at their papers' settings and were removed (code at
+`1ed1c60`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `ELMClassifier` | Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012 | 7 severe losses against an RBF SVM with tuned C, with inputs scaled to [-1, 1] as in the paper (median accuracy −0.003, worse on 23 of 68); the first run, with standardized inputs, had 5 |
+| `HalfSpaceTreesDetector` | Tan, Ting & Liu, IJCAI 2011 | inconclusive against Isolation Forest (median ROC AUC −0.006, worse on 20 of 46, 9 severe losses); it was proposed for streams, with a reference window of 250 points |
+
+### Thirteenth wave
+
+Ten more candidates, mostly close variants of families already in the
+package. `LMKHNCNClassifier` is significantly better than k-NN,
+`TreeWeightedNB` than Gaussian naive Bayes, and
+`IterativeHKBRidgeRegressor` than ridge regression with CV.
+`LMPNNClassifier` is non-inferior to k-NN, `DKMTreeClassifier` to an
+unpruned entropy tree, `ProbabilityEstimationTreeClassifier` to CART with a
+tuned leaf size (ROC AUC), and `JackknifedRidgeRegressor` and
+`AlmostUnbiasedLiuRegressor` to ridge regression with CV.
+These failed at their papers' settings and were removed (code at
+`6ac129d`):
+
+| Estimator | Paper | Result |
+|---|---|---|
+| `OutputSmearingRegressor` | Breiman, Machine Learning 2000 | inferior to bagging with the same 100 trees (median R² −0.007, worse on 21 of 52, 8 severe losses) |
+| `RidgeLogisticRegression` | Schaefer, Roi & Wolfe, Communications in Statistics 1984 | inconclusive against maximum-likelihood logistic regression (median Brier score 0.000, mean worse by 0.042, worse on 9 of 31, 8 severe losses); the ridge step starts from the maximum-likelihood fit, which does not exist on separable data sets |
+
 Every model ever considered, including those dropped before benchmarking
 and those left out, is listed with its paper and outcome in
 [`docs/models.md`](../docs/models.md), generated from

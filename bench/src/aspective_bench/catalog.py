@@ -153,6 +153,22 @@ ENTRIES = [
           "included", "rvm-regression"),
     Entry("LSSVMClassifier", CLF, "Suykens & Vandewalle, Neural Processing Letters 1999", "SVM", "included",
           "lssvm"),
+    Entry("TreeWeightedNB", CLF, "Hall, Knowledge-Based Systems 2007", "Gaussian naive Bayes", "included", "tree-weighted-nb"),
+    Entry("LMKHNCNClassifier", CLF, "Mehta, Shen, Gou & Niu, Information 2018", "k-NN", "included", "lmkhncn"),
+    Entry("LMPNNClassifier", CLF, "Gou, Zhan, Rao, Shen, Wang & He, Knowledge-Based Systems 2014", "k-NN", "included", "lmpnn"),
+    Entry("AlmostUnbiasedLiuRegressor", REG, "Akdeniz & Kaçıranlar, Communications in Statistics 1995", "Ridge regression", "included", "almost-unbiased-liu"),
+    Entry("IterativeHKBRidgeRegressor", REG, "Hoerl & Kennard, Communications in Statistics 1976", "Ridge regression", "included", "iterative-hkb-ridge"),
+    Entry("JackknifedRidgeRegressor", REG, "Singh, Chaubey & Dwivedi, Sankhya B 1986", "Ridge regression", "included", "jackknifed-ridge"),
+    Entry("ProbabilityEstimationTreeClassifier", CLF, "Provost & Domingos, Machine Learning 2003", "CART", "included", "pet"),
+    Entry("DKMTreeClassifier", CLF, "Dietterich, Kearns & Mansour, ICML 1996", "CART", "included", "dkm-tree"),
+    Entry("ELMRegressor", REG, "Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012", "SVR", "included", "elm-regression"),
+    Entry("LiuRegressor", REG, "Liu, Communications in Statistics 1993", "Ridge regression", "included", "liu"),
+    Entry("CascadeGeneralizationClassifier", CLF, "Gama & Brazdil, Machine Learning 2000", "CART", "included", "cascade"),
+    Entry("KSTreeClassifier", CLF, "Friedman, IEEE Transactions on Computers 1977", "CART", "included", "ks-tree"),
+    Entry("GeneralRegressionNNRegressor", REG, "Specht, IEEE Transactions on Neural Networks 1991", "k-NN regression", "included", "grnn"),
+    Entry("ProbabilisticNNClassifier", CLF, "Specht, Neural Networks 1990", "k-NN", "included", "pnn"),
+    Entry("DualWeightedKNNClassifier", CLF, "Gou, Luo & Xiong, CSEEE 2011", "k-NN", "included", "dual-weighted-knn"),
+    Entry("CenterBasedNNClassifier", CLF, "Gao & Wang, Pattern Recognition 2007", "1-NN", "included", "center-based-nn"),
     Entry("WeightedLSSVMRegressor", REG, "Suykens, De Brabanter, Lukas & Vandewalle, Neurocomputing 2002", "SVR", "included", "weighted-lssvm"),
     Entry("IvoteClassifier", CLF, "Breiman, Machine Learning 1999", "Bagging", "included", "ivote"),
     Entry("KibriaRidgeRegressor", REG, "Kibria, Communications in Statistics 2003", "Ridge regression", "included", "kibria-ridge"),
@@ -209,6 +225,23 @@ ENTRIES = [
     Entry("ProximalSVC", CLF, "Fung & Mangasarian, KDD 2001", "Linear SVM", "removed",
           note="Inconclusive against a linear SVM with tuned C: median accuracy −0.001, mean −0.011, worse on "
                "10 of 31, better on 4, with nu tuned by inner CV as the paper tunes it. Code: `b6b755a`."),
+    Entry("ELMClassifier", CLF, "Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012", "SVM", "removed",
+          note="Fails on severe losses against an RBF SVM with tuned C: 7 severe losses (median accuracy −0.003, "
+               "worse on 23 of 68), with the paper's 1000 sigmoid nodes, C from 2^-24 to 2^25 and inputs scaled "
+               "to [-1, 1]. The first run, with standardized inputs, had 5. Code: `1ed1c60`."),
+    Entry("HalfSpaceTreesDetector", AD, "Tan, Ting & Liu, IJCAI 2011", "Isolation Forest", "removed",
+          note="Inconclusive against Isolation Forest: median ROC AUC −0.006, worse on 20 of 46, 9 severe "
+               "losses, at the paper's settings (25 trees of depth 15, a 250-point window, size limit 10%). "
+               "It was proposed for streams. Code: `1ed1c60`."),
+    Entry("OutputSmearingRegressor", REG, "Breiman, Machine Learning 2000", "Bagging", "removed",
+          note="Inferior to bagging with the same 100 maximal trees: median R² −0.007, worse on 21 of 52, 8 severe "
+               "losses, at the paper's settings (noise with the targets' standard deviation). Code: `6ac129d`."),
+    Entry("RidgeLogisticRegression", CLF, "Schaefer, Roi & Wolfe, Communications in Statistics 1984",
+          "ML logistic", "removed",
+          note="Inconclusive against maximum-likelihood logistic regression: median Brier score 0.000, mean worse "
+               "by 0.042, worse on 9 of 31, 8 severe losses, with the paper's k = p / ||beta_ML||^2. The ridge "
+               "step starts from the maximum-likelihood fit, which does not exist on separable data sets. "
+               "Code: `6ac129d`."),
     Entry("ArcGVClassifier", CLF, "Breiman, Neural Computation 1999", "AdaBoost", "removed",
           note="Inferior to AdaBoost with the same depth-3 trees: median accuracy −0.015, worse on 18 of 31 "
                "binary datasets and better on none. Arc-gv maximizes the minimum margin, which Breiman found "

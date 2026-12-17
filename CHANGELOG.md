@@ -157,6 +157,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   regression with CV.
 - The benchmark has an `auc` metric: ROC AUC of a binary classifier's
   predicted probability.
+- Twelfth wave, of less common methods. Significantly better than their
+  baselines: `neighbors.ProbabilisticNNClassifier`, Specht's probabilistic
+  neural network (Neural Networks 1990), than k-NN with tuned k on the 68
+  classification datasets, and `linear_model.ELMRegressor`, the regularized
+  extreme learning machine (Huang, Zhou, Ding & Zhang, IEEE TSMC-B 2012),
+  than an RBF SVR with tuned C on the 52 regression datasets. Non-inferior
+  to their baselines: `neighbors.CenterBasedNNClassifier` (Gao & Wang,
+  Pattern Recognition 2007) to 1-NN, `neighbors.DualWeightedKNNClassifier`
+  (Gou, Luo & Xiong 2011) to k-NN, and
+  `ensemble.CascadeGeneralizationClassifier` (Gama & Brazdil, Machine
+  Learning 2000) to CART, on the classification datasets;
+  `tree.KSTreeClassifier`, Friedman's Kolmogorov-Smirnov tree (IEEE
+  Transactions on Computers 1977), to an unpruned CART with Laplace leaves
+  by ROC AUC on the 31 binary datasets; and
+  `neighbors.GeneralRegressionNNRegressor` (Specht, IEEE TNN 1991) to k-NN
+  regression and `linear_model.LiuRegressor` (Liu 1993) to ridge regression
+  with CV, on the regression datasets.
+- Thirteenth wave. Significantly better than their baselines:
+  `neighbors.LMKHNCNClassifier` (Mehta, Shen, Gou & Niu, Information 2018)
+  than k-NN, and `naive_bayes.TreeWeightedNB`, Hall's decision tree-based
+  feature weighting (Knowledge-Based Systems 2007), than Gaussian naive
+  Bayes, on the 68 classification datasets; and
+  `linear_model.IterativeHKBRidgeRegressor` (Hoerl & Kennard 1976) than
+  ridge regression with CV. Non-inferior to their baselines:
+  `neighbors.LMPNNClassifier` (Gou et al., Knowledge-Based Systems 2014) to
+  k-NN; `tree.DKMTreeClassifier` (Dietterich, Kearns & Mansour, ICML 1996)
+  to an unpruned entropy tree and
+  `tree.ProbabilityEstimationTreeClassifier`, C4.4 (Provost & Domingos,
+  Machine Learning 2003), to CART with a tuned leaf size by ROC AUC, on the
+  binary datasets; and `linear_model.JackknifedRidgeRegressor` (Singh,
+  Chaubey & Dwivedi 1986) and `linear_model.AlmostUnbiasedLiuRegressor`
+  (Akdeniz & Kaçıranlar 1995) to ridge regression with CV.
 
 ### Fixed
 
