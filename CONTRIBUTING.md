@@ -32,7 +32,7 @@ uv run pre-commit install # optional: lint and format on every commit
 ## Checks
 
 ```bash
-uv run pytest                      # tests, including scikit-learn's check_estimator
+uv run pytest                      # tests, doctests and scikit-learn's check_estimator
 uv run pytest --cov                # the same, with a coverage report
 uv run ruff check . && uv run ruff format --check .
 uv run zensical serve              # the docs site at http://localhost:8000
@@ -53,16 +53,20 @@ and smoke-tests the wheel.
   `_parameter_constraints`, and must pass `check_estimator`; add them to the
   list in `tests/test_common.py`. Anomaly detectors subclass
   `aspective.anomaly._base.BaseDetector` and follow PyOD's contract.
-- Write a NumPy-style docstring with *Parameters*, *Attributes* and
-  *References*. Cite the paper, and say in one or two sentences when to prefer
-  the estimator over the vanilla one.
+- Write a NumPy-style docstring that describes every parameter and
+  attribute and has *See Also*, *References* and an *Examples* section that
+  runs as a doctest. Cite the paper, and say in one or two sentences when to
+  prefer the estimator over the vanilla one.
 - Add focused tests for the behaviour the paper describes (for example a
   limiting case that reduces to the vanilla model).
 - Add a benchmark to `bench/`, run the gate, and commit the updated
-  `bench/RESULTS.md`. See [`bench/README.md`](bench/README.md).
-- Add a row to the estimator table in `README.md`, add the estimator to its
-  page in `docs/api/` and to the table in `docs/user_guide/choosing.md`, and
-  add an entry to `CHANGELOG.md` under *Unreleased*.
+  `bench/RESULTS.md`. See [`bench/README.md`](bench/README.md). After a
+  refactor that should not change results, `uv run aspective-bench verify`
+  replays the estimator and re-stamps its result if every fold score is
+  identical.
+- Add the estimator to its page in `docs/api/` (table and `:::` entry) and
+  to `docs/user_guide/choosing.md`, and add an entry to `CHANGELOG.md` under
+  *Unreleased*.
 
 ## Pull requests
 

@@ -432,6 +432,7 @@ uv run aspective-bench run [names]     # run (all by default), save, report
 uv run aspective-bench run name --quick
 uv run aspective-bench standards [suites]  # run the standard methods for the leaderboards
 uv run aspective-bench report          # rebuild RESULTS.md
+uv run aspective-bench verify [names]  # replay after a refactor, re-stamp if identical
 uv run aspective-bench check           # exit 1 unless the gate passes
 ```
 

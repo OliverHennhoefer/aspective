@@ -1,6 +1,6 @@
 {
  "name": "grnn",
- "fingerprint": "bcc15744c6dce656",
+ "fingerprint": "19b2c1bdad580bc8",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

@@ -1,6 +1,6 @@
 {
  "name": "elm-regression",
- "fingerprint": "64e00b9095d36939",
+ "fingerprint": "13f89d0aa7d6fd68",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

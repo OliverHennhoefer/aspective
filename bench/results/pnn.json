@@ -1,6 +1,6 @@
 {
  "name": "pnn",
- "fingerprint": "44c00073360c1a6d",
+ "fingerprint": "a32da7009743e6cc",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
