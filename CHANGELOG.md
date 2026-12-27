@@ -30,8 +30,22 @@ First release.
 - CI on Python 3.10 to 3.14 with and without PyOD, Ruff, coverage, docs
   build and trusted publishing to PyPI on `v*` tags.
 
+### Changed
+
+- `KernelFisherDiscriminant`, `LSSVC`, and `WeightedLSSVR` reduce linear
+  algebra overhead via centered scatter with Cholesky solves (and `eigh`
+  fallback) in KFD, single-column binary solves and `eigh(..., driver="evd")`
+  in LS-SVM, and vectorized `Cs` evaluation plus a Cholesky Schur-complement
+  reweighting step in Weighted LS-SVM.
+
 ### Fixed
 
+- `LSSVC` now accepts positive integer `gamma` values and rejects
+  non-positive values (`Interval(Real, 0, None, closed="neither")`), matching
+  the other kernel estimators.
+- `RelevanceVectorRegressor` checks `abs(col[active])` in its collinearity
+  guard so negated duplicate features (e.g. `-x` alongside `x` for
+  `kernel="linear"`) are skipped.
 - `PNNClassifier` and `GRNNRegressor` set the unit of their kernel-width
   grid from distances with rounding noise, so a sample could count as its
   own nearest neighbour and the chosen width depended on the BLAS. The

@@ -1,6 +1,6 @@
 {
  "name": "weighted-lssvm",
- "fingerprint": "d60f326a710716a0",
+ "fingerprint": "636a7aa12ebed3ec",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",
