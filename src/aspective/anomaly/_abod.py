@@ -6,15 +6,15 @@ from sklearn.utils.validation import check_is_fitted
 from ._neighbors import _TINY, _check_positive_int, _NeighborDetector
 
 
-def _abof(diffs):
+def _abof(diffs, iu=None):
     """Angle-based outlier factor from the vectors to each neighbour, (m, k, p)."""
-    norms2 = np.maximum((diffs**2).sum(axis=2), _TINY)  # (m, k)
-    dots = np.einsum("mip,mjp->mij", diffs, diffs)  # (m, k, k)
-    k = diffs.shape[1]
-    iu = np.triu_indices(k, 1)
-    n_i, n_j = norms2[:, iu[0]], norms2[:, iu[1]]
-    values = dots[:, iu[0], iu[1]] / (n_i * n_j)  # <AB, AC> / (|AB|^2 |AC|^2)
-    weights = 1.0 / np.sqrt(n_i * n_j)  # 1 / (|AB| |AC|)
+    if iu is None:
+        iu = np.triu_indices(diffs.shape[1], 1)
+    dots = diffs @ diffs.swapaxes(1, 2)  # (m, k, k)
+    norms2 = np.maximum(np.diagonal(dots, axis1=1, axis2=2), _TINY)  # (m, k)
+    inv_norms = 1.0 / np.sqrt(norms2)  # 1 / |AB|
+    weights = inv_norms[:, iu[0]] * inv_norms[:, iu[1]]  # 1 / (|AB| |AC|)
+    values = (dots[:, iu[0], iu[1]] * weights) * weights  # <AB, AC> / (|AB|^2 |AC|^2)
     w = weights / weights.sum(axis=1, keepdims=True)
     mean = (w * values).sum(axis=1)
     return (w * (values - mean[:, None]) ** 2).sum(axis=1)
@@ -97,9 +97,10 @@ class FastABODDetector(_NeighborDetector):
 
     def _scores(self, X, idx, batch=512):
         out = np.empty(len(X))
+        iu = np.triu_indices(idx.shape[1], 1)
         for s in range(0, len(X), batch):
             diffs = self._X[idx[s : s + batch]] - X[s : s + batch, None, :]
-            out[s : s + batch] = -_abof(diffs)
+            out[s : s + batch] = -_abof(diffs, iu)
         return out
 
     def decision_function(self, X):

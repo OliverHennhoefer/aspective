@@ -1,6 +1,6 @@
 {
  "name": "fastabod",
- "fingerprint": "736151bc26e7e8f0",
+ "fingerprint": "45f0d887c1cd7aca",
  "quick": false,
  "suite": "adbench-classical",
  "metric": "roc_auc",
