@@ -1,6 +1,6 @@
 {
  "name": "loess",
- "fingerprint": "578317a12d2bd4ae",
+ "fingerprint": "c38a08c83cfd4ee4",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

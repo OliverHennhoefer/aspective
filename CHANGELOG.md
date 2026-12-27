@@ -30,8 +30,23 @@ First release.
 - CI on Python 3.10 to 3.14 with and without PyOD, Ruff, coverage, docs
   build and trusted publishing to PyPI on `v*` tags.
 
+### Changed
+
+- `LoessRegressor` replaces `PolynomialFeatures` and `einsum` Gram assembly
+  with contiguous broadcast feature construction and block-intercept matrix
+  multiplies while keeping `NearestNeighbors` for exact tie-breaking.
+
 ### Fixed
 
+- `FuzzyKNNClassifier.predict_proba` scales non-exact neighbour rows by each
+  row's minimum distance before raising to `2 / (m - 1)`, preventing
+  overflow/underflow (`NaN`) when `m` is close to `1` or distances are very
+  large.
+- `AdaptiveKNNClassifier.predict_proba` searches all training samples with
+  chunked `cdist` instead of truncating to the `max(10 * k, 50)` Euclidean
+  neighbours, matching Wang, Neskovic & Cooper (2007). Its benchmark was
+  rerun (`passed: true`, verdict `non-inferior` to `k-NN (k=5)` across 68
+  datasets).
 - `PNNClassifier` and `GRNNRegressor` set the unit of their kernel-width
   grid from distances with rounding noise, so a sample could count as its
   own nearest neighbour and the chosen width depended on the BLAS. The

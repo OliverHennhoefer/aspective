@@ -996,6 +996,17 @@ def test_fuzzy_knn_weights_neighbours_by_inverse_squared_distance():
     np.testing.assert_allclose(model.predict_proba(X[:1])[0], model.memberships_[0])
 
 
+def test_fuzzy_knn_extreme_fuzzifier_and_distance_scale():
+    rng = np.random.RandomState(0)
+    X = rng.randn(30, 5)
+    y = (X[:, 0] > 0).astype(int)
+    for m, scale in [(1.0001, 1.0), (1.0001, 10.0), (1.1, 1e100)]:
+        clf = FuzzyKNNClassifier(m=m).fit(X * scale, y)
+        proba = clf.predict_proba(X[:5] * scale + 0.1 * scale)
+        assert np.isfinite(proba).all()
+        np.testing.assert_allclose(proba.sum(axis=1), 1.0)
+
+
 # --- k-NN variants -----------------------------------------------------------------
 
 
@@ -1052,6 +1063,12 @@ def test_adaptive_knn_resists_label_noise():
     plain = KNeighborsClassifier(n_neighbors=1).fit(X[:1000], noisy)
     assert adaptive.radii_[flip].mean() < adaptive.radii_[~flip].mean()
     assert adaptive.score(X[1000:], y[1000:]) > plain.score(X[1000:], y[1000:]) + 0.03
+
+
+def test_adaptive_knn_searches_all_training_samples():
+    X = np.vstack([np.linspace(-0.01, 0.01, 51)[:, None], [[-0.011]], [[0.5]]])
+    y = np.array([1] * 51 + [0, 0])
+    assert AdaptiveKNNClassifier(n_neighbors=1).fit(X, y).predict([[0.05]])[0] == 0
 
 
 def test_ownn_weights_match_the_formula():

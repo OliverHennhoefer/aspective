@@ -3,6 +3,7 @@
 from numbers import Integral
 
 import numpy as np
+from scipy.spatial.distance import cdist
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.neighbors import NearestNeighbors
 from sklearn.utils._param_validation import Interval
@@ -306,29 +307,40 @@ class AdaptiveKNNClassifier(_KNNBase):
             own = self._y == c
             if own.all():
                 continue
-            nn = NearestNeighbors(n_neighbors=1).fit(X[~own])
-            self.radii_[own] = nn.kneighbors(X[own])[0][:, 0]
+            other = X[~own]
+            idx_own = np.flatnonzero(own)
+            block = max(1, (1 << 20) // len(other))
+            for s in range(0, len(idx_own), block):
+                part = idx_own[s : s + block]
+                self.radii_[part] = cdist(X[part], other, "euclidean").min(axis=1)
         finite = np.isfinite(self.radii_)
         fill = self.radii_[finite].max() if finite.any() else 1.0
         self.radii_ = np.where(finite, self.radii_, fill)
         # Duplicates of other-class points have radius 0; keep them reachable only at distance 0.
         self.radii_ = np.maximum(self.radii_, 1e-12)
-        self._nn = NearestNeighbors().fit(X)
         return self
 
     def predict_proba(self, X):
         X = self._check(X)
         n = len(self._X)
         k = min(self.n_neighbors, n)
-        # Candidates: enough Euclidean neighbours that the k adaptive nearest are among them.
-        m = min(n, max(10 * k, 50))
-        dist, idx = self._nn.kneighbors(X, n_neighbors=m)
-        adaptive = dist / self.radii_[idx]
-        order = np.argsort(adaptive, axis=1, kind="stable")[:, :k]
-        labels = np.take_along_axis(self._y[idx], order, axis=1)
-        votes = np.zeros((len(X), len(self.classes_)))
-        np.add.at(votes, (np.repeat(np.arange(len(X)), k), labels.ravel()), 1.0)
-        return votes / k
+        n_classes = len(self.classes_)
+        block = max(1, (1 << 20) // n)
+        out = np.empty((len(X), n_classes))
+        for s in range(0, len(X), block):
+            e = min(s + block, len(X))
+            b = e - s
+            adaptive = cdist(X[s:e], self._X, "euclidean") / self.radii_
+            if k == 1:
+                idx = np.argmin(adaptive, axis=1)[:, None]
+            elif k < n:
+                idx = np.argpartition(adaptive, k - 1, axis=1)[:, :k]
+            else:
+                idx = np.broadcast_to(np.arange(n), (b, n))
+            votes = np.zeros((b, n_classes))
+            np.add.at(votes, (np.repeat(np.arange(b), k), self._y[idx].ravel()), 1.0)
+            out[s:e] = votes / k
+        return out
 
 
 class OptimallyWeightedNNClassifier(_KNNBase):
