@@ -30,6 +30,14 @@ First release.
 - CI on Python 3.10 to 3.14 with and without PyOD, Ruff, coverage, docs
   build and trusted publishing to PyPI on `v*` tags.
 
+### Changed
+
+- `MixtureDiscriminantAnalysis` avoids repeated Cholesky solves and SciPy
+  `logsumexp` overhead by whitening samples once per EM iteration with
+  `solve_triangular`, using a NumPy log-sum-exp helper, grouping classes into
+  contiguous slices with a stable sort, and caching log weights/priors and
+  whitened subclass means.
+
 ### Fixed
 
 - `PNNClassifier` and `GRNNRegressor` set the unit of their kernel-width

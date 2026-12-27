@@ -3,14 +3,24 @@
 from numbers import Integral, Real
 
 import numpy as np
-from scipy.linalg import cho_factor, cho_solve
-from scipy.special import logsumexp
+from scipy.linalg import cho_factor, solve_triangular
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.cluster import KMeans
 from sklearn.utils import check_random_state
 from sklearn.utils._param_validation import Interval
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
+
+
+def _logsumexp(a):
+    m = np.max(a, axis=1, keepdims=True)
+    return m + np.log(np.sum(np.exp(a - m), axis=1, keepdims=True))
+
+
+def _whitened_log_density(U, V, log_const):
+    diff = U[:, None, :] - V[None, :, :]
+    maha = np.einsum("nkp,nkp->nk", diff, diff)
+    return -0.5 * (maha + log_const)
 
 
 class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
@@ -103,21 +113,11 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
         self.reg_covar = reg_covar
         self.random_state = random_state
 
-    def _component_log_density(self, X, means, chol):
-        """log N(x; mu, Sigma) for every row of X and every row of means."""
-        diff = X[:, None, :] - means[None, :, :]
-        solved = cho_solve(chol, diff.reshape(-1, X.shape[1]).T).T.reshape(diff.shape)
-        maha = np.einsum("nkp,nkp->nk", diff, solved)
-        log_det = 2 * np.sum(np.log(np.diag(chol[0])))
-        return -0.5 * (maha + log_det + X.shape[1] * np.log(2 * np.pi))
-
-    def _shared_covariance(self, X, y_idx, resp, means):
-        n, p = X.shape
+    def _shared_covariance(self, Z_by_class, n, p, resp, means):
         cov = np.zeros((p, p))
-        for k, (r, mu) in enumerate(zip(resp, means, strict=True)):
-            Xk = X[y_idx == k]
+        for Zk, r, mu in zip(Z_by_class, resp, means, strict=True):
             for s in range(len(mu)):
-                d = Xk - mu[s]
+                d = Zk - mu[s]
                 cov += (d * r[:, s : s + 1]).T @ d
         cov /= n
         cov.flat[:: p + 1] += self.reg_covar * max(np.trace(cov) / p, 1e-12)
@@ -138,11 +138,17 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
         scale = X.std(axis=0)
         self._scale = np.where(scale > 0, scale, 1.0)
         Z = (X - self._shift) / self._scale
+        # Stable sort groups each class into a contiguous slice while preserving row order.
+        order = np.argsort(y_idx, kind="stable")
+        Z_sorted = Z[order]
+        bounds = np.r_[0, np.cumsum(counts)]
+        slices = [slice(bounds[k], bounds[k + 1]) for k in range(n_classes)]
+        Z_by_class = [Z_sorted[sl] for sl in slices]
+        ZT = Z_sorted.T
 
         resp, means = [], []
-        for k in range(n_classes):
-            Zk = Z[y_idx == k]
-            r = min(self.n_subclasses, len(np.unique(Zk, axis=0)))
+        for Zk in Z_by_class:
+            r = 1 if self.n_subclasses == 1 else min(self.n_subclasses, len(np.unique(Zk, axis=0)))
             if r == 1:
                 labels = np.zeros(len(Zk), dtype=int)
             else:
@@ -151,19 +157,23 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
             resp.append(onehot)
             means.append(onehot.T @ Zk / onehot.sum(axis=0)[:, None])
         weights = [r.mean(axis=0) for r in resp]
+        log_weights = [np.log(w) for w in weights]
+        log_2pi_p = p * np.log(2.0 * np.pi)
 
         prev = -np.inf
         self.n_iter_ = 0
         for it in range(self.max_iter):
-            cov = self._shared_covariance(Z, y_idx, resp, means)
-            chol = cho_factor(cov, lower=True)
-            # E-step: subclass responsibilities within each class.
+            cov = self._shared_covariance(Z_by_class, n, p, resp, means)
+            L = cho_factor(cov, lower=True, check_finite=False)[0]
+            log_const = 2.0 * np.sum(np.log(np.diag(L))) + log_2pi_p
+            # Whiten all samples once per iteration using only forward substitution.
+            U = solve_triangular(L, ZT, lower=True, check_finite=False).T
             loglik = 0.0
             for k in range(n_classes):
-                Zk = Z[y_idx == k]
-                logp = self._component_log_density(Zk, means[k], chol) + np.log(weights[k])
-                norm = logsumexp(logp, axis=1, keepdims=True)
-                loglik += norm.sum()
+                Vk = solve_triangular(L, means[k].T, lower=True, check_finite=False).T
+                logp = _whitened_log_density(U[slices[k]], Vk, log_const) + log_weights[k]
+                norm = _logsumexp(logp)
+                loglik += float(norm.sum())
                 resp[k] = np.exp(logp - norm)
             self.n_iter_ = it + 1
             if loglik - prev <= self.tol * abs(loglik):
@@ -171,18 +181,22 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
             prev = loglik
             # M-step: subclass weights and means; the covariance is updated at the loop top.
             for k in range(n_classes):
-                Zk = Z[y_idx == k]
                 mass = resp[k].sum(axis=0)
                 keep = mass > 1e-10
                 resp[k] = resp[k][:, keep]
                 mass = mass[keep]
                 weights[k] = mass / mass.sum()
-                means[k] = resp[k].T @ Zk / mass[:, None]
+                log_weights[k] = np.log(weights[k])
+                means[k] = resp[k].T @ Z_by_class[k] / mass[:, None]
 
-        cov = self._shared_covariance(Z, y_idx, resp, means)
-        self._chol = cho_factor(cov, lower=True)
-        self._means_z = means
-        self._log_weights = [np.log(w) for w in weights]
+        cov = self._shared_covariance(Z_by_class, n, p, resp, means)
+        self._L = cho_factor(cov, lower=True, check_finite=False)[0]
+        self._log_const = 2.0 * np.sum(np.log(np.diag(self._L))) + log_2pi_p
+        self._means_w = [
+            solve_triangular(self._L, m.T, lower=True, check_finite=False).T for m in means
+        ]
+        self._log_weights = log_weights
+        self._log_priors = np.log(self.priors_)
         self.means_ = [m * self._scale + self._shift for m in means]
         self.weights_ = weights
         self.covariance_ = cov * np.outer(self._scale, self._scale)
@@ -190,16 +204,17 @@ class MixtureDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
 
     def _joint_log_likelihood(self, X):
         Z = (X - self._shift) / self._scale
-        jll = np.empty((len(Z), len(self.classes_)))
-        for k, (mu, logw) in enumerate(zip(self._means_z, self._log_weights, strict=True)):
-            jll[:, k] = logsumexp(self._component_log_density(Z, mu, self._chol) + logw, axis=1)
-        return jll + np.log(self.priors_)
+        U = solve_triangular(self._L, Z.T, lower=True, check_finite=False).T
+        jll = np.empty((len(U), len(self.classes_)))
+        for k, (Vw, logw) in enumerate(zip(self._means_w, self._log_weights, strict=True)):
+            jll[:, k] = _logsumexp(_whitened_log_density(U, Vw, self._log_const) + logw)[:, 0]
+        return jll + self._log_priors
 
     def predict_log_proba(self, X):
         check_is_fitted(self)
         X = validate_data(self, X, reset=False, dtype=np.float64)
         jll = self._joint_log_likelihood(X)
-        return jll - logsumexp(jll, axis=1, keepdims=True)
+        return jll - _logsumexp(jll)
 
     def predict_proba(self, X):
         return np.exp(self.predict_log_proba(X))
