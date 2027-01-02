@@ -3,7 +3,7 @@
 from numbers import Integral
 
 import numpy as np
-from sklearn.metrics import pairwise_distances
+from scipy.spatial.distance import cdist
 from sklearn.utils import check_random_state
 from sklearn.utils.validation import check_is_fitted, validate_data
 
@@ -103,21 +103,38 @@ class LeSiNNDetector(BaseDetector):
         psi = min(self.max_samples, n - 1)
         members = np.array([rng.choice(n, psi, replace=False) for _ in range(self.n_estimators)])
         self.subsamples_ = X[members]
-        total, count = np.zeros(n), np.zeros(n)
-        for sample_idx in members:
-            dist = pairwise_distances(X, X[sample_idx])
-            dist[sample_idx, np.arange(psi)] = np.inf  # a member is not its own neighbour
-            nearest = dist.min(axis=1)
-            # With psi = 1 the member has no other point to compare with: skip that subsample.
-            usable = np.isfinite(nearest)
-            total[usable] += nearest[usable]
-            count += usable
-        self.decision_scores_ = np.where(count > 0, total / np.maximum(count, 1), 0.0)
+        self.decision_scores_ = self._score(X, members=members)
         self._process_decision_scores()
         return self
+
+    def _score(self, X, members=None):
+        t, psi, d = self.subsamples_.shape
+        flat = self.subsamples_.reshape(-1, d)
+        batch = max(1, 1_000_000 // (t * psi))
+        scores = np.empty(len(X))
+        for s in range(0, len(X), batch):
+            e = min(s + batch, len(X))
+            d2 = cdist(X[s:e], flat, "sqeuclidean").reshape(e - s, t, psi)
+            if members is not None:
+                est_idx, slot_idx = np.nonzero((members >= s) & (members < e))
+                d2[members[est_idx, slot_idx] - s, est_idx, slot_idx] = (
+                    np.inf  # a member is not its own neighbour
+                )
+            nearest = np.sqrt(d2.min(axis=2))
+            if members is not None and psi == 1:
+                # With psi = 1 the member has no other point to compare with: skip that subsample.
+                usable = np.isfinite(nearest)
+                count = usable.sum(axis=1)
+                scores[s:e] = np.where(
+                    count > 0,
+                    np.where(usable, nearest, 0.0).sum(axis=1) / np.maximum(count, 1),
+                    0.0,
+                )
+            else:
+                scores[s:e] = nearest.mean(axis=1)
+        return scores
 
     def decision_function(self, X):
         check_is_fitted(self, "subsamples_")
         X = validate_data(self, X, reset=False, dtype=[np.float64, np.float32])
-        total = sum(pairwise_distances(X, s).min(axis=1) for s in self.subsamples_)
-        return total / len(self.subsamples_)
+        return self._score(X)

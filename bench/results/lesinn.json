@@ -1,6 +1,6 @@
 {
  "name": "lesinn",
- "fingerprint": "8c61e7e334cfaaa4",
+ "fingerprint": "96ea0e557427613b",
  "quick": false,
  "suite": "adbench-classical",
  "metric": "roc_auc",
