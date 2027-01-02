@@ -32,6 +32,13 @@ First release.
 
 ### Changed
 
+- `ArrayTree.apply` traverses nodes actively instead of projecting all rows
+  against all hyperplanes, `StackedTreesRegressor` reuses full trees with
+  nested cost-complexity pruning and `ccp_pruning_path`, and
+  `M5ModelTreeRegressor` aggregates disjoint child SSEs instead of copying
+  residuals, computes feature standard deviations once per node, skips
+  internal linear fits when pruning and smoothing are off, and caches leaf
+  slices during prediction.
 - `KernelFisherDiscriminant`, `LSSVC`, and `WeightedLSSVR` reduce linear
   algebra overhead via centered scatter with Cholesky solves (and `eigh`
   fallback) in KFD, single-column binary solves and `eigh(..., driver="evd")`

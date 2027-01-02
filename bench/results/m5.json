@@ -1,6 +1,6 @@
 {
  "name": "m5",
- "fingerprint": "a20b02d8c53b61af",
+ "fingerprint": "145c26574859672a",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

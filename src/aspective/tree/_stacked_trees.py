@@ -1,5 +1,6 @@
 """Stacked regression trees (Breiman, Machine Learning 1996)."""
 
+import copy
 from numbers import Integral
 
 import numpy as np
@@ -7,6 +8,7 @@ from scipy.optimize import nnls
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.model_selection import KFold
 from sklearn.tree import DecisionTreeRegressor
+from sklearn.tree._tree import ccp_pruning_path
 from sklearn.utils import check_random_state
 from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
@@ -90,8 +92,8 @@ class StackedTreesRegressor(RegressorMixin, BaseEstimator):
         rng = check_random_state(self.random_state)
         seed = int(rng.randint(np.iinfo(np.int32).max))
         n = len(y)
-        path = DecisionTreeRegressor(random_state=seed).cost_complexity_pruning_path(X, y)
-        alphas = np.unique(path.ccp_alphas)
+        full_tree = DecisionTreeRegressor(random_state=seed).fit(X, y)
+        alphas = np.unique(ccp_pruning_path(full_tree.tree_)["ccp_alphas"])
         mids = np.sqrt(alphas[:-1] * alphas[1:]) if len(alphas) > 1 else alphas
         mids = np.r_[0.0, mids[mids > 0]] if len(mids) else np.array([0.0])
         if len(mids) > self.max_subtrees:
@@ -103,9 +105,14 @@ class StackedTreesRegressor(RegressorMixin, BaseEstimator):
         if n_folds >= 2:
             level_one = np.zeros((n, len(mids)))
             for train, test in KFold(n_folds, shuffle=True, random_state=seed).split(X):
+                X_te = X[test]
+                # mids is sorted ascending, so cost-complexity pruning is nested.
+                fold_tree = DecisionTreeRegressor(random_state=seed).fit(X[train], y[train])
                 for m, a in enumerate(mids):
-                    tree = DecisionTreeRegressor(ccp_alpha=a, random_state=seed)
-                    level_one[test, m] = tree.fit(X[train], y[train]).predict(X[test])
+                    if a > 0.0:
+                        fold_tree.ccp_alpha = float(a)
+                        fold_tree._prune_tree()
+                    level_one[test, m] = fold_tree.predict(X_te)
             weights, _ = nnls(level_one, y)
         else:
             weights = np.zeros(len(mids))
@@ -113,17 +120,21 @@ class StackedTreesRegressor(RegressorMixin, BaseEstimator):
             weights = np.zeros(len(mids))
             weights[-1] = 1.0
         self.weights_ = weights
-        self.estimators_ = [
-            DecisionTreeRegressor(ccp_alpha=a, random_state=seed).fit(X, y)
-            for a, w in zip(mids, weights, strict=True)
-            if w > 0
-        ]
+        self.estimators_ = []
+        for a, w in zip(mids, weights, strict=True):
+            if w > 0:
+                est = copy.deepcopy(full_tree)
+                if a > 0.0:
+                    est.ccp_alpha = float(a)
+                    est._prune_tree()
+                self.estimators_.append(est)
         self._used_weights = weights[weights > 0]
         return self
 
     def predict(self, X):
         check_is_fitted(self)
         X = validate_data(self, X, reset=False, dtype=np.float64)
-        return sum(
-            w * t.predict(X) for w, t in zip(self._used_weights, self.estimators_, strict=True)
-        )
+        out = self._used_weights[0] * self.estimators_[0].predict(X)
+        for w, t in zip(self._used_weights[1:], self.estimators_[1:], strict=True):
+            out += w * t.predict(X)
+        return out

@@ -9,24 +9,19 @@ from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 
-def _fit_linear(X, y, features):
-    """Least squares with intercept on the given features; returns (intercept, coefs)."""
-    if len(features) == 0:
-        return float(y.mean()), np.zeros(0)
-    design = np.column_stack([np.ones(len(X)), X[:, features]])
-    beta = np.linalg.lstsq(design, y, rcond=None)[0]
+def _fit_linear(Xf, yn, ym):
+    """Least squares with intercept on the given design columns; returns (intercept, coefs)."""
+    if Xf.shape[1] == 0:
+        return ym, np.zeros(0)
+    design = np.column_stack([np.ones(len(Xf)), Xf])
+    beta = np.linalg.lstsq(design, yn, rcond=None)[0]
     return float(beta[0]), beta[1:]
 
 
-def _pessimistic(resid, v, multiplier=2.0):
+def _pessimistic_sse(sse, n, v, multiplier=2.0):
     """M5' pessimistic error: RMS residual times (n + multiplier v) / (n - v), 10 if n <= v."""
-    n = len(resid)
     factor = (n + multiplier * v) / (n - v) if n > v else 10.0
-    return factor * float(np.sqrt(np.mean(resid**2)))
-
-
-def _residuals(X, y, intercept, coef, features):
-    return y - intercept - (X[:, features] @ coef if len(features) else 0.0)
+    return factor * float(np.sqrt(sse / n))
 
 
 class M5ModelTreeRegressor(RegressorMixin, BaseEstimator):
@@ -155,54 +150,60 @@ class M5ModelTreeRegressor(RegressorMixin, BaseEstimator):
         self._coefs = [np.zeros(0)] * n_nodes
         self._features = [np.zeros(0, dtype=np.intp)] * n_nodes
         self.is_leaf_ = left == -1
-        n = len(X)
         n_params = np.zeros(n_nodes, dtype=int)
-        residuals = {}
+        sse_by_node = np.zeros(n_nodes)
         tol = 1e-9 * max(float(np.std(y)), 1e-300)
         attrs = [set() for _ in range(n_nodes)]
+        need_internal = self.prune or self.smoothing > 0
 
         for node in reversed(range(n_nodes)):  # children have larger ids than their parent
-            Xn, yn = X[samples[node]], y[samples[node]]
-            if left[node] != -1:
-                attrs[node] = {int(tree.feature[node])} | attrs[left[node]] | attrs[right[node]]
+            rows = samples[node]
+            n_node = len(rows)
+            yn = y[rows]
+            ym = float(yn.mean())
+            if left[node] == -1:
+                self._intercepts[node] = ym
+                n_params[node] = 1
+                if self.prune:
+                    yc = yn - ym
+                    sse_by_node[node] = float(yc @ yc)
+                continue
+            if not need_internal:
+                continue
+            attrs[node] = {int(tree.feature[node])} | attrs[left[node]] | attrs[right[node]]
             features = np.array(sorted(attrs[node]), dtype=np.intp)
-            intercept, coef = _fit_linear(Xn, yn, features)
-            resid = _residuals(Xn, yn, intercept, coef, features)
-            error = _pessimistic(resid, len(features) + 1)
+            Xf = X[rows][:, features]
+            sd = Xf.std(axis=0)
+            intercept, coef = _fit_linear(Xf, yn, ym)
+            resid = yn - intercept - Xf @ coef
+            sse = float(resid @ resid)
+            error = _pessimistic_sse(sse, n_node, len(features) + 1)
             # Drop the feature with the smallest standardized coefficient while that helps.
-            while len(features):
-                sd = Xn[:, features].std(axis=0)
-                drop = int(np.argmin(np.abs(coef) * sd))
-                trial = np.delete(features, drop)
-                t_int, t_coef = _fit_linear(Xn, yn, trial)
-                t_resid = _residuals(Xn, yn, t_int, t_coef, trial)
-                t_err = _pessimistic(t_resid, len(trial) + 1)
+            keep = np.arange(len(features))
+            while len(keep):
+                drop = int(np.argmin(np.abs(coef) * sd[keep]))
+                t_keep = np.delete(keep, drop)
+                t_int, t_coef = _fit_linear(Xf[:, t_keep], yn, ym)
+                t_resid = yn - t_int - (Xf[:, t_keep] @ t_coef if len(t_keep) else 0.0)
+                t_sse = float(t_resid @ t_resid)
+                t_err = _pessimistic_sse(t_sse, n_node, len(t_keep) + 1)
                 if t_err > error:
                     break
-                features, intercept, coef, resid, error = trial, t_int, t_coef, t_resid, t_err
-            self._intercepts[node], self._coefs[node], self._features[node] = (
-                intercept,
-                coef,
-                features,
-            )
-            if left[node] == -1:
-                n_params[node] = len(features) + 1
-                residuals[node] = resid
-                continue
-            # The subtree's residuals on this node's rows, with its leaves' models.
-            sub_resid = np.empty(n)
-            for child in (left[node], right[node]):
-                sub_resid[samples[child]] = residuals.pop(child)
-            sub_resid = sub_resid[samples[node]]
+                keep, intercept, coef, sse, error = t_keep, t_int, t_coef, t_sse, t_err
+            self._intercepts[node] = intercept
+            self._coefs[node] = coef
+            self._features[node] = features[keep]
+            # The subtree's SSE on this node's rows is the sum of its disjoint children's SSEs.
+            sub_sse = sse_by_node[left[node]] + sse_by_node[right[node]]
             sub_params = n_params[left[node]] + n_params[right[node]]
             # A small tolerance, so exact fits are not kept apart by rounding noise.
-            if self.prune and error <= _pessimistic(sub_resid, sub_params) + tol:
+            if self.prune and error <= _pessimistic_sse(sub_sse, n_node, sub_params) + tol:
                 self.is_leaf_[node] = True
-                n_params[node] = len(features) + 1
-                residuals[node] = resid
+                n_params[node] = len(keep) + 1
+                sse_by_node[node] = sse
             else:
                 n_params[node] = sub_params
-                residuals[node] = sub_resid
+                sse_by_node[node] = sub_sse
         self._parent = np.full(n_nodes, -1)
         internal = np.flatnonzero(left != -1)
         self._parent[left[internal]] = internal
@@ -239,15 +240,16 @@ class M5ModelTreeRegressor(RegressorMixin, BaseEstimator):
             node[idx] = np.where(go_left, tree.children_left[cur], tree.children_right[cur])
             active[idx] = ~self.is_leaf_[node[idx]]
         pred = np.empty(len(X))
+        k = self.smoothing
         for leaf in np.unique(node):
             rows = np.flatnonzero(node == leaf)
-            p = self._model(X[rows], leaf)
+            Xr = X[rows]
+            p = self._model(Xr, leaf)
             child = leaf
             parent = self._parent[child]
-            k = self.smoothing
             while k > 0 and parent != -1:
                 n = self._n_node[child]
-                p = (n * p + k * self._model(X[rows], parent)) / (n + k)
+                p = (n * p + k * self._model(Xr, parent)) / (n + k)
                 child, parent = parent, self._parent[parent]
             pred[rows] = p
         return np.clip(pred, *self.bounds_)
