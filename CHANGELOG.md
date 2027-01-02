@@ -39,6 +39,11 @@ First release.
   keys with a `log2` lookup table in RS-Hash, division-free angle factors in
   FastABOD, vectorized binary-search rank lookup in RBDA, and avoiding
   brute-force OpenMP overhead on small inputs.
+- `MixtureDiscriminantAnalysis` avoids repeated Cholesky solves and SciPy
+  `logsumexp` overhead by whitening samples once per EM iteration with
+  `solve_triangular`, using a NumPy log-sum-exp helper, grouping classes into
+  contiguous slices with a stable sort, and caching log weights/priors and
+  whitened subclass means.
 
 ### Fixed
 
