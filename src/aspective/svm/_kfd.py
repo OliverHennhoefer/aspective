@@ -3,6 +3,7 @@
 from numbers import Integral, Real
 
 import numpy as np
+from scipy.linalg import LinAlgError, cho_factor, cho_solve, eigh
 from scipy.special import expit
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.metrics.pairwise import rbf_kernel
@@ -14,26 +15,39 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 
 def _scatter(K, y01):
     """Between-class direction M1 - M0 and within-class scatter N of the kernel expansion."""
-    n = K.shape[0]
-    N = np.zeros((n, n))
-    means = []
-    for c in (0, 1):
-        Kc = K[:, y01 == c]
-        nc = Kc.shape[1]
-        m = Kc.mean(axis=1)
-        means.append(m)
-        N += Kc @ Kc.T - nc * np.outer(m, m)
-    return means[1] - means[0], N
+    m0_mask = y01 == 0
+    m1_mask = ~m0_mask
+    B = K.copy()
+    m0 = B[:, m0_mask].mean(axis=1)
+    m1 = B[:, m1_mask].mean(axis=1)
+    B[:, m0_mask] -= m0[:, None]
+    B[:, m1_mask] -= m1[:, None]
+    # Centered B @ B.T avoids cancellation from Kc @ Kc.T - nc * m m^T.
+    return m1 - m0, B @ B.T
 
 
 def _directions(K, y01, ratios):
-    """Expansion coefficients for each regularization mu = ratio * mean(diag(N))."""
+    """Expansion coefficients (n, len(ratios)) for mu = ratio * mean(diag(N))."""
     d, N = _scatter(K, y01)
-    vals, vecs = np.linalg.eigh(N)
+    n = len(d)
+    base_diag = N.diagonal().copy()
+    scale = max(float(base_diag.mean()), 1e-300)
+    if len(ratios) <= 8 and np.all(np.isfinite(ratios) & (ratios > 0)):
+        A = np.empty((n, len(ratios)))
+        M = np.empty_like(N)
+        try:
+            for ri, r in enumerate(ratios):
+                np.copyto(M, N)
+                M.flat[:: n + 1] = base_diag + r * scale
+                cf = cho_factor(M, lower=True, overwrite_a=True, check_finite=False)
+                A[:, ri] = cho_solve(cf, d, check_finite=False)
+            return A
+        except LinAlgError:
+            pass
+    vals, vecs = eigh(N, driver="evd", overwrite_a=True, check_finite=False)
     vals = np.maximum(vals, 0.0)
-    scale = max(float(np.mean(np.diag(N))), 1e-300)
     proj = vecs.T @ d
-    return [vecs @ (proj / (vals + r * scale)) for r in ratios]
+    return vecs @ (proj[:, None] / (vals[:, None] + ratios[None, :] * scale))
 
 
 def _threshold(g, y01):
@@ -157,12 +171,16 @@ class KernelFisherDiscriminant(ClassifierMixin, BaseEstimator):
                 X, y01
             ):
                 Ktr, Kte = K[np.ix_(train, train)], K[np.ix_(test, train)]
-                for r, a in enumerate(_directions(Ktr, y01[train], ratios)):
-                    slope, icpt = _threshold(Ktr @ a, y01[train])
-                    correct[r] += np.sum(((Kte @ a) * slope + icpt > 0) == (y01[test] == 1))
+                ytr, yte_is1 = y01[train], y01[test] == 1
+                A = _directions(Ktr, ytr, ratios)
+                Gtr = Ktr @ A
+                Gte = Kte @ A
+                for r in range(len(ratios)):
+                    slope, icpt = _threshold(Gtr[:, r], ytr)
+                    correct[r] += np.sum((Gte[:, r] * slope + icpt > 0) == yte_is1)
         best = int(np.argmax(correct))
         self.mu_ = float(ratios[best])
-        self.dual_coef_ = _directions(K, y01, [self.mu_])[0]
+        self.dual_coef_ = _directions(K, y01, np.array([self.mu_]))[:, 0]
         self._slope, self._intercept = _threshold(K @ self.dual_coef_, y01)
         self._X = X
         return self

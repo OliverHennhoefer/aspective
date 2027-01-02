@@ -3,6 +3,7 @@
 from numbers import Integral, Real
 
 import numpy as np
+from scipy.linalg import cho_factor, cho_solve, eigh
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.metrics.pairwise import rbf_kernel
 from sklearn.utils._param_validation import Interval, StrOptions
@@ -102,7 +103,8 @@ class WeightedLSSVR(RegressorMixin, BaseEstimator):
         X, y = validate_data(self, X, y, y_numeric=True, dtype=np.float64)
         n = len(X)
         self._y_mean = y.mean()
-        self._y_scale = y.std() if y.std() > 0 else 1.0
+        y_std = y.std()
+        self._y_scale = y_std if y_std > 0 else 1.0
         t = (y - self._y_mean) / self._y_scale
         if self.gamma == "scale":
             var = X.var()
@@ -110,32 +112,36 @@ class WeightedLSSVR(RegressorMixin, BaseEstimator):
         else:
             self._gamma = float(self.gamma)
         K = rbf_kernel(X, gamma=self._gamma)
-        lam, Q = np.linalg.eigh(K)
+        lam, Q = eigh(K, driver="evd", check_finite=False)
         lam = np.maximum(lam, 0.0)
-        Qt1, Qtt, Q2 = Q.sum(axis=0), Q.T @ t, Q**2
-        best = None
-        for C in _grid(self.Cs, -2, 3):
-            d = 1.0 / (lam + 1.0 / C)
-            a1 = Q @ (d * Qt1)
-            s = Qt1 @ (d * Qt1)
-            b = (Qt1 @ (d * Qtt)) / s
-            alpha = Q @ (d * Qtt) - a1 * b
-            diag = Q2 @ d - a1**2 / s
-            press = float(np.mean((alpha / diag) ** 2))
-            if best is None or press < best[0]:
-                best = (press, C, alpha)
-        _, C, alpha = best
+        Qt1, Qtt, Q2 = Q.sum(axis=0), Q.T @ t, np.square(Q)
+        Cs = _grid(self.Cs, -2, 3)
+        D = 1.0 / (lam[:, None] + 1.0 / Cs[None, :])
+        D_Qt1 = D * Qt1[:, None]
+        D_Qtt = D * Qtt[:, None]
+        A1 = Q @ D_Qt1
+        AT = Q @ D_Qtt
+        s_all = Qt1 @ D_Qt1
+        b_all = (Qt1 @ D_Qtt) / s_all
+        alpha_all = AT - A1 * b_all[None, :]
+        diag_all = Q2 @ D - A1**2 / s_all[None, :]
+        press_all = np.mean((alpha_all / diag_all) ** 2, axis=0)
+        best_i = int(np.argmin(press_all))
+        C = float(Cs[best_i])
+        alpha, b = alpha_all[:, best_i], float(b_all[best_i])
         e = alpha / C
         mad = np.median(np.abs(e - np.median(e)))
         scale = 1.483 * mad
         v = _hampel(e / scale, self.c1, self.c2) if scale > 0 else np.ones(n)
-        A = np.empty((n + 1, n + 1))
-        A[0, 0] = 0.0
-        A[0, 1:] = A[1:, 0] = 1.0
-        A[1:, 1:] = K + np.diag(1.0 / (C * v))
-        sol = np.linalg.solve(A, np.concatenate([[0.0], t]))
+        if np.any(v < 1.0):
+            # In-place Cholesky with Schur complement for the unpenalized bias.
+            K.flat[:: n + 1] += 1.0 / (C * v)
+            cf = cho_factor(K, lower=True, overwrite_a=True, check_finite=False)
+            m1t = cho_solve(cf, np.column_stack([np.ones(n), t]), check_finite=False)
+            b = float(m1t[:, 1].sum() / m1t[:, 0].sum())
+            alpha = m1t[:, 1] - b * m1t[:, 0]
         self.C_, self.weights_ = C, v
-        self.intercept_, self.dual_coef_ = float(sol[0]), sol[1:]
+        self.intercept_, self.dual_coef_ = b, alpha
         self._X = X
         return self
 

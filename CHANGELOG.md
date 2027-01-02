@@ -32,6 +32,11 @@ First release.
 
 ### Changed
 
+- `KernelFisherDiscriminant`, `LSSVC`, and `WeightedLSSVR` reduce linear
+  algebra overhead via centered scatter with Cholesky solves (and `eigh`
+  fallback) in KFD, single-column binary solves and `eigh(..., driver="evd")`
+  in LS-SVM, and vectorized `Cs` evaluation plus a Cholesky Schur-complement
+  reweighting step in Weighted LS-SVM.
 - Anomaly detectors (`ExtendedIsolationForestDetector`, `FastABODDetector`,
   `LeSiNNDetector`, `RBDADetector`, `RSHashDetector`, and
   `KNNDistanceDetector`) reduce overhead with pre-allocated tree arrays and
@@ -47,6 +52,12 @@ First release.
 
 ### Fixed
 
+- `LSSVC` now accepts positive integer `gamma` values and rejects
+  non-positive values (`Interval(Real, 0, None, closed="neither")`), matching
+  the other kernel estimators.
+- `RelevanceVectorRegressor` checks `abs(col[active])` in its collinearity
+  guard so negated duplicate features (e.g. `-x` alongside `x` for
+  `kernel="linear"`) are skipped.
 - `RBDADetector` clipped `self._sorted` to `max(max_rank, n_neighbors)` instead
   of `max_rank`, so ranks could exceed `max_rank + 1` when
   `max_rank < n_neighbors`. It now keeps at most `max_rank` distances (behavior
