@@ -1,8 +1,9 @@
 """Least-squares support vector machines (Suykens & Vandewalle, Neural Processing Letters 1999)."""
 
-from numbers import Integral
+from numbers import Integral, Real
 
 import numpy as np
+from scipy.linalg import eigh
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.metrics.pairwise import rbf_kernel
 from sklearn.utils._param_validation import Interval, StrOptions
@@ -82,7 +83,7 @@ class LSSVC(ClassifierMixin, BaseEstimator):
     """
 
     _parameter_constraints = {
-        "gamma": [StrOptions({"scale"}), float],
+        "gamma": [StrOptions({"scale"}), Interval(Real, 0, None, closed="neither")],
         "Cs": [Interval(Integral, 1, None, closed="left"), "array-like"],
     }
 
@@ -101,30 +102,39 @@ class LSSVC(ClassifierMixin, BaseEstimator):
             self._gamma = 1.0 / (X.shape[1] * var) if var > 0 else 1.0
         else:
             self._gamma = float(self.gamma)
-        Y = -np.ones((n, max(m, 2)))
-        Y[np.arange(n), y_idx] = 1.0
-        if m == 1:
-            Y = Y[:, :1]
-        lam, Q = np.linalg.eigh(rbf_kernel(X, gamma=self._gamma))
+        # For binary classification the two one-vs-rest columns are negatives of each other.
+        if m == 2:
+            Y_solve = np.where(y_idx == 1, 1.0, -1.0)[:, None]
+        else:
+            Y_solve = -np.ones((n, m))
+            Y_solve[np.arange(n), y_idx] = 1.0
+        K = rbf_kernel(X, gamma=self._gamma)
+        lam, Q = eigh(K, driver="evd", overwrite_a=True, check_finite=False)
         lam = np.maximum(lam, 0.0)
-        Qt1, QtY, Q2 = Q.sum(axis=0), Q.T @ Y, Q**2
+        Qt1, QtY, Q2 = Q.sum(axis=0), Q.T @ Y_solve, np.square(Q)
         best = None
         errors = []
         for C in _grid(self.Cs, -2, 3):
             d = 1.0 / (lam + 1.0 / C)
-            a1 = Q @ (d * Qt1)  # A^-1 1
+            d_qt1 = d * Qt1
+            a1 = Q @ d_qt1  # A^-1 1
             aY = Q @ (d[:, None] * QtY)  # A^-1 Y
-            s = Qt1 @ (d * Qt1)
-            b = (Qt1 @ (d[:, None] * QtY)) / s
+            s = Qt1 @ d_qt1
+            b = (d_qt1 @ QtY) / s
             alpha = aY - a1[:, None] * b
             diag = Q2 @ d - a1**2 / s
-            loo = Y - alpha / diag[:, None]
-            wrong = np.mean(self._decide(loo) != y_idx)
-            sq = np.mean((Y - loo) ** 2)
+            loo = Y_solve - alpha / diag[:, None]
+            pred = (loo[:, 0] > 0).astype(int) if m == 2 else self._decide(loo)
+            wrong = np.mean(pred != y_idx)
+            sq = np.mean((Y_solve - loo) ** 2)
             errors.append(wrong)
             if best is None or (wrong, sq) < best[0]:
                 best = ((wrong, sq), C, alpha, b)
-        _, self.C_, self.dual_coef_, self.intercept_ = best
+        _, self.C_, alpha, b = best
+        if m == 2:
+            alpha = np.column_stack([-alpha[:, 0], alpha[:, 0]])
+            b = np.array([-b[0], b[0]])
+        self.dual_coef_, self.intercept_ = alpha, b
         self.loo_errors_ = np.array(errors)
         self._X = X
         return self

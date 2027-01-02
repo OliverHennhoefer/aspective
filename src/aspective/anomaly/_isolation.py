@@ -23,60 +23,75 @@ class ObliqueIsolationTree:
     """
 
     def __init__(self, X, choose_split, height_limit, rng):
-        normals, offsets, left, right, sizes, depths = [], [], [], [], [], []
+        # A binary tree where every split produces two non-empty children has at most 2*n - 1 nodes.
+        max_nodes = 2 * len(X) - 1
+        d = X.shape[1]
+        normals = np.zeros((max_nodes, d))
+        offsets = np.zeros(max_nodes)
+        left = np.full(max_nodes, -1, dtype=np.intp)
+        right = np.full(max_nodes, -1, dtype=np.intp)
+        depths = np.zeros(max_nodes, dtype=float)
+        sizes = np.zeros(max_nodes)
+        sizes[0] = len(X)
+        n_nodes = 1
 
-        def new_node(size, depth):
-            normals.append(None)
-            offsets.append(0.0)
-            left.append(-1)
-            right.append(-1)
-            sizes.append(size)
-            depths.append(depth)
-            return len(sizes) - 1
-
-        stack = [(np.arange(len(X)), new_node(len(X), 0))]
+        stack = [(np.arange(len(X)), 0)]
         while stack:
             rows, node = stack.pop()
             depth = depths[node]
             if depth >= height_limit or len(rows) <= 1:
                 continue
-            split = choose_split(X[rows], rng)
+            Xn = X[rows]
+            split = choose_split(Xn, rng)
             if split is None:
                 continue
             normal, offset = split
-            proj = X[rows] @ normal
-            go_left = proj <= offset
+            go_left = Xn @ normal <= offset
             if go_left.all() or not go_left.any():
                 continue
-            normals[node], offsets[node] = normal, offset
-            lnode = new_node(int(go_left.sum()), depth + 1)
-            rnode = new_node(int((~go_left).sum()), depth + 1)
+            normals[node] = normal
+            offsets[node] = offset
+            lnode, rnode = n_nodes, n_nodes + 1
+            n_nodes += 2
             left[node], right[node] = lnode, rnode
-            stack.append((rows[go_left], lnode))
-            stack.append((rows[~go_left], rnode))
+            depths[lnode] = depths[rnode] = depth + 1
+            lrows, rrows = rows[go_left], rows[~go_left]
+            sizes[lnode], sizes[rnode] = len(lrows), len(rrows)
+            stack.append((lrows, lnode))
+            stack.append((rrows, rnode))
 
-        d = X.shape[1]
-        self.normal = np.array([np.zeros(d) if v is None else v for v in normals])
-        self.offset = np.array(offsets)
-        self.left = np.array(left)
-        self.right = np.array(right)
-        self.depth = np.array(depths, dtype=float)
-        self.leaf_correction = average_path_length(np.array(sizes))
+        self.normal = normals[:n_nodes]
+        self.offset = offsets[:n_nodes]
+        self.left = left[:n_nodes]
+        self.right = right[:n_nodes]
+        self.depth = depths[:n_nodes]
+        self.leaf_correction = average_path_length(sizes[:n_nodes])
 
     def path_length(self, X):
-        node = np.zeros(len(X), dtype=np.intp)
-        length = np.full(len(X), np.nan)
-        active = np.ones(len(X), dtype=bool)
-        while active.any():
-            idx = np.flatnonzero(active)
-            cur = node[idx]
-            leaf = self.left[cur] == -1
-            if leaf.any():
-                length[idx[leaf]] = self.depth[cur[leaf]] + self.leaf_correction[cur[leaf]]
-                active[idx[leaf]] = False
-            idx, cur = idx[~leaf], cur[~leaf]
-            if not len(idx):
-                break
-            proj = np.einsum("ij,ij->i", X[idx], self.normal[cur])
-            node[idx] = np.where(proj <= self.offset[cur], self.left[cur], self.right[cur])
+        length = np.empty(len(X), dtype=float)
+        left, right, offset = self.left.tolist(), self.right.tolist(), self.offset.tolist()
+        leaf_depth = (self.depth + self.leaf_correction).tolist()
+        normals = list(self.normal)
+        if left[0] == -1:
+            length.fill(leaf_depth[0])
+            return length
+        # Split the root directly to avoid copying X before the first projection.
+        go_left = X @ normals[0] <= offset[0]
+        stack = [(left[0], np.flatnonzero(go_left)), (right[0], np.flatnonzero(~go_left))]
+        while stack:
+            node, rows = stack.pop()
+            if not len(rows):
+                continue
+            ln = left[node]
+            if ln == -1:
+                length[rows] = leaf_depth[node]
+                continue
+            go_left = X[rows] @ normals[node] <= offset[node]
+            if go_left.all():
+                stack.append((ln, rows))
+            elif not go_left.any():
+                stack.append((right[node], rows))
+            else:
+                stack.append((ln, rows[go_left]))
+                stack.append((right[node], rows[~go_left]))
         return length

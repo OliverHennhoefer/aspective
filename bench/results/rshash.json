@@ -1,6 +1,6 @@
 {
  "name": "rshash",
- "fingerprint": "3f617358c9d2a2d3",
+ "fingerprint": "e685c1ca079cbf4f",
  "quick": false,
  "suite": "adbench-classical",
  "metric": "roc_auc",

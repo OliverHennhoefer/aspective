@@ -20,6 +20,11 @@ def _check_positive_int(value, name):
         raise ValueError(f"{name} must be a positive integer.")
 
 
+def _nn_algorithm(X):
+    # kd_tree beats brute at low d and avoids sklearn's brute OpenMP spin overhead on small n.
+    return "brute" if X.shape[1] >= 8 and len(X) >= 4000 else "auto"
+
+
 class _NeighborDetector(BaseDetector):
     def _fit_neighbors(self, X, k):
         """k nearest neighbours of every training point, itself excluded."""
@@ -27,7 +32,7 @@ class _NeighborDetector(BaseDetector):
             raise ValueError(f"{type(self).__name__} needs at least 2 samples.")
         k = min(k, len(X) - 1)
         self._X = X
-        self._nn = NearestNeighbors().fit(X)
+        self._nn = NearestNeighbors(algorithm=_nn_algorithm(X)).fit(X)
         dist, idx = self._nn.kneighbors(X, n_neighbors=k + 1)
         own = idx == np.arange(len(X))[:, None]
         # Drop the point itself, or one of its exact duplicates, which is equivalent.
@@ -111,29 +116,30 @@ class RBDADetector(_NeighborDetector):
         self._set_n_classes(y)
         m = max(self.max_rank, self.n_neighbors)
         dist, idx, m = self._fit_neighbors(X, m)
-        self._sorted = dist  # each training point's distances to its m nearest, ascending
         self.n_neighbors_ = k = min(self.n_neighbors, m)
-        # Rank of training point i in the list of its neighbour p: position of i in p's list.
-        n = len(X)
-        ranks = np.empty((n, k))
-        for j in range(k):
-            p = idx[:, j]
-            d_ip = dist[:, j]
-            ranks[:, j] = self._rank(p, d_ip)
-        self.decision_scores_ = ranks.mean(axis=1)
+        # Keep only the top max_rank distances so ranks beyond max_rank clip to max_rank + 1.
+        self._sorted = dist[:, : min(self.max_rank, m)]
+        self.decision_scores_ = self._rank(idx[:, :k], dist[:, :k]).mean(axis=1)
         self._process_decision_scores()
         return self
 
     def _rank(self, p, d):
-        # 1 + number of p's neighbours strictly closer than d (ties count once).
-        lists = self._sorted[p]
-        return 1 + np.sum(lists < d[:, None] - 1e-12, axis=1)
+        # 1 + number of p's neighbours strictly closer than d (ties count once), via binary search.
+        m = self._sorted.shape[1]
+        p_flat = np.ravel(p)
+        t = np.ravel(d) - _TINY
+        lo = np.zeros(len(p_flat), dtype=np.intp)
+        hi = np.full(len(p_flat), m, dtype=np.intp)
+        for _ in range(m.bit_length()):
+            mid = (lo + hi) >> 1
+            active = lo < hi
+            less = active & (self._sorted[p_flat, np.minimum(mid, m - 1)] < t)
+            lo = np.where(less, mid + 1, lo)
+            hi = np.where(active & ~less, mid, hi)
+        return (1 + lo).reshape(np.shape(p))
 
     def decision_function(self, X):
         check_is_fitted(self, "_sorted")
         X = self._validate(X, reset=False)
         dist, idx = self._nn.kneighbors(X, n_neighbors=self.n_neighbors_)
-        ranks = np.column_stack(
-            [self._rank(idx[:, j], dist[:, j]) for j in range(self.n_neighbors_)]
-        )
-        return ranks.mean(axis=1)
+        return self._rank(idx, dist).mean(axis=1)

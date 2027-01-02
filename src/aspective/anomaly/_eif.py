@@ -113,9 +113,10 @@ class ExtendedIsolationForestDetector(BaseDetector):
 
         def choose_split(Xn, rng):
             lo, hi = Xn.min(axis=0), Xn.max(axis=0)
-            if np.all(hi <= lo):
+            if (hi <= lo).all():
                 return None
             normal = rng.normal(size=d)
+            # Keep rng.choice even when level == d - 1 so RandomState stays unchanged.
             zero = rng.choice(d, d - level - 1, replace=False)
             normal[zero] = 0.0
             point = rng.uniform(lo, hi)
@@ -133,5 +134,8 @@ class ExtendedIsolationForestDetector(BaseDetector):
     def decision_function(self, X):
         check_is_fitted(self, "estimators_")
         X = validate_data(self, X, reset=False, dtype=np.float64)
-        depth = np.mean([tree.path_length(X) for tree in self.estimators_], axis=0)
+        depth = np.zeros(len(X))
+        for tree in self.estimators_:
+            depth += tree.path_length(X)
+        depth /= len(self.estimators_)
         return 2.0 ** (-depth / self._c)

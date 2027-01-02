@@ -1,6 +1,6 @@
 {
  "name": "lssvm",
- "fingerprint": "4ee9abf394844177",
+ "fingerprint": "c57732a7202110d6",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
