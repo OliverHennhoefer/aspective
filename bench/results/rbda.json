@@ -1,6 +1,6 @@
 {
  "name": "rbda",
- "fingerprint": "9bf457da78f27f81",
+ "fingerprint": "bede705c2cba7830",
  "quick": false,
  "suite": "adbench-classical",
  "metric": "roc_auc",

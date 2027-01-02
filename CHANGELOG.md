@@ -32,6 +32,13 @@ First release.
 
 ### Changed
 
+- Anomaly detectors (`ExtendedIsolationForestDetector`, `FastABODDetector`,
+  `LeSiNNDetector`, `RBDADetector`, `RSHashDetector`, and
+  `KNNDistanceDetector`) reduce overhead with pre-allocated tree arrays and
+  DFS `path_length`, batched `cdist` scoring in LeSiNN, packed integer cell
+  keys with a `log2` lookup table in RS-Hash, division-free angle factors in
+  FastABOD, vectorized binary-search rank lookup in RBDA, and avoiding
+  brute-force OpenMP overhead on small inputs.
 - `MixtureDiscriminantAnalysis` avoids repeated Cholesky solves and SciPy
   `logsumexp` overhead by whitening samples once per EM iteration with
   `solve_triangular`, using a NumPy log-sum-exp helper, grouping classes into
@@ -40,6 +47,10 @@ First release.
 
 ### Fixed
 
+- `RBDADetector` clipped `self._sorted` to `max(max_rank, n_neighbors)` instead
+  of `max_rank`, so ranks could exceed `max_rank + 1` when
+  `max_rank < n_neighbors`. It now keeps at most `max_rank` distances (behavior
+  with the default `max_rank >= n_neighbors` is unchanged).
 - `PNNClassifier` and `GRNNRegressor` set the unit of their kernel-width
   grid from distances with rounding noise, so a sample could count as its
   own nearest neighbour and the chosen width depended on the BLAS. The

@@ -1,6 +1,6 @@
 {
  "name": "extended-iforest",
- "fingerprint": "ecd3a122133e3093",
+ "fingerprint": "02ce99903593da5f",
  "quick": false,
  "suite": "adbench-classical",
  "metric": "roc_auc",
