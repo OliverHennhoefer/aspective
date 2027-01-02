@@ -32,6 +32,9 @@ First release.
 
 ### Changed
 
+- `LoessRegressor` replaces `PolynomialFeatures` and `einsum` Gram assembly
+  with contiguous broadcast feature construction and block-intercept matrix
+  multiplies while keeping `NearestNeighbors` for exact tie-breaking.
 - `ArrayTree.apply` traverses nodes actively instead of projecting all rows
   against all hyperplanes, `StackedTreesRegressor` reuses full trees with
   nested cost-complexity pruning and `ccp_pruning_path`, and
@@ -59,6 +62,15 @@ First release.
 
 ### Fixed
 
+- `FuzzyKNNClassifier.predict_proba` scales non-exact neighbour rows by each
+  row's minimum distance before raising to `2 / (m - 1)`, preventing
+  overflow/underflow (`NaN`) when `m` is close to `1` or distances are very
+  large.
+- `AdaptiveKNNClassifier.predict_proba` searches all training samples with
+  chunked `cdist` instead of truncating to the `max(10 * k, 50)` Euclidean
+  neighbours, matching Wang, Neskovic & Cooper (2007). Its benchmark was
+  rerun (`passed: true`, verdict `non-inferior` to `k-NN (k=5)` across 68
+  datasets).
 - `LSSVC` now accepts positive integer `gamma` values and rejects
   non-positive values (`Interval(Real, 0, None, closed="neither")`), matching
   the other kernel estimators.

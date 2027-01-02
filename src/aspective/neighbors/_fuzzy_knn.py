@@ -109,11 +109,15 @@ class FuzzyKNNClassifier(ClassifierMixin, BaseEstimator):
         k = min(self.n_neighbors, len(self._X))
         dist, idx = self._nn.kneighbors(X, n_neighbors=k)
         exact = dist < 1e-100
-        with np.errstate(divide="ignore"):
-            weights = dist ** (-2.0 / (self.m - 1))
         # A point that coincides with training samples takes their memberships.
         hit = exact.any(axis=1)
-        weights[hit] = exact[hit].astype(float)
+        weights = np.empty_like(dist)
+        if hit.any():
+            weights[hit] = exact[hit]
+        if (~hit).any():
+            d = dist[~hit]
+            # Scale each row by its nearest distance to avoid overflow/underflow as m -> 1+.
+            weights[~hit] = (d.min(axis=1, keepdims=True) / d) ** (2.0 / (self.m - 1))
         weights /= weights.sum(axis=1, keepdims=True)
         return np.einsum("nk,nkc->nc", weights, self.memberships_[idx])
 

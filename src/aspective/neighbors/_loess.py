@@ -5,7 +5,6 @@ from numbers import Integral, Real
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.neighbors import NearestNeighbors
-from sklearn.preprocessing import PolynomialFeatures
 from sklearn.utils._param_validation import Interval
 from sklearn.utils.validation import check_is_fitted, validate_data
 
@@ -96,11 +95,6 @@ class LoessRegressor(RegressorMixin, BaseEstimator):
         self.min_neighbors = min_neighbors
         self.ridge = ridge
 
-    def _design(self, Z):
-        if self.degree == 1:
-            return np.column_stack([np.ones(len(Z)), Z])
-        return self._poly.transform(Z)
-
     def fit(self, X, y):
         self._validate_params()
         X, y = validate_data(self, X, y, y_numeric=True, dtype=np.float64)
@@ -109,25 +103,38 @@ class LoessRegressor(RegressorMixin, BaseEstimator):
         sd = X.std(axis=0)
         self._sd = np.where(sd > 0, sd, 1.0)
         Z = (X - self._mean) / self._sd
-        if self.degree == 2:
-            self._poly = PolynomialFeatures(2).fit(Z)
-        n_coef = self._design(Z[:1]).shape[1]
-        floor = 2 * n_coef if self.min_neighbors is None else self.min_neighbors
+        self._n_coef = 1 + p if self.degree == 1 else (p + 1) * (p + 2) // 2
+        floor = 2 * self._n_coef if self.min_neighbors is None else self.min_neighbors
         self.n_neighbors_ = int(min(n, max(np.ceil(self.span * n), floor)))
         self._nn = NearestNeighbors(n_neighbors=self.n_neighbors_).fit(Z)
         self._Z, self._y = Z, y
         return self
 
+    def _features(self, local):
+        if self.degree == 1:
+            return local
+        b, k, p = local.shape
+        feats = np.empty((b, k, self._n_coef - 1))
+        feats[:, :, :p] = local
+        pos = p
+        # Contiguous broadcast slices avoid fancy-indexing gather overhead.
+        for i in range(p):
+            m = p - i
+            feats[:, :, pos : pos + m] = local[:, :, i : i + 1] * local[:, :, i:]
+            pos += m
+        return feats
+
     def predict(self, X):
         check_is_fitted(self)
         X = validate_data(self, X, reset=False, dtype=np.float64)
         Z = (X - self._mean) / self._sd
-        k = self.n_neighbors_
+        k, n_coef = self.n_neighbors_, self._n_coef
         out = np.empty(len(Z))
-        n_coef = self._design(Z[:1]).shape[1]
-        batch = max(1, int(4e6 // (k * n_coef)))
+        batch = max(1, min(int(4e6 // (k * n_coef)), int(4e6 // n_coef**2)))
+        diag = np.arange(n_coef)
         for s in range(0, len(Z), batch):
             q = Z[s : s + batch]
+            b = len(q)
             dist, idx = self._nn.kneighbors(q)
             d_max = dist[:, -1:]
             d_max = np.where(d_max > 0, d_max * (1 + 1e-12), 1.0)
@@ -135,11 +142,19 @@ class LoessRegressor(RegressorMixin, BaseEstimator):
             w = np.maximum(w, 1e-12)  # the farthest neighbour keeps a sliver of weight
             # Centre each neighbourhood on its query point: the prediction is the intercept.
             local = self._Z[idx] - q[:, None, :]
-            design = self._design(local.reshape(-1, local.shape[2])).reshape(len(q), k, n_coef)
-            wd = design * w[..., None]
-            gram = np.einsum("bki,bkj->bij", wd, design)
-            rhs = np.einsum("bki,bk->bi", wd, self._y[idx])
-            scale = np.trace(gram, axis1=1, axis2=2)[:, None, None] / n_coef
-            gram = gram + self.ridge * scale * np.eye(n_coef)
+            y_idx = self._y[idx]
+            feats = self._features(local)
+            wf = feats * w[..., None]
+            gram = np.empty((b, n_coef, n_coef))
+            gram[:, 0, 0] = w.sum(axis=1)
+            sw = wf.sum(axis=1)
+            gram[:, 0, 1:] = sw
+            gram[:, 1:, 0] = sw
+            gram[:, 1:, 1:] = wf.swapaxes(1, 2) @ feats
+            rhs = np.empty((b, n_coef))
+            rhs[:, 0] = (w * y_idx).sum(axis=1)
+            rhs[:, 1:] = (wf.swapaxes(1, 2) @ y_idx[..., None])[..., 0]
+            scale = gram.diagonal(axis1=1, axis2=2).mean(axis=1, keepdims=True)
+            gram[:, diag, diag] += self.ridge * scale
             out[s : s + batch] = np.linalg.solve(gram, rhs[..., None])[:, 0, 0]
         return out

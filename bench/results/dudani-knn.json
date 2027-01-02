@@ -1,6 +1,6 @@
 {
  "name": "dudani-knn",
- "fingerprint": "41ab0c1aae8b0c94",
+ "fingerprint": "232543b11aebd94a",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

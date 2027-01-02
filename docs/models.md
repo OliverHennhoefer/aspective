@@ -66,7 +66,7 @@ and the committed benchmark results; do not edit by hand.
 | `LocalMeanKNNClassifier` | classification | Mitani & Hamamoto, Pattern Recognition Letters 2006 | k-NN | superior vs k-NN (k=5) (median accuracy +0.004, 68 datasets) |
 | `PseudoNNClassifier` | classification | Zeng, Yang & Zhao, Expert Systems with Applications 2009 | k-NN | superior vs k-NN (k=5) (median accuracy +0.005, 68 datasets) |
 | `DistanceWeightedKNNClassifier` | classification | Dudani, IEEE TSMC 1976 | k-NN | non-inferior vs k-NN (k=5) (median accuracy -0.001, 68 datasets) |
-| `AdaptiveKNNClassifier` | classification | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.003, 68 datasets) |
+| `AdaptiveKNNClassifier` | classification | Wang, Neskovic & Cooper, Pattern Recognition Letters 2007 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |
 | `OptimallyWeightedNNClassifier` | classification | Samworth, Annals of Statistics 2012 | k-NN | superior vs k-NN (k=5) (median accuracy +0.001, 68 datasets) |
 | `KNCNClassifier` | classification | Sánchez, Pla & Ferri, Pattern Recognition Letters 1997 | k-NN | superior vs k-NN (k=5) (median accuracy +0.007, 68 datasets) |
 | `HubnessFuzzyKNNClassifier` | classification | Tomašev, Radovanović, Mladenić & Ivanović, IJMLC 2014 | k-NN | non-inferior vs k-NN (k=5) (median accuracy +0.000, 68 datasets) |

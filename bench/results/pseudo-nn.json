@@ -1,6 +1,6 @@
 {
  "name": "pseudo-nn",
- "fingerprint": "98b86beb7d3ef084",
+ "fingerprint": "0ff37cf6b48ee741",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",

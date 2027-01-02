@@ -1,6 +1,6 @@
 {
  "name": "fuzzy-knn",
- "fingerprint": "df53ed67273645cd",
+ "fingerprint": "22c7014cfe43d1a2",
  "quick": false,
  "suite": "pmlb-classification",
  "metric": "accuracy",
