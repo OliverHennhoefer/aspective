@@ -1,6 +1,6 @@
 {
  "name": "stacked-trees",
- "fingerprint": "b1edf3c2862de2d4",
+ "fingerprint": "05827aa4eaa2bafe",
  "quick": false,
  "suite": "pmlb-ctr23-regression",
  "metric": "r2",

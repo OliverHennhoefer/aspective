@@ -35,6 +35,30 @@ First release.
 - `LoessRegressor` replaces `PolynomialFeatures` and `einsum` Gram assembly
   with contiguous broadcast feature construction and block-intercept matrix
   multiplies while keeping `NearestNeighbors` for exact tie-breaking.
+- `ArrayTree.apply` traverses nodes actively instead of projecting all rows
+  against all hyperplanes, `StackedTreesRegressor` reuses full trees with
+  nested cost-complexity pruning and `ccp_pruning_path`, and
+  `M5ModelTreeRegressor` aggregates disjoint child SSEs instead of copying
+  residuals, computes feature standard deviations once per node, skips
+  internal linear fits when pruning and smoothing are off, and caches leaf
+  slices during prediction.
+- `KernelFisherDiscriminant`, `LSSVC`, and `WeightedLSSVR` reduce linear
+  algebra overhead via centered scatter with Cholesky solves (and `eigh`
+  fallback) in KFD, single-column binary solves and `eigh(..., driver="evd")`
+  in LS-SVM, and vectorized `Cs` evaluation plus a Cholesky Schur-complement
+  reweighting step in Weighted LS-SVM.
+- Anomaly detectors (`ExtendedIsolationForestDetector`, `FastABODDetector`,
+  `LeSiNNDetector`, `RBDADetector`, `RSHashDetector`, and
+  `KNNDistanceDetector`) reduce overhead with pre-allocated tree arrays and
+  DFS `path_length`, batched `cdist` scoring in LeSiNN, packed integer cell
+  keys with a `log2` lookup table in RS-Hash, division-free angle factors in
+  FastABOD, vectorized binary-search rank lookup in RBDA, and avoiding
+  brute-force OpenMP overhead on small inputs.
+- `MixtureDiscriminantAnalysis` avoids repeated Cholesky solves and SciPy
+  `logsumexp` overhead by whitening samples once per EM iteration with
+  `solve_triangular`, using a NumPy log-sum-exp helper, grouping classes into
+  contiguous slices with a stable sort, and caching log weights/priors and
+  whitened subclass means.
 
 ### Fixed
 
@@ -47,6 +71,16 @@ First release.
   neighbours, matching Wang, Neskovic & Cooper (2007). Its benchmark was
   rerun (`passed: true`, verdict `non-inferior` to `k-NN (k=5)` across 68
   datasets).
+- `LSSVC` now accepts positive integer `gamma` values and rejects
+  non-positive values (`Interval(Real, 0, None, closed="neither")`), matching
+  the other kernel estimators.
+- `RelevanceVectorRegressor` checks `abs(col[active])` in its collinearity
+  guard so negated duplicate features (e.g. `-x` alongside `x` for
+  `kernel="linear"`) are skipped.
+- `RBDADetector` clipped `self._sorted` to `max(max_rank, n_neighbors)` instead
+  of `max_rank`, so ranks could exceed `max_rank + 1` when
+  `max_rank < n_neighbors`. It now keeps at most `max_rank` distances (behavior
+  with the default `max_rank >= n_neighbors` is unchanged).
 - `PNNClassifier` and `GRNNRegressor` set the unit of their kernel-width
   grid from distances with rounding noise, so a sample could count as its
   own nearest neighbour and the chosen width depended on the BLAS. The

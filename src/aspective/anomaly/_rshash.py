@@ -84,21 +84,27 @@ class RSHashDetector(BaseDetector):
 
     def _cell_keys(self, X, comp):
         dims, shift, width = comp["dims"], comp["shift"], comp["width"]
-        grid = np.floor((X[:, dims] + shift) / width).astype(np.int64)
-        return grid
+        return np.floor((X[:, dims] + shift) / width)
 
-    def _component_scores(self, X, comp, exclude=None):
-        cells = self._cell_keys(X, comp)
+    def _component_scores(self, X, comp, exclude=None, codes=None):
         keys, counts = comp["keys"], comp["counts"]
-        # Look up each row's cell among the sampled cells via a structured view.
-        view = np.ascontiguousarray(cells).view([("", cells.dtype)] * cells.shape[1]).ravel()
-        pos = np.searchsorted(keys, view)
-        pos_clipped = np.minimum(pos, len(keys) - 1)
-        found = keys[pos_clipped] == view
-        c = np.where(found, counts[pos_clipped], 0).astype(float)
+        c = np.zeros(len(X), dtype=np.int64)
+        if codes is not None:
+            view, mask = codes, slice(None)
+        elif "radix" in comp:
+            grid = self._cell_keys(X, comp)
+            mask = ((grid >= 0) & (grid < comp["radix"])).all(axis=1)
+            view = grid[mask].astype(np.int64) @ comp["mult"] if mask.any() else ()
+        else:
+            cells = self._cell_keys(X, comp).astype(np.int64)
+            view = np.ascontiguousarray(cells).view([("", cells.dtype)] * cells.shape[1]).ravel()
+            mask = slice(None)
+        if len(view):
+            pos = np.minimum(np.searchsorted(keys, view), len(keys) - 1)
+            c[mask] = np.where(keys[pos] == view, counts[pos], 0)
         if exclude is not None:
             c[exclude] -= 1
-        return np.log2(1 + c)
+        return self._log2_lut[c]
 
     def fit(self, X, y=None):
         X = validate_data(self, X, dtype=[np.float64, np.float32])
@@ -115,6 +121,7 @@ class RSHashDetector(BaseDetector):
         Xn = self._normalize(X)
 
         s = min(self.max_samples, n)
+        self._log2_lut = np.log2(1.0 + np.arange(s + 1))
         root = np.sqrt(s)
         low, high = (1 / root, 1 - 1 / root) if s > 4 else (0.25, 0.75)
         self.components_ = []
@@ -129,14 +136,18 @@ class RSHashDetector(BaseDetector):
             dims = rng.choice(d, r, replace=False)
             shift = rng.uniform(0, width, r)
             sample = rng.choice(n, s, replace=False)
-            cells = np.floor((Xn[sample][:, dims] + shift) / width).astype(np.int64)
-            view = np.ascontiguousarray(cells).view([("", cells.dtype)] * r).ravel()
-            keys, counts = np.unique(view, return_counts=True)
-            comp = {"dims": dims, "shift": shift, "width": width, "keys": keys, "counts": counts}
+            comp = {"dims": dims, "shift": shift, "width": width}
+            all_cells = self._cell_keys(Xn, comp).astype(np.int64)
+            radix = int(np.floor(1.0 / width)) + 3
+            if radix**r < (1 << 62):
+                comp["radix"] = radix
+                comp["mult"] = radix ** np.arange(r, dtype=np.int64)
+                codes = all_cells @ comp["mult"]
+            else:
+                codes = np.ascontiguousarray(all_cells).view([("", all_cells.dtype)] * r).ravel()
+            comp["keys"], comp["counts"] = np.unique(codes[sample], return_counts=True)
             self.components_.append(comp)
-            in_sample = np.zeros(n, dtype=bool)
-            in_sample[sample] = True
-            train_scores += self._component_scores(Xn, comp, exclude=in_sample)
+            train_scores += self._component_scores(Xn, comp, exclude=sample, codes=codes)
 
         self.decision_scores_ = -train_scores / self.n_estimators
         self._process_decision_scores()
@@ -146,5 +157,6 @@ class RSHashDetector(BaseDetector):
         check_is_fitted(self, "components_")
         X = validate_data(self, X, reset=False, dtype=[np.float64, np.float32])
         Xn = self._normalize(X)
-        total = sum(self._component_scores(Xn, comp) for comp in self.components_)
-        return -total / len(self.components_)
+        return -sum(self._component_scores(Xn, comp) for comp in self.components_) / len(
+            self.components_
+        )

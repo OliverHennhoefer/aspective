@@ -113,9 +113,9 @@ def _sparse_bayes(Phi, t, max_iter, tol):
         # Rank-one updates (Tipping & Faul 2003, Appendix A).
         if add[i]:
             col = Phi.T @ Phi[:, i]
-            # A basis function (nearly) identical to one in the model is never
-            # added: it would only split that weight in two (duplicate rows).
-            if np.max(col[active] / np.sqrt(norms2[i] * norms2[active])) > 1 - 1e-3:
+            # A basis function (nearly) collinear with one in the model is never
+            # added: it would only split that weight in two (duplicate/negated rows).
+            if np.max(np.abs(col[active]) / np.sqrt(norms2[i] * norms2[active])) > 1 - 1e-3:
                 aligned[i] = True
                 continue
             a_i = s[i] ** 2 / theta[i]

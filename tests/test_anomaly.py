@@ -174,6 +174,20 @@ def test_rbda_scores_are_mean_ranks_in_the_neighbours_lists():
     np.testing.assert_allclose(model.decision_scores_, expected)
 
 
+def test_rbda_clips_ranks_to_max_rank_plus_one():
+    X = np.random.RandomState(42).randn(60, 6)
+    D = np.linalg.norm(X[:, None] - X[None, :], axis=2)
+    np.fill_diagonal(D, np.inf)
+    model = RBDADetector(n_neighbors=5, max_rank=3).fit(X)
+    expected = [
+        np.mean([1 + min(3, np.sum(D[p] < D[p, i] - 1e-12)) for p in np.argsort(D[i])[:5]])
+        for i in range(len(X))
+    ]
+    np.testing.assert_allclose(model.decision_scores_, expected)
+    assert model.decision_scores_.max() <= 4.0
+    assert model.decision_function(X[:10]).max() <= 4.0
+
+
 def test_fastabod_detects_planted_outliers(planted):
     X, y = planted
     model = FastABODDetector().fit(X)

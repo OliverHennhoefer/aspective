@@ -11,6 +11,7 @@ from sklearn.model_selection import cross_val_score
 from sklearn.naive_bayes import CategoricalNB, GaussianNB
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+from sklearn.utils._param_validation import InvalidParameterError
 
 from aspective.discriminant_analysis import (
     FlexibleDiscriminantAnalysis,
@@ -837,6 +838,16 @@ def test_rvm_ignores_duplicated_rows():
     assert rmse < 0.06
 
 
+def test_rvm_linear_skips_negated_duplicate_feature():
+    rng = np.random.RandomState(2)
+    x = rng.randn(100)
+    X = np.column_stack([x, -x, rng.randn(100)])
+    y = 3.0 * x + 0.1 * rng.randn(100)
+    m = RelevanceVectorRegressor(kernel="linear").fit(X, y)
+    kept = set(m.relevance_[m.relevance_ >= 0])
+    assert not ({0, 1} <= kept)
+
+
 # --- Logistic model trees ------------------------------------------------------
 
 
@@ -1396,6 +1407,14 @@ def test_lssvm_leave_one_out_matches_refits():
         refit = LSSVC(gamma=model._gamma, Cs=(C,)).fit(X[keep], y[keep])
         wrong += refit.predict(X[i : i + 1])[0] != y[i]
     assert model.loo_errors_[0] == pytest.approx(wrong / len(X))
+
+
+def test_lssvc_gamma_validation():
+    X, y = np.array([[0.0], [1.0], [2.0], [3.0]]), np.array([0, 0, 1, 1])
+    assert LSSVC(gamma=1).fit(X, y)._gamma == 1.0
+    for bad in (0, 0.0, -1.0):
+        with pytest.raises(InvalidParameterError):
+            LSSVC(gamma=bad).fit(X, y)
 
 
 def test_logf_logistic_is_finite_under_separation_and_shrinks_with_m():

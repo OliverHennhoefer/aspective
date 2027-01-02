@@ -72,9 +72,18 @@ class ArrayTree:
 
     def apply(self, X, leaf_mask=None):
         """Leaf reached by each row, with ``leaf_mask`` marking pruned nodes as leaves."""
-        P = self.paths(X)
         mask = self.is_leaf if leaf_mask is None else leaf_mask
-        return _first_leaf(P, mask)
+        node = np.zeros(len(X), dtype=np.intp)
+        active = np.flatnonzero(~mask[node])
+        while len(active):
+            cur = node[active]
+            go_left = np.empty(len(active), dtype=bool)
+            for u in np.unique(cur):
+                rows = cur == u
+                go_left[rows] = X[active[rows]] @ self.weights[u] <= self.thresholds[u]
+            node[active] = np.where(go_left, self.left[cur], self.right[cur])
+            active = active[~mask[node[active]]]
+        return node
 
 
 def _first_leaf(P, leaf_mask):
